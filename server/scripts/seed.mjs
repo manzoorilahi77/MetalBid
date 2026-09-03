@@ -24,7 +24,18 @@ import { toDbDateTime, formatIst } from '../src/time.mjs'
 
 const DRY = process.argv.includes('--dry-run')
 const here = dirname(fileURLToPath(import.meta.url))
-const dump = JSON.parse(readFileSync(join(here, '..', 'seed-data', 'store-dump.json'), 'utf8'))
+
+/* --source <file>, relative to server/, seeds from a different dump. Used by the
+   clean test environment (seed-data/clean-dump.json, built by
+   scripts/make-clean-dump.mjs); unset, this is the real dump exactly as before. */
+const sourceArg = process.argv[process.argv.indexOf('--source') + 1]
+const sourcePath = process.argv.includes('--source') && sourceArg && !sourceArg.startsWith('--')
+  ? join(here, '..', sourceArg)
+  : join(here, '..', 'seed-data', 'store-dump.json')
+if (process.argv.includes('--source') && sourcePath.endsWith('store-dump.json'))
+  throw new Error('--source needs a file path after it')
+console.log('source: ' + sourcePath)
+const dump = JSON.parse(readFileSync(sourcePath, 'utf8'))
 
 /** ISO string -> DATETIME(3) literal, in UTC. No rebasing: see header. */
 const dt = (iso) => (iso ? toDbDateTime(new Date(iso)) : null)

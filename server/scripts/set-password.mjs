@@ -31,13 +31,15 @@ import { env } from '../src/env.mjs'
    role. Kept here rather than imported: this is a .mjs script and that is a
    TypeScript module in another package. */
 const DEV_ACCOUNTS = [
-  ['buy@gmail.com',       'u-buyer-1'],
-  ['sell@gmail.com',      'u-seller-2'],
-  ['field@gmail.com',     'u-field-1'],
-  ['executive@gmail.com', 'u-exec-1'],
-  ['auction@gmail.com',   'u-auction-1'],
-  ['finance@gmail.com',   'u-fin-1'],
-  ['sub@gmail.com',       'u-sub-1'],
+  ['buy@gmail.com',       'u-buyer-9'],
+  ['sell@gmail.com',      'u-seller-8'],
+  ['buy2@gmail.com',      'u-buyer-10'],
+  ['sell2@gmail.com',     'u-seller-9'],
+  ['field@gmail.com',     'u-field-3'],
+  ['executive@gmail.com', 'u-exec-2'],
+  ['auction@gmail.com',   'u-auction-3'],
+  ['finance@gmail.com',   'u-fin-3'],
+  ['sub@gmail.com',       'u-sub-2'],
   ['ceo@gmail.com',       'u-ceo-1'],
   /* The break-glass account. Present in dev so the role can be exercised;
      absent from every user-facing list, exactly as before. */
@@ -186,4 +188,4 @@ function parseArgs(argv) {
   return out
 }
 
-const pad = (s, n) => String(s ?? '').padEnd(n).slice(0, n)
+function pad(s, n) { return String(s ?? '').padEnd(n).slice(0, n) }
