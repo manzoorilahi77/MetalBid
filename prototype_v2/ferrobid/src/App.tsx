@@ -20,7 +20,6 @@ import { useTick } from './lib/useTick'
 import { subNavFrom, useStore, visiblePages } from './store/store'
 
 /* public + shared */
-import Login from './pages/Login'
 import Browse from './pages/Browse'
 import AuctionDetail from './pages/AuctionDetail'
 import BiddingRoom from './pages/BiddingRoom'
@@ -401,7 +400,7 @@ export default function App() {
               onto the real homepage, which is where they were always meant to
               be seen. */}
           <Route index element={<Navigate to="/browse" replace />} />
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<Navigate to="/home/auth" replace />} />
           <Route path="/bidding/:catalogueId" element={<BiddingRoom />} />
           <Route path="/help" element={<Help />} />
           <Route path="/legal" element={<Legal />} />
@@ -424,7 +423,13 @@ export default function App() {
               every layout and so outside every check: signed out, they rendered
               a profile with nobody in it. */}
           <Route element={<RequireAuth />}>
-            <Route path="/disputes" element={<Disputes />} />
+            {/* Support & disputes is a `sub`-only tab on both the buyer's and
+                seller's menu (see nav.ts), never on the top bar, so it needs
+                CatalogueDetailLayout's unconditional strip rather than
+                SharedLayout's top-nav-match gate. */}
+            <Route element={<CatalogueDetailLayout />}>
+              <Route path="/disputes" element={<Disputes />} />
+            </Route>
             <Route path="/settings/notifications" element={<NotificationPrefs />} />
             <Route path="/profile" element={<Profile />} />
           </Route>
