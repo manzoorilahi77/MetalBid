@@ -13,6 +13,7 @@ import type { TopNavLink } from '../store/store'
 import type { Role } from '../types'
 import { inrCompact, relTime } from '../lib/format'
 import { AppComingSoonModal, Avatar, Chip, cx } from '../components/ui'
+import { TimeTravelButton } from '../components/TimeTravelModal'
 import { useBidroomGate } from '../components/BidroomGate'
 import { GuestPreviewBanner, GuestWalletChip, useGuestGate } from '../components/GuestGate'
 import { ImpersonationBanner } from '../components/ImpersonationBanner'
@@ -282,6 +283,7 @@ function TopNav() {
         <button onClick={toggleTheme} className="size-9 rounded-xl grid place-items-center text-ink-muted hover:bg-surface-2 hover:text-ink" aria-label="Toggle theme">
           {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
         </button>
+        <TimeTravelButton />
         {me && <NotificationBell />}
         <ProfileMenu />
       </div>

@@ -21,13 +21,13 @@ export const isAnonymousRole = (role: Role): role is AnonymousRole =>
 /** Demo identity per role for the header role switcher. The anonymous shells
  *  above have none — there is no demo user to look up. */
 export const ROLE_DEMO_USER: Record<Exclude<Role, AnonymousRole>, string> = {
-  buyer: 'u-buyer-1',
-  seller: 'u-seller-2',
-  field_exec: 'u-field-1',
-  exec_manager: 'u-exec-1',
-  auction_manager: 'u-auction-1',
-  finance_admin: 'u-fin-1',
-  sub_admin: 'u-sub-1',
+  buyer: 'u-buyer-9',
+  seller: 'u-seller-8',
+  field_exec: 'u-field-3',
+  exec_manager: 'u-exec-2',
+  auction_manager: 'u-auction-3',
+  finance_admin: 'u-fin-3',
+  sub_admin: 'u-sub-2',
   super_admin: 'u-super-1',
   ceo: 'u-ceo-1',
 }
@@ -296,6 +296,21 @@ export function rememberRole(role: Role) {
     localStorage.setItem(ROLE_KEY, role)
   } catch {
     /* private mode — role just won't survive the refresh */
+  }
+}
+
+export const CLOCK_OFFSET_KEY = 'fb.demo.clockOffset'
+
+/** Milliseconds added to Date.now() by the QA time-travel widget, restored on
+ *  boot so a tester's fake time survives a refresh — see engineSlice's tick,
+ *  which is the only reader of the offset this returns. */
+export function readStoredClockOffset(): number {
+  try {
+    const raw = localStorage.getItem(CLOCK_OFFSET_KEY)
+    const n = raw == null ? 0 : Number(raw)
+    return Number.isFinite(n) ? n : 0
+  } catch {
+    return 0
   }
 }
 

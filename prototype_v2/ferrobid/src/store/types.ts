@@ -21,6 +21,10 @@ export interface Toast {
 
 export interface State {
   now: number
+  /** Milliseconds added to the wall clock everywhere `now` is derived from
+   *  (engineSlice's tick). Zero in production; a QA-only time-travel widget
+   *  is the only writer, via `setClockOffset`. */
+  clockOffset: number
   theme: 'light' | 'dark'
   role: Role
   currentUser: User | null
@@ -124,6 +128,9 @@ export interface State {
 
   /* --- engine --- */
   tick: () => void
+  /** QA-only time travel: sets the offset added to Date.now() everywhere the
+   *  store derives "now" from, then ticks once so the effect is immediate. */
+  setClockOffset: (offsetMs: number) => void
 
   /* --- session --- */
   toggleTheme: () => void

@@ -24,6 +24,7 @@ import { createInternalHelpers } from './internal'
 import type { State } from './types'
 import {
   DEFAULT_FINANCE_CONFIG, DEFAULT_WITHDRAWAL_WINDOW, ROLE_HOME, ROLE_KEY, ROLE_LABEL, ROLE_ORDER, hash,
+  readStoredClockOffset,
 } from './constants'
 import { createEngineSlice } from './slices/engineSlice'
 import { createSessionSlice } from './slices/sessionSlice'
@@ -837,8 +838,11 @@ const seededPages = seedPageRegistry()
 export const useStore = create<State>((set, get) => {
   const helpers = createInternalHelpers(set, get)
 
+  const storedClockOffset = readStoredClockOffset()
+
   return {
-    now: Date.now(),
+    now: Date.now() + storedClockOffset,
+    clockOffset: storedClockOffset,
     theme: storedTheme === 'dark' ? 'dark' : 'light',
     role: storedRole,
     /* Never a fabricated identity — only useRestoredSession (a real refresh
