@@ -10475,5 +10475,20 @@
         "note": "Opening wallet top-up"
       }
     ]
+  },
+  {
+    "userId": "u-buyer-9",
+    "balance": 1650000,
+    "emdLocked": 0,
+    "ledger": [
+      {
+        "id": "led-buyer9-001",
+        "at": "2026-08-25T00:00:00.000Z",
+        "type": "topup",
+        "amount": 1650000,
+        "ref": "UTR-U2608-00001",
+        "note": "Opening wallet top-up"
+      }
+    ]
   }
 ]
