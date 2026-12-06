@@ -30,6 +30,7 @@ const toForm = (c: FinanceConfig) => ({
   buyerPremium: String(c.buyerPremiumPct), sellerCommission: String(c.sellerCommissionPct), listingFee: String(c.listingFeePerLot),
   ceoForfeiture: String(c.ceoForfeitureFrom), ceoRefund: String(c.ceoRefundFrom),
   ceoPublish: String(c.ceoPublishValueFrom), secondSignature: String(c.withdrawalSecondSignatureFrom),
+  bidConfirm: String(c.bidConfirmJumpPct), bidMax: String(c.bidMaxJumpPct), minNotice: String(c.minNoticeHours),
 })
 
 const n = (v: string) => Number(v.replace(/[^\d.]/g, '')) || 0
@@ -41,6 +42,7 @@ const fromForm = (f: ReturnType<typeof toForm>): Partial<FinanceConfig> => ({
   buyerPremiumPct: n(f.buyerPremium), sellerCommissionPct: n(f.sellerCommission), listingFeePerLot: n(f.listingFee),
   ceoForfeitureFrom: n(f.ceoForfeiture), ceoRefundFrom: n(f.ceoRefund),
   ceoPublishValueFrom: n(f.ceoPublish), withdrawalSecondSignatureFrom: n(f.secondSignature),
+  bidConfirmJumpPct: n(f.bidConfirm), bidMaxJumpPct: n(f.bidMax), minNoticeHours: n(f.minNotice),
 })
 
 function Row({ label, suffix, value, onChange, hint }: {
@@ -225,6 +227,20 @@ export default function Finance() {
               Set these to the business's own risk appetite. Start conservative and raise them once the queue proves
               manageable — they are here rather than in code precisely so they can be tuned without a release.
             </p>
+          </div>
+
+          {/* ------------------------ Bidding rules (D1, D6) ------------------------ */}
+          <div className={cx(groupCls, 'sm:col-span-2')}>
+            <div className="flex items-center justify-between pb-2">
+              <h2 className="font-bold">Bidding rules</h2>
+              {!canEdit && <LockChip label="Editable by Super Admin only" />}
+            </div>
+            <Row label="Ask the bidder to confirm a bid more than" suffix="% up" value={cfg.bidConfirm} onChange={set('bidConfirm')}
+              hint="above the current rate (the start rate for a first bid). 0 never asks. A lot or catalogue can set its own" />
+            <Row label="Refuse a bid more than" suffix="% up" value={cfg.bidMax} onChange={set('bidMax')}
+              hint="above the current rate. 0 means no cap. The server enforces it, whatever the screen shows" />
+            <Row label="Notice before bidding starts" suffix="hours" value={cfg.minNotice} onChange={set('minNotice')}
+              hint="between publishing a catalogue and its first bid, when EMD is required. Catalogues that need no EMD may start sooner" />
           </div>
 
           {/* -------------------------- Withdrawal window -------------------------- */}

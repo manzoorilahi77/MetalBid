@@ -197,6 +197,7 @@ export const DEFAULT_FINANCE_CONFIG: FinanceConfig = {
   ceoRefundFrom: 250_000,
   ceoPublishValueFrom: 5_000_000,
   withdrawalSecondSignatureFrom: 200_000,
+  bidConfirmJumpPct: 20, bidMaxJumpPct: 0, minNoticeHours: 24,
 }
 
 /** What each money rule is called in the business, rather than in the config
@@ -211,6 +212,8 @@ export const FINANCE_FIELD_LABEL: Record<keyof FinanceConfig, string> = {
   buyerPremiumPct: 'Buyer premium (%)', sellerCommissionPct: 'Seller commission (%)', listingFeePerLot: 'Listing fee per lot',
   ceoForfeitureFrom: 'EMD forfeiture needs the CEO from', ceoRefundFrom: 'Refund needs the CEO from',
   ceoPublishValueFrom: 'Auction publish needs the CEO from', withdrawalSecondSignatureFrom: 'Withdrawal needs a second Finance user from',
+  bidConfirmJumpPct: 'Ask the bidder to confirm a bid this far above the rate (%)', bidMaxJumpPct: 'Refuse a bid this far above the rate (%, 0 = no cap)',
+  minNoticeHours: 'Notice before bidding starts when EMD is required (hours)',
 }
 
 export const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']

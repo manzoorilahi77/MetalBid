@@ -42,6 +42,9 @@ export function describeError(err, { production = false } = {}) {
     status,
     body: {
       error: err?.code ?? (err?.expected ? 'rejected' : 'internal_error'),
+      /* Structured detail for a rule the caller can act on (a bid needing
+         confirmation carries the figures to show). Never for a server fault. */
+      ...(err?.details && status < 500 ? { details: err.details } : {}),
       message: status >= 500 && production
         ? 'Something went wrong on our side. The request id below identifies it in our logs.'
         : err?.message ?? 'Something went wrong',

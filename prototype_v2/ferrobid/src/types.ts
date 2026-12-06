@@ -89,6 +89,12 @@ export interface Catalogue {
   termsSetId: string
   description: string
   assignedFieldExecId: string | null // exec_manager sets this when assigning a draft catalogue for field inspection
+  /** Catalogue-level bidding policy (D1, D6, D2). null/undefined: use the platform's. */
+  maxJumpPct?: number | null
+  confirmJumpPct?: number | null
+  minNoticeHours?: number | null
+  /** false: no EMD is asked at bid time for this catalogue. */
+  emdRequired?: boolean
 }
 
 export interface Lot {
@@ -135,6 +141,9 @@ export interface Lot {
   /** Seller's post-sale call on the cleared price — only meaningful once
    *  `resultH1Rate` exists (status 'sold' or 'sta'). null/undefined = undecided. */
   sellerDecision?: 'accepted' | 'rejected' | null
+  /** Per-lot bid-jump rules (D1). null/undefined: use the catalogue's, then the platform's. */
+  maxJumpPct?: number | null
+  confirmJumpPct?: number | null
 }
 
 /** One field the platform changed from the seller's submitted value, kept on
@@ -671,6 +680,12 @@ export interface FinanceConfig {
   ceoForfeitureFrom: number
   ceoRefundFrom: number
   ceoPublishValueFrom: number
+  /** Bid larger than this % above the current rate must be confirmed (0 = never ask). */
+  bidConfirmJumpPct: number
+  /** Bid more than this % above the current rate is refused (0 = no cap). */
+  bidMaxJumpPct: number
+  /** Hours between publication and the start of bidding when EMD is required. */
+  minNoticeHours: number
   /** Second Finance user mandatory on withdrawals at or above this (₹).
    *  Below it one user may do both steps — the audit still names them twice. */
   withdrawalSecondSignatureFrom: number

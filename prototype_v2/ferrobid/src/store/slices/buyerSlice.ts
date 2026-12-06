@@ -122,6 +122,12 @@ export const createBuyerSlice = (
     const me = get().currentUser
     const who = bidderId ?? me?.id
     if (!who) return { ok: false, error: 'Sign in to bid' }
+    /* D5: the leader raises their ceiling with an auto-bid, not by outbidding themselves. */
+    const target = get().lots.find((l) => l.id === lotId)
+    const targetCat = get().catalogues.find((c) => c.id === target?.catalogueId)
+    if (type === 'manual' && targetCat?.type !== 'tender' && target?.leadingBidderId === who) {
+      return { ok: false, error: 'You are already the highest bidder on this lot. Set an auto-bid to raise your ceiling.' }
+    }
     return helpers.applyBid(lotId, rate, who, type)
   },
 

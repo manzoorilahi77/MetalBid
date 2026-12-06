@@ -36,6 +36,7 @@ import { pool } from '../db.mjs'
 import { ENTITIES, toColumns } from './entities.mjs'
 import { hasRole, isStaff, ADMIN_ROLES, ROLES, ANONYMOUS_ROLES } from '../auth/roles.mjs'
 import { readSetting, DEFAULT_FINANCE_CONFIG } from './settings.mjs'
+import { assertEligibleBidder, assertValidRate } from './bidding.mjs'
 import { gstinProblem, panProblem, ifscProblem, gstinPanMismatch, normalizeId, panOfGstin } from './identifiers.mjs'
 
 const deny = (message, code = 'forbidden') =>
@@ -76,7 +77,8 @@ const OWNERSHIP = {
 const STAFF_ONLY_FIELDS = {
   lots: ['status', 'current_rate', 'leading_bidder_id', 'bid_count', 'result_h1_rate',
          'inspection_waived', 'waived_by', 'waived_reason', 'waived_at', 'catalogue_id',
-         'inspection_report_id', 'known_seller', 'seller_decision', 'ends_at', 'extensions', 'overrides'],
+         'inspection_report_id', 'known_seller', 'seller_decision', 'ends_at', 'extensions', 'overrides',
+         'max_jump_pct', 'confirm_jump_pct'],
   depositClaims: ['status', 'rejection_reason', 'decided_at', 'decided_by'],
   withdrawalRequests: ['reason', 'decided_at', 'reviewed_by', 'reviewed_at', 'processed_by'],
   refundRequests: ['status', 'decided_by', 'decided_at', 'decision_note', 'processed_by', 'processed_at'],
@@ -240,6 +242,13 @@ async function authorizeOne(ctx, original, i) {
   }
   validateRow(entity, row)
 
+  /* D1 / D6: bidding-policy numbers are percentages and hours, not free values. */
+  for (const [field, max] of [['maxJumpPct', 1000], ['confirmJumpPct', 1000], ['minNoticeHours', 720]]) {
+    const v = row[field]
+    if (v !== undefined && v !== null && !(typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max)) {
+      throw invalidField(`${field} must be a number between 0 and ${max}`, 'invalid_value')
+    }
+  }
   if (entity === 'bankAccounts' && row.ifsc !== undefined) {
     const issue = ifscProblem(row.ifsc)
     if (issue) throw invalidField(issue, 'invalid_ifsc')
@@ -363,6 +372,12 @@ function customerRules(ctx, op, prior, entity) {
      has an account, not yet a licence to list. */
   if (entity === 'lots' && !prior && auth.role === 'seller') {
     ctx.effects.checks.push({ type: 'sellerVerified', userId: auth.userId })
+  }
+
+  /* 6d3. An auto-bid is a standing offer: it is checked like a bid when it is set
+     (D5), and the server settles it after the write. */
+  if (entity === 'autoBids' && row.active !== false) {
+    ctx.effects.checks.push({ type: 'autoBid', userId: auth.userId, lotId: row.lotId, maxRate: row.maxRate })
   }
 
   /* 6e. Withdrawals must pay out to the caller's own account. */
@@ -674,6 +689,21 @@ export async function runChecks(conn, checks, effects) {
       if (!c.id) throw deny('Choose a verified payout account', 'bank_account_required')
       const [[acc]] = await conn.query('SELECT user_id FROM bank_accounts WHERE id = ?', [c.id])
       if (!acc || acc.user_id !== c.userId) throw deny('That payout account is not yours', 'bank_account_not_yours')
+    } else if (c.type === 'autoBid') {
+      assertValidRate(c.maxRate)
+      const [[lot]] = await conn.query(
+        `SELECT id, status, catalogue_id, seller_id, start_rate, increment, current_rate, pre_bid_emd, ends_at
+           FROM lots WHERE id = ?`, [c.lotId ?? ''])
+      const [[cat]] = lot
+        ? await conn.query('SELECT id, status, type, seller_id, emd_required FROM catalogues WHERE id = ?', [lot.catalogue_id])
+        : [[null]]
+      if (!lot || !cat || lot.status !== 'live' || cat.status !== 'live') throw locked('Auto-bidding is only available on a live lot', 'lot_not_live')
+      if (cat.type === 'tender') throw locked('Sealed tenders take one offer; there is nothing to auto-bid', 'tender_no_autobid')
+      await assertEligibleBidder(conn, { bidderId: c.userId, lot, cat })
+      const floor = lot.current_rate === null ? Number(lot.start_rate) : Number(lot.current_rate) + Number(lot.increment)
+      if (Number(c.maxRate) < floor) {
+        throw invalidField(`Your maximum must be at least the next minimum bid (${floor})`, 'autobid_below_minimum')
+      }
     } else if (c.type === 'kycDocuments') {
       const [docs] = await conn.query(
         `SELECT DISTINCT alt_text FROM uploads
@@ -728,6 +758,16 @@ export async function runChecks(conn, checks, effects) {
       const wasPublished = ['upcoming', 'live', 'closed'].includes(c.catalogue.status)
       const nowPublished = ['upcoming', 'live'].includes(c.row.status)
       if (!wasPublished && nowPublished) {
+        /* D6: buyers need time to fund EMD before bidding opens. Short notice is
+           allowed only where no EMD is required at all. */
+        const hours = c.catalogue.min_notice_hours ?? cfg.minNoticeHours
+        const [[needs]] = await conn.query('SELECT COUNT(*) AS n FROM lots WHERE catalogue_id = ? AND pre_bid_emd > 0', [c.catalogue.id])
+        if (hours > 0 && Number(needs.n) > 0 && c.catalogue.emd_required !== 0) {
+          const starts = new Date(c.row.startsAt ?? c.catalogue.starts_at).getTime()
+          if (starts - Date.now() < hours * 3_600_000) {
+            throw locked(`Bidding must start at least ${hours} hours after publication so buyers can fund EMD`, 'notice_too_short')
+          }
+        }
         const [[v]] = await conn.query(
           'SELECT COALESCE(SUM(reserve_rate * indicative_qty), 0) AS total FROM lots WHERE catalogue_id = ?',
           [c.catalogue.id])

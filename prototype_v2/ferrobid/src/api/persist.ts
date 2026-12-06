@@ -417,7 +417,7 @@ async function postJson(
 export function installServerActions(): void {
   const store = useStore.getState() as unknown as Record<string, unknown>
   const localPlaceBid = store.placeBid as (
-    lotId: string, rate: number, bidderId?: string, type?: string,
+    lotId: string, rate: number, bidderId?: string, type?: string, confirmed?: boolean,
   ) => { ok: boolean; error?: string }
   const localFundEmd = store.fundEmd as (
     catalogueId: string, lotIds: string[], method: string,
@@ -425,16 +425,16 @@ export function installServerActions(): void {
   const pushToast = store.pushToast as (t: { kind: string; title: string; body?: string }) => void
   const refuse = (title: string, body?: string) => pushToast?.({ kind: 'danger', title, body })
 
-  const placeBid = (lotId: string, rate: number, bidderId?: string, type = 'manual') => {
+  const placeBid = (lotId: string, rate: number, bidderId?: string, type = 'manual', confirmed = false) => {
     const before = useStore.getState()
     const priorLot = before.lots.find((l) => l.id === lotId)
     const priorBidIds = new Set(before.bids.map((b) => b.id))
 
-    const local = localPlaceBid(lotId, rate, bidderId, type)
+    const local = localPlaceBid(lotId, rate, bidderId, type, confirmed)
     if (!local.ok) return local // the client's own rules already refused it
 
     const me = bidderId ?? useStore.getState().currentUser?.id
-    void postJson('/api/bids', { lotId, bidderId: me, rate, type }).then(({ ok, data }) => {
+    void postJson('/api/bids', { lotId, bidderId: me, rate, type, confirmed }).then(({ ok, data }) => {
       if (ok) {
         /* Adopt the server's bid id and lot state in place of the optimistic
            ones, so both sides agree on what happened. */

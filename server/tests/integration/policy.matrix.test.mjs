@@ -233,7 +233,7 @@ test('FB-002 — a live catalogue\'s terms freeze and its status never goes back
 })
 
 test('FB-051 — publishing a catalogue above the CEO threshold needs a signed approval on the server', async () => {
-  await pool.query("INSERT INTO catalogues (id, code, title, seller_id, type, status, starts_at, ends_at) VALUES ('cat-big', 'CAT-BIG', 'Big', ?, 'forward', 'draft', ?, ?)", [ids.users.seller, now(), now()])
+  await pool.query("INSERT INTO catalogues (id, code, title, seller_id, type, status, starts_at, ends_at) VALUES ('cat-big', 'CAT-BIG', 'Big', ?, 'forward', 'draft', ?, ?)", [ids.users.seller, toDbDateTime(Date.now() + 2 * 86_400_000), toDbDateTime(Date.now() + 3 * 86_400_000)])
   await mkLot('lot-big', { catalogueId: 'cat-big', reserve: 600000, status: 'approved' }) // 600000 * 10 = 6,000,000 >= 5,000,000
   await assert.rejects(() => mutate(AUCTION, [up('catalogues', { id: 'cat-big', status: 'upcoming' })]), code('ceo_signature_required', 409))
   await pool.query("INSERT INTO ceo_approvals (id, kind, ref_id, requested_by, requested_at, status) VALUES ('ca-big', 'auction_publish', 'cat-big', ?, ?, 'approved')", [ids.users.auctionManager, now()])
@@ -242,7 +242,7 @@ test('FB-051 — publishing a catalogue above the CEO threshold needs a signed a
 })
 
 test('FB-051 — a catalogue under the threshold publishes without an approval', async () => {
-  await pool.query("INSERT INTO catalogues (id, code, title, seller_id, type, status, starts_at, ends_at) VALUES ('cat-small', 'CAT-SM', 'Small', ?, 'forward', 'draft', ?, ?)", [ids.users.seller, now(), now()])
+  await pool.query("INSERT INTO catalogues (id, code, title, seller_id, type, status, starts_at, ends_at) VALUES ('cat-small', 'CAT-SM', 'Small', ?, 'forward', 'draft', ?, ?)", [ids.users.seller, toDbDateTime(Date.now() + 2 * 86_400_000), toDbDateTime(Date.now() + 3 * 86_400_000)])
   await mkLot('lot-small', { catalogueId: 'cat-small', reserve: 32000, status: 'approved' })
   await mutate(AUCTION, [up('catalogues', { id: 'cat-small', status: 'upcoming' })])
 })

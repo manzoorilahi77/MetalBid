@@ -45,6 +45,7 @@ export const ENTITIES = {
       inspectionReportId: ['inspection_report_id'], inspectionWaived: ['inspection_waived', B],
       waivedBy: ['waived_by'], waivedReason: ['waived_reason'], waivedAt: ['waived_at', D],
       sellerDecision: ['seller_decision'], overrides: ['overrides', J],
+      maxJumpPct: ['max_jump_pct'], confirmJumpPct: ['confirm_jump_pct'],
     },
   },
   catalogues: {
@@ -59,6 +60,8 @@ export const ENTITIES = {
       antiSnipeMinutes: ['anti_snipe_minutes'], bidValidityDays: ['bid_validity_days'],
       description: ['description'], termsSetId: ['terms_set_id'],
       assignedFieldExecId: ['assigned_field_exec_id'], inspectionContact: ['inspection_contact', J],
+      maxJumpPct: ['max_jump_pct'], confirmJumpPct: ['confirm_jump_pct'],
+      minNoticeHours: ['min_notice_hours'], emdRequired: ['emd_required', B],
     },
   },
   /* Insert-only. A placed bid is never edited; voiding one sets status via the

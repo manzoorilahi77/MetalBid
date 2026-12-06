@@ -19,9 +19,14 @@ export const createEngineSlice = (
       }))
     }
     set({ now })
-    helpers.runBots()
-    helpers.runProxyBids()
-    helpers.closeDueLots()
+    /* With a server, bidding, auto-bidding and closing are the server's (FB-042,
+       D5): a browser inventing bot bids or proxy answers would only disagree
+       with it. The clock above keeps running for countdowns. */
+    if (get().serverStatus !== 'connected') {
+      helpers.runBots()
+      helpers.runProxyBids()
+      helpers.closeDueLots()
+    }
   },
 
   setClockOffset: (offsetMs) => {

@@ -58,13 +58,23 @@ describe('bidding', () => {
     const useStore = await freshStore()
     signInBuyer(useStore)
     const { lot } = liveLot(useStore)
-    useStore.getState().placeBid(lot.id, 1000)
+    useStore.getState().placeBid(lot.id, 1000, 'u-buyer-2')    // a rival leads
 
     const tooSmall = useStore.getState().placeBid(lot.id, 1050)
     expect(tooSmall.ok).toBe(false)
 
     const ok = useStore.getState().placeBid(lot.id, 1100)
     expect(ok).toEqual({ ok: true })
+  })
+
+  it('D5 — the leading bidder cannot raise their own bid by hand', async () => {
+    const useStore = await freshStore()
+    signInBuyer(useStore)
+    const { lot } = liveLot(useStore)
+    expect(useStore.getState().placeBid(lot.id, 1000)).toEqual({ ok: true })
+    const again = useStore.getState().placeBid(lot.id, 1100)
+    expect(again.ok).toBe(false)
+    expect(again.error).toMatch(/already the highest bidder/)
   })
 
   it('refuses a bid on a paused auction', async () => {

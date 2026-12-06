@@ -40,6 +40,7 @@ import { creditWallet, fundEmd, placeBid } from './api/bidding.mjs'
 import * as auth from './api/auth.mjs'
 import * as registration from './api/registration.mjs'
 import * as invoices from './api/invoices.mjs'
+import { settleForOps } from './api/autobid.mjs'
 import * as taxRules from './api/taxRules.mjs'
 import * as cms from './api/cms.mjs'
 import * as uploads from './api/uploads.mjs'
@@ -362,7 +363,10 @@ app.post('/api/mutate', requireAuth,
       return res.status(400).json({ error: 'invalid_request', message: 'ops must be an array' })
     }
     const { ops: clean, effects } = await authorizeOps(ops, req.auth)
-    res.json(await applyMutations(clean, effects))
+    const result = await applyMutations(clean, effects)
+    /* An auto-bid that was just set answers on the server, at once (D5). */
+    await settleForOps(clean)
+    res.json(result)
   }))
 
 /* Invoices are issued by the server only: number, tax and totals are never taken

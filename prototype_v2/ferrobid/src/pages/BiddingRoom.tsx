@@ -36,12 +36,15 @@ const MARKET_ROW_PX = 38
 /** What a typed amount is judged "unusually high" against: the live rate, or the
  *  start rate while a lot has no bids yet. */
 const rateBase = (l: Lot) => l.currentRate ?? l.startRate
-/** A bid at or above 2x the base is far likelier to be a mistyped digit (₹2,000
- *  for ₹200) than a real jump, so it earns an extra confirmation. */
-const HIGH_RATE_MULTIPLE = 2
-const isHighRate = (l: Lot, rate: number) => {
+/** A bid far above the going rate is far likelier to be a mistyped digit (₹2,000
+ *  for ₹200) than a real jump, so it earns an extra confirmation. How far is
+ *  policy (D1): the lot's own setting, else its catalogue's, else the platform's;
+ *  0 means never ask. The server enforces the same rule. */
+const confirmPctFor = (l: Lot, c: { confirmJumpPct?: number | null } | undefined, platform: number) =>
+  l.confirmJumpPct ?? c?.confirmJumpPct ?? platform
+const isHighRate = (l: Lot, rate: number, pct: number) => {
   const base = rateBase(l)
-  return base > 0 && rate >= base * HIGH_RATE_MULTIPLE
+  return pct > 0 && base > 0 && rate > base * (1 + pct / 100)
 }
 
 /** Quick view board filters — the counts double as "where do I still need to act?". */
@@ -71,6 +74,9 @@ export default function BiddingRoom() {
   const auditEvents = useStore((s) => s.auditEvents)
   const selections = useStore((s) => s.selections)
   const autoBids = useStore((s) => s.autoBids)
+  const financeConfig = useStore((s) => s.financeConfig)
+  /* Set once the bidder has passed the 'unusually high' step, and sent with the bid. */
+  const [largeConfirmed, setLargeConfirmed] = useState(false)
   const paused = useStore((s) => s.paused)
   const wallets = useStore((s) => s.wallets)
   const placeBid = useStore((s) => s.placeBid)
@@ -315,7 +321,8 @@ export default function BiddingRoom() {
   const gateOr = (fn: () => void) => gateOrFor(lot, fn)
 
   const doBidFor = (targetLot: Lot, rate: number) => gateOrFor(targetLot, () => {
-    const res = placeBid(targetLot.id, rate, undefined, isTender ? 'tender' : 'manual')
+    const res = placeBid(targetLot.id, rate, undefined, isTender ? 'tender' : 'manual', largeConfirmed)
+    setLargeConfirmed(false)
     if (res.ok) {
       pushToast(isTender
         ? { kind: 'success', title: `Offer submitted — ${inr(rate)}/${targetLot.uom}`, body: `${targetLot.lotNo} · sealed, cannot be revised` }
@@ -372,7 +379,7 @@ export default function BiddingRoom() {
         <AmountGrid minNext={minNext} increment={lot.increment} value={bidAmount} onChange={setBidAmount} size={size} />
         <div className="flex items-stretch gap-2">
           <AmountInput minNext={minNext} increment={lot.increment} value={bidAmount} onChange={setBidAmount} size={size} />
-          <Button size={size === 'lg' ? 'lg' : 'md'} className="flex-1" disabled={isPaused || bidAmount < minNext}
+          <Button size={size === 'lg' ? 'lg' : 'md'} className="flex-1" disabled={isPaused || bidAmount < minNext || lot.leadingBidderId === me?.id}
             onClick={() => gateOr(() => { setConfirmLot(lot); setConfirmRate(bidAmount); setPreConfirmOpen(true) })}>
             <Gavel size={16} /> Bid {inr(bidAmount)}
           </Button>
@@ -381,6 +388,9 @@ export default function BiddingRoom() {
           </Button>
         </div>
       </div>
+      {lot.leadingBidderId === me?.id && (
+        <p className="text-xs font-semibold text-success">You are the highest bidder. To go higher, set an auto-bid ceiling.</p>
+      )}
       {bidAmount < minNext && (
         <p className="text-xs font-semibold text-danger">Minimum next bid is {inr(minNext)}/{lot.uom}.</p>
       )}
@@ -926,8 +936,8 @@ export default function BiddingRoom() {
                 <Button variant="secondary" onClick={() => setPreConfirmOpen(false)}>No</Button>
                 <Button onClick={() => {
                   setPreConfirmOpen(false)
-                  if (isHighRate(cLot, confirmRate)) setHighConfirmOpen(true)
-                  else setConfirmOpen(true)
+                  if (!isTender && isHighRate(cLot, confirmRate, confirmPctFor(cLot, cat, financeConfig.bidConfirmJumpPct))) setHighConfirmOpen(true)
+                  else { setLargeConfirmed(false); setConfirmOpen(true) }
                 }}>Yes</Button>
               </div>
             </div>
@@ -982,7 +992,7 @@ export default function BiddingRoom() {
               </p>
               <div className="grid grid-cols-2 gap-2.5 pt-1">
                 <Button variant="secondary" onClick={() => setHighConfirmOpen(false)}>Go back</Button>
-                <Button onClick={() => { setHighConfirmOpen(false); setConfirmOpen(true) }}>Yes, continue</Button>
+                <Button onClick={() => { setLargeConfirmed(true); setHighConfirmOpen(false); setConfirmOpen(true) }}>Yes, continue</Button>
               </div>
             </div>
           )
@@ -1051,6 +1061,23 @@ export default function BiddingRoom() {
                   Offer must be at least {inr(cLot.startRate)}/{cLot.uom}.
                 </div>
               )}
+
+              {/* The commitment in rupees, before the button (D1): the rate is per unit,
+                  the liability is rate x the whole lot. */}
+              <div className="rounded-xl border border-line bg-surface-2 px-4 py-3 text-[13px] space-y-1.5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-semibold text-ink-muted">{isTender ? 'Offer' : 'Bid'} per {cLot.uom}</span>
+                  <span className="num font-bold text-ink">{inr(confirmRate)}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-semibold text-ink-muted">Quantity</span>
+                  <span className="num font-bold text-ink">{cLot.indicativeQty} {cLot.uom}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-t border-line pt-1.5">
+                  <span className="font-bold text-ink">Total if you win (before GST &amp; TCS)</span>
+                  <span className="num text-base font-bold text-ink">{inr(Math.round(confirmRate * cLot.indicativeQty))}</span>
+                </div>
+              </div>
 
               <p className="text-[12px] font-medium leading-relaxed text-ink-muted">
                 {isTender

@@ -33,6 +33,9 @@ export const DEFAULT_FINANCE_CONFIG = {
   buyerPremiumPct: 1, sellerCommissionPct: 10, listingFeePerLot: 0,
   ceoForfeitureFrom: 150_000, ceoRefundFrom: 250_000,
   ceoPublishValueFrom: 5_000_000, withdrawalSecondSignatureFrom: 200_000,
+  /* Bidding rules (D1, D6). A lot or catalogue may override the first three.
+     bidMaxJumpPct 0 means no cap; bidConfirmJumpPct is the "are you sure" level. */
+  bidConfirmJumpPct: 20, bidMaxJumpPct: 0, minNoticeHours: 24,
 }
 
 const FINANCE_RULES = {
@@ -42,6 +45,7 @@ const FINANCE_RULES = {
   groundRentPerDayPerMt: {}, buyerPremiumPct: { max: 100 }, sellerCommissionPct: { max: 100 },
   listingFeePerLot: {}, ceoForfeitureFrom: {}, ceoRefundFrom: {}, ceoPublishValueFrom: {},
   withdrawalSecondSignatureFrom: {},
+  bidConfirmJumpPct: { max: 1000 }, bidMaxJumpPct: { max: 1000 }, minNoticeHours: { max: 720, int: true },
 }
 const MONEY_MAX = 1e12
 

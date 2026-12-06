@@ -28,7 +28,9 @@ import { randomUUID } from 'node:crypto'
 import { pool } from '../db.mjs'
 import { iso, num } from './dto.mjs'
 import { publish } from '../realtime/bus.mjs'
-import { writeAudit } from './records.mjs'
+import { writeAudit, notifyUser } from './records.mjs'
+import { settleProxies, announceSettle } from './autobid.mjs'
+import { readSetting, DEFAULT_FINANCE_CONFIG } from './settings.mjs'
 
 const dbTime = (d) => new Date(d).toISOString().slice(0, 23).replace('T', ' ')
 const fail = (message, status = 409, code) =>
@@ -53,7 +55,7 @@ const BID_TYPES = new Set(['manual', 'auto', 'proxy'])
 /** FB-001. Everything that decides whether THIS account may bid on THIS lot,
  *  read inside the bid transaction so it cannot go stale between the check and
  *  the insert. Order matters only for which message the caller sees. */
-async function assertEligibleBidder(conn, { bidderId, lot, cat }) {
+export async function assertEligibleBidder(conn, { bidderId, lot, cat }) {
   const [[user]] = await conn.query(
     'SELECT id, role, status, standing, kyc_status FROM users WHERE id = ?', [bidderId])
   if (!user || user.role !== 'buyer') {
@@ -68,7 +70,8 @@ async function assertEligibleBidder(conn, { bidderId, lot, cat }) {
   if (user.kyc_status !== 'verified') {
     throw fail('Your account must be approved before you can bid', 403, 'not_approved')
   }
-  if (num(lot.pre_bid_emd) > 0) {
+  /* A catalogue that declares itself EMD-free (D2) does not ask for the hold. */
+  if (num(lot.pre_bid_emd) > 0 && cat.emd_required !== 0) {
     const [[hold]] = await conn.query(
       "SELECT 1 AS ok FROM emd_holds WHERE buyer_id = ? AND lot_id = ? AND status = 'held' LIMIT 1",
       [bidderId, lot.id])
@@ -77,7 +80,18 @@ async function assertEligibleBidder(conn, { bidderId, lot, cat }) {
 }
 
 /** Place a bid. Returns the accepted bid and the lot as it now stands. */
-export async function placeBid({ lotId, bidderId, rate, type = 'manual' }) {
+/** The jump rules in force for a lot: its own, else its catalogue's, else the
+ *  platform's. 0 / null means "no rule". */
+async function jumpRules(conn, lot, cat) {
+  const cfg = { ...DEFAULT_FINANCE_CONFIG, ...((await readSetting('financeConfig', conn)) ?? {}) }
+  const pick = (a, b, c) => [a, b, c].find((v) => v !== null && v !== undefined)
+  return {
+    maxPct: Number(pick(lot.max_jump_pct, cat.max_jump_pct, cfg.bidMaxJumpPct) ?? 0),
+    confirmPct: Number(pick(lot.confirm_jump_pct, cat.confirm_jump_pct, cfg.bidConfirmJumpPct) ?? 0),
+  }
+}
+
+export async function placeBid({ lotId, bidderId, rate, type = 'manual', confirmed = false }) {
   if (typeof lotId !== 'string' || !lotId || typeof bidderId !== 'string' || !bidderId) {
     throw fail('lotId, bidderId and a numeric rate are required', 400, 'invalid_request')
   }
@@ -91,12 +105,13 @@ export async function placeBid({ lotId, bidderId, rate, type = 'manual' }) {
        so each one sees the previous winner's rate, not a stale read. */
     const [[lot]] = await conn.query(
       `SELECT id, lot_no, catalogue_id, seller_id, status, start_rate, increment, current_rate,
-              leading_bidder_id, bid_count, ends_at, extensions, uom, pre_bid_emd
+              leading_bidder_id, bid_count, ends_at, extensions, uom, pre_bid_emd, indicative_qty,
+              max_jump_pct, confirm_jump_pct
          FROM lots WHERE id = ? FOR UPDATE`, [lotId])
     if (!lot) throw fail('Lot not found', 404)
 
     const [[cat]] = await conn.query(
-      'SELECT id, status, type, seller_id, anti_snipe_minutes, ends_at FROM catalogues WHERE id = ?',
+      'SELECT id, status, type, seller_id, anti_snipe_minutes, ends_at, emd_required, max_jump_pct, confirm_jump_pct FROM catalogues WHERE id = ?',
       [lot.catalogue_id])
     if (!cat || cat.status !== 'live' || lot.status !== 'live') throw fail('Lot is not live')
 
@@ -132,6 +147,33 @@ export async function placeBid({ lotId, bidderId, rate, type = 'manual' }) {
       throw fail(`Minimum ${isTender ? 'offer' : 'next bid'} is ${minRate} per ${lot.uom}`)
     }
 
+    /* D5: the leader cannot outbid themselves by hand. Raising their ceiling is
+       what an auto-bid is for. */
+    if (!isTender && type === 'manual' && lot.leading_bidder_id === bidderId) {
+      throw fail('You are already the highest bidder on this lot', 409, 'already_leading')
+    }
+
+    /* D1: a bid far above the going rate is almost always a typing mistake and
+       is a binding commitment. Above the cap it is refused; above the confirm
+       level it has to be confirmed with the figures in front of the bidder. */
+    const reference = current === null ? num(lot.start_rate) : current
+    if (!isTender && reference > 0) {
+      const { maxPct, confirmPct } = await jumpRules(conn, lot, cat)
+      const jumpPct = ((rate - reference) / reference) * 100
+      const liability = Math.round(rate * num(lot.indicative_qty) * 100) / 100
+      const details = { rate, reference, jumpPct: Math.round(jumpPct * 10) / 10, quantity: num(lot.indicative_qty), uom: lot.uom, liability }
+      if (maxPct > 0 && jumpPct > maxPct) {
+        throw Object.assign(
+          fail(`That bid is ${details.jumpPct}% above the current rate. The most this lot allows in one bid is ${maxPct}%.`, 400, 'bid_jump_too_large'),
+          { details: { ...details, maxPct } })
+      }
+      if (confirmPct > 0 && jumpPct > confirmPct && confirmed !== true) {
+        throw Object.assign(
+          fail(`This bid is ${details.jumpPct}% above the current rate. Confirm that ${rate} per ${lot.uom} for ${details.quantity} ${lot.uom} (about ${liability}) is what you mean.`, 409, 'confirm_large_bid'),
+          { details: { ...details, confirmPct } })
+      }
+    }
+
     const bid = {
       id: `bid-${randomUUID().slice(0, 12)}`,
       lotId, catalogueId: cat.id, bidderId, rate,
@@ -159,6 +201,16 @@ export async function placeBid({ lotId, bidderId, rate, type = 'manual' }) {
               ends_at = ?, extensions = ? WHERE id = ?`,
       [rate, bidderId, endsAt === null ? null : dbTime(endsAt), extensions, lotId])
 
+    /* An outbid is a record, not just a stream event: the displaced bidder finds
+       it in their notifications even if they were offline. */
+    if (!isTender && lot.leading_bidder_id && lot.leading_bidder_id !== bidderId) {
+      await notifyUser(conn, lot.leading_bidder_id, 'bid', `You have been outbid — ${lot.lot_no}`,
+        `The rate is now ${rate} per ${lot.uom}.`, '/buyer/auction-status')
+    }
+
+    /* Auto-bids answer in the same transaction, under the same lot lock (D5). */
+    const settled = isTender ? null : await settleProxies(conn, lotId, { now })
+
     await conn.commit()
 
     /* Everyone watching this lot learns the new rate from one place — the
@@ -179,20 +231,27 @@ export async function placeBid({ lotId, bidderId, rate, type = 'manual' }) {
     if (lot.leading_bidder_id && lot.leading_bidder_id !== bidderId && !isTender) {
       publish({ type: 'bid.outbid', userId: lot.leading_bidder_id, lotId, catalogueId: cat.id, currentRate: rate })
     }
+    /* After the bid's own announcement, so watchers end on the final rate. */
+    if (settled?.changed) announceSettle(lotId, settled)
 
+    /* The answer describes the lot as it now stands: an auto-bid may already
+       have answered this bid. */
+    const final = settled?.changed
+      ? { currentRate: settled.price, leadingBidderId: settled.leaderId, bidCount: settled.bidCount, endsAt: settled.endsAt, extended: settled.extended || extensions !== lot.extensions }
+      : { currentRate: rate, leadingBidderId: bidderId, bidCount: lot.bid_count + 1, endsAt: endsAt === null ? null : new Date(endsAt).toISOString(), extended: extensions !== lot.extensions }
     return {
       ok: true,
       bid,
       lot: {
-        id: lot.id, currentRate: rate, leadingBidderId: bidderId,
-        bidCount: lot.bid_count + 1,
-        endsAt: endsAt === null ? null : new Date(endsAt).toISOString(),
-        extensions,
+        id: lot.id, currentRate: final.currentRate, leadingBidderId: final.leadingBidderId,
+        bidCount: final.bidCount, endsAt: final.endsAt, extensions: extensions + (settled?.extended && extensions === lot.extensions ? 1 : 0),
       },
       /* So the caller can tell whoever just lost the lead. */
       outbid: !isTender && lot.leading_bidder_id && lot.leading_bidder_id !== bidderId
         ? lot.leading_bidder_id : null,
-      extended: extensions !== lot.extensions,
+      /* True when an auto-bid has already overtaken this bid. */
+      overtaken: final.leadingBidderId !== bidderId,
+      extended: final.extended,
     }
   } catch (err) {
     await conn.rollback()

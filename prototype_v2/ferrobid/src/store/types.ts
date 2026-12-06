@@ -172,7 +172,7 @@ export interface State {
   toggleShortlist: (catalogueId: string, lotId: string) => void
   toggleWatchlist: (catalogueId: string) => void
   fundEmd: (catalogueId: string, lotIds: string[], method: string) => boolean
-  placeBid: (lotId: string, rate: number, bidderId?: string, type?: BidType) => { ok: boolean; error?: string }
+  placeBid: (lotId: string, rate: number, bidderId?: string, type?: BidType, confirmed?: boolean) => { ok: boolean; error?: string }
   setAutoBid: (lotId: string, maxRate: number, active: boolean) => void
   topUpWallet: (amount: number, method: string) => void
   acceptTerms: (catalogueId: string) => void

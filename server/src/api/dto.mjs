@@ -27,7 +27,7 @@ export const LOT_COLUMNS = `id, lot_no, catalogue_id, seller_id, metal, category
   indicative_qty, uom, yard, description, start_rate, increment, pre_bid_emd, hazardous,
   status, current_rate, leading_bidder_id, bid_count, ends_at, extensions, result_h1_rate,
   sale_basis, known_seller, inspection_report_id, inspection_waived, waived_by,
-  waived_reason, waived_at, seller_decision, overrides`
+  waived_reason, waived_at, seller_decision, overrides, max_jump_pct, confirm_jump_pct`
 
 /** For the seller who set the reserve, and the operations roles who decide
  *  against it (lot approval, settlement, STA referral). */
@@ -80,6 +80,8 @@ export function toLot(l, photos) {
     inspectionWaived: !!l.inspection_waived, waivedBy: l.waived_by,
     waivedReason: l.waived_reason, waivedAt: iso(l.waived_at),
     sellerDecision: l.seller_decision, overrides: l.overrides ?? [],
+    maxJumpPct: l.max_jump_pct === null || l.max_jump_pct === undefined ? null : num(l.max_jump_pct),
+    confirmJumpPct: l.confirm_jump_pct === null || l.confirm_jump_pct === undefined ? null : num(l.confirm_jump_pct),
     photos: photos ?? [],
     /* Only present when LOT_COLUMNS_WITH_RESERVE was used. */
     ...('reserve_rate' in l ? { reserveRate: num(l.reserve_rate) } : {}),
@@ -101,7 +103,7 @@ export function photosByLot(rows) {
 export const CATALOGUE_COLUMNS = `id, code, title, seller_id, type, status, starts_at, ends_at,
   emd_deadline, emd_opens_at, inspection_from, inspection_to, inspection_hours, yard_name,
   yard_address, region, anti_snipe_minutes, bid_validity_days, description, terms_set_id,
-  assigned_field_exec_id, inspection_contact`
+  assigned_field_exec_id, inspection_contact, max_jump_pct, confirm_jump_pct, min_notice_hours, emd_required`
 
 export function toCatalogue(c, lotIds) {
   return {
@@ -114,6 +116,9 @@ export function toCatalogue(c, lotIds) {
     bidValidityDays: c.bid_validity_days, description: c.description,
     termsSetId: c.terms_set_id, assignedFieldExecId: c.assigned_field_exec_id,
     inspectionContact: c.inspection_contact ?? null,
+    maxJumpPct: c.max_jump_pct === null || c.max_jump_pct === undefined ? null : num(c.max_jump_pct),
+    confirmJumpPct: c.confirm_jump_pct === null || c.confirm_jump_pct === undefined ? null : num(c.confirm_jump_pct),
+    minNoticeHours: c.min_notice_hours ?? null, emdRequired: c.emd_required === undefined ? true : !!c.emd_required,
     lotIds: lotIds ?? [],
   }
 }
