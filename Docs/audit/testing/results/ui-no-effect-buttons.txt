@@ -1,0 +1,214 @@
+## buyer
+/legal | Terms of Use
+/settings/notifications | 
+/profile | Copy Bidder ID
+/profile | Add mobile
+/profile | Add firm
+/profile | Add GSTIN
+/profile | Add PAN
+/profile | Account
+/profile | Switch to dark
+/noticeboard | All (15)
+/buyermarketplace | Add to watchlist
+/buyer/bid-now/cat-5 | LOT-10 Coal Mill reject unburnt coal, GC
+/home | Next announcement
+/home/marketplace | Reset
+/home/marketplace | 1
+## seller
+/legal | Terms of Use
+/settings/notifications | 
+/profile | Copy Employee code
+/profile | Add mobile
+/profile | Add firm
+/profile | Add GSTIN
+/profile | Add PAN
+/profile | Account
+/profile | Switch to dark
+/noticeboard | All (15)
+/catalogue/cat-5 | Accept Terms & Conditions
+/catalogue/cat-5 | Lots (annexure)10
+/seller/create-lot | Single lot
+/seller/lots | In pipeline0
+/seller/lots | Approved by 0
+/seller/lots | In auction0
+/seller/lots | Sold & closed0
+## field_exec
+/legal | Terms of Use
+/settings/notifications | 
+/profile | Copy Employee code
+/profile | Add mobile
+/profile | Add alt. mobile
+/profile | Add base
+/profile | Add contact
+/profile | Account
+/profile | Switch to dark
+/noticeboard | All (15)
+/catalogue/cat-5 | Accept Terms & Conditions
+/catalogue/cat-5 | Lots (annexure)10
+## exec_manager
+/legal | Terms of Use
+/settings/notifications | 
+/profile | Copy Employee code
+/profile | Add mobile
+/profile | Add alt. mobile
+/profile | Add base
+/profile | Add contact
+/profile | Account
+/profile | Switch to dark
+/noticeboard | All (15)
+/exec | Scroll pipeline right
+/exec/approvals | Inspected — awaiting decision1
+/exec/catalogue-builder | 1 · Select lots0
+/exec/catalogue-builder | Move down
+/auction/emd-eligibility | Awaiting a decision · 3
+/auction/live | Running · 1
+/auction/rooms/cat-5 | Rapid-fire pattern
+/auction/announcements | One auction
+/auction/announcements | Notice
+## auction_manager
+/legal | Terms of Use
+/settings/notifications | 
+/profile | Copy Employee code
+/profile | Add mobile
+/profile | Add alt. mobile
+/profile | Add base
+/profile | Add contact
+/profile | Account
+/profile | Switch to dark
+/noticeboard | All (15)
+/auction/emd-eligibility | Awaiting a decision · 3
+/auction/live | Running · 1
+/auction/announcements | One auction
+/auction/announcements | Notice
+/auction/history | All
+## finance_admin
+/legal | Terms of Use
+/settings/notifications | 
+/profile | Copy Employee code
+/profile | Add mobile
+/profile | Add alt. mobile
+/profile | Add base
+/profile | Add contact
+/profile | Account
+/profile | Switch to dark
+/noticeboard | All (15)
+/catalogue/cat-5 | Accept Terms & Conditions
+/catalogue/cat-5 | Lots (annexure)10
+/finance/pnl | This month
+/finance/pnl | Export
+/finance/deposits | 4 AWAITING VERIFICATION
+/finance/payments | 0 OVERDUE · PAST UNDEFINED DAYS
+/finance/commission | 12 TO CONFIRM
+/finance/emd | 21 BUYERS HOLDING EMD
+/finance/emd | 0 FORFEITED OR WAIVED
+/finance/bank-accounts | 2 AWAITING VERIFICATION
+/finance/withdrawals | 1 AWAITING REVIEW
+/finance/reconciliation | 5 UNMATCHED
+/finance/reports | This month
+/finance/reports | Audit pack
+/finance/reports | Export Money in and out
+/finance/reports | Export EMD movement
+/finance/reports | Export Commission earned
+/finance/reports | Export Tax collected
+/finance/reports | Export Outstanding
+/finance/reports | Export Failed and rejected
+/finance/reports | Export the pack
+/admin/finance | 
+/home | Next
+/home/marketplace | All 12
+/home/marketplace | 1
+## sub_admin
+/legal | Terms of Use
+/settings/notifications | 
+/profile | Copy Employee code
+/profile | Add mobile
+/profile | Add alt. mobile
+/profile | Add base
+/profile | Add contact
+/profile | Account
+/profile | Switch to dark
+/noticeboard | All (15)
+/exec | Scroll pipeline right
+/exec/approvals | Inspected — awaiting decision2
+/exec/catalogue-builder | 1 · Select lots0
+/exec/catalogue-builder | Move down
+/auction/emd-eligibility | Awaiting a decision · 3
+/auction/live | Running · 1
+/auction/announcements | One auction
+/auction/announcements | Notice
+/auction/history | All
+/finance/pnl | This month
+/finance/pnl | Export
+/finance/deposits | 4 AWAITING VERIFICATION
+/finance/payments | 0 OVERDUE · PAST UNDEFINED DAYS
+/finance/commission | 12 TO CONFIRM
+/finance/emd | 21 BUYERS HOLDING EMD
+/finance/emd | 0 FORFEITED OR WAIVED
+/finance/bank-accounts | 2 AWAITING VERIFICATION
+/finance/withdrawals | 1 AWAITING REVIEW
+/finance/reconciliation | 5 UNMATCHED
+/finance/reconciliation | Unmatch
+/finance/reports | This month
+/finance/reports | Audit pack
+/finance/reports | Export Money in and out
+/finance/reports | Export EMD movement
+/finance/reports | Export Commission earned
+/finance/reports | Export Tax collected
+/finance/reports | Export Outstanding
+/finance/reports | Export Failed and rejected
+/finance/reports | Export the pack
+/sub/queue | All (354)
+/sub/approvals | To review (295)
+/sub/approvals | Handed on (0)
+/sub/approvals | Worth a second look
+/sub/payments | EMD held (21)
+/cms/sections | Refresh
+/sub/reports | This month
+/sub/reports | This year
+/sub/activity | Just me
+## ceo
+/legal | Terms of Use
+/settings/notifications | 
+/profile | Copy Employee code
+/profile | Add alt. mobile
+/profile | Add contact
+/profile | Add contact no.
+/profile | Account
+/profile | Switch to dark
+/noticeboard | All (15)
+/catalogue/cat-5 | Accept Terms & Conditions
+/catalogue/cat-5 | Lots (annexure)10
+/finance/pnl | This month
+/finance/pnl | Export
+/finance/deposits | 4 AWAITING VERIFICATION
+/finance/payments | 0 OVERDUE · PAST UNDEFINED DAYS
+/finance/commission | 12 TO CONFIRM
+/finance/emd | 21 BUYERS HOLDING EMD
+/finance/emd | 0 FORFEITED OR WAIVED
+/finance/bank-accounts | 2 AWAITING VERIFICATION
+/finance/withdrawals | 1 AWAITING REVIEW
+/finance/reconciliation | 5 UNMATCHED
+/finance/reconciliation | Unmatch
+/finance/reports | This month
+/finance/reports | Audit pack
+/finance/reports | Export Money in and out
+/finance/reports | Export EMD movement
+/finance/reports | Export Commission earned
+/finance/reports | Export Tax collected
+/finance/reports | Export Outstanding
+/finance/reports | Export Failed and rejected
+/finance/reports | Export the pack
+/ceo | This month
+/ceo/growth | This month
+/ceo/risk | This month
+/ceo/issues | This month
+/ceo/issues | Everything201
+/ceo/delegate | A week
+/ceo/delegate | A fortnight
+/ceo/delegate | A month
+/ceo/reports | This month
+/ceo/reports | Export
+/admin/finance | 
+/home | Next announcement
+/home/marketplace | Reset
+/home/marketplace | 1

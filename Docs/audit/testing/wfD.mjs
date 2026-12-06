@@ -1,0 +1,22 @@
+import {launch,actor} from './wf.mjs'
+import {execSync} from 'node:child_process'
+const sql=q=>execSync(`bash ./sql.sh "${q}"`,{encoding:'utf8'}).trim().replace(/\n/g,' | ')
+const b=await launch()
+const b1=await actor(b,'buyer'),b2=await actor(b,'buyer',{email:'buy2@gmail.com',pw:process.env.FB_DEMO_PW})
+for(const x of [b1,b2])await x.goto('/buyer/auctions')
+console.log('b2 me',await b2.state('s=>s.currentUser?.id'),'wallet',await b2.state('s=>JSON.stringify(s.wallets.find(w=>w.userId===s.currentUser?.id)?.balance)'))
+const pb=async(x,l,r)=>{const o=await x.act('placeBid',l,r,undefined,'manual');return JSON.stringify(o)+' '+await x.flush()}
+console.log('D0 fundEmd after cutoff:',await b1.act('fundEmd','cat-8',['lot-093'],'wallet'))
+console.log('D1 b1 bid 27000 lot-093:',await pb(b1,'lot-093',27000))
+console.log('D2 b2 (no EMD, no wallet) bid 27150:',await pb(b2,'lot-093',27150))
+console.log('D3 b1 bid 27200 (inc 50 < 150):',await pb(b1,'lot-093',27200))
+console.log('D4 b1 bid 27300:',await pb(b1,'lot-093',27300))
+console.log('D5 b2 bid 30000 (above reserve):',await pb(b2,'lot-093',30000))
+console.log('D6 b1 bid 26000 below current:',await pb(b1,'lot-093',26000))
+console.log('D7 b1 bid on lot-094 28000 (above reserve) :',await pb(b1,'lot-094',28000))
+console.log('D8 b2 bid 20 on lot-094:',await pb(b2,'lot-094',20))
+console.log('lot-093',sql("select current_rate,leading_bidder_id,bid_count from lots where id='lot-093'"))
+console.log('b1 notifs',sql("select title,kind from notifications where user_id='u-buyer-9' order by id desc limit 5"))
+console.log('b1 autobid',JSON.stringify(await b1.act('setAutoBid','lot-097',22500,true)),await b1.flush(),sql("select * from auto_bids where lot_id='lot-097'"))
+console.log('b2 bid 22000 on 097 -> expect autobid counter',await pb(b2,'lot-097',22000),sql("select current_rate,leading_bidder_id,bid_count from lots where id='lot-097'"))
+await b.close()

@@ -1,49 +1,52 @@
 # 10 — Audit Progress
 
-Last updated: 2026-12-06 (end of session 1). Status: IN PROGRESS, first pass complete, second pass not started. The audit is not complete.
+Last updated: 2026-12-06 (session 2). Status: first pass and local second-session pass complete; independent second-pass verification in progress (appendix D when finished). The audit is not declared complete until that appendix is merged and the open items below are closed.
 
-## Environment and access
+## Environment and constraints
 
-- Live demo: https://ferrobid.famysys.com (authorized for testing by the owner; demo data, preserve existing records).
-- Logins: quick-login buttons on `#/home/auth`, or `POST /api/auth/login` with `<role>@gmail.com` (`buy`, `sell`, `field`, `executive`, `auction`, `finance`, `sub`, `ceo`) and the shared demo password in `src/store/constants.ts`. Super Admin: no working credential.
-- Tooling used: Node scripts for API probes, Playwright (`channel: 'msedge'`) for UI. Scripts are in the session scratchpad `C:\Users\91807\AppData\Local\Temp\claude\s\249393562919\scratchpad` (`lib.mjs`, `harness.mjs`, `crawl.mjs`, `t1`–`t10.mjs`, `p1`–`p15.mjs`, `mkxlsx.mjs`, `clean.mjs`, `crawl.json`, `matrix.json`). Copy anything worth keeping into the repo.
-- The gstack browse binary could not start (Playwright chromium revision mismatch); a download of `chromium_headless_shell-1208` may still be in progress/unused.
-- Source: `S:\FamySys\MetalBid`, branch `shafwan_prototype5`. Not modified. New files only under `Docs/audit/` (untracked).
+- Live demo: https://ferrobid.famysys.com. Read-only checks only from session 2 on. Intrusive and destructive tests: local isolated stack only (MySQL on :3399, API :4100, Vite :5173, seeded from `server/scripts`). Details: doc 08 section 9.
+- Branch: all work on `shafwan_prototype6`. `main` and `shafwan_prototype5` both at `0bf8316` (existing implementation). Prototype6 has not been merged or deployed anywhere.
+- Owner restrictions in force: no CI/CD changes, no workflow triggers, no deployment; build and test locally. Pushing prototype6 triggers no existing workflow (`ci.yml` runs on `main` and pull requests; `deploy-pages.yml` on `main` and manual dispatch); no pull request is to be opened.
+- Source code: not modified. Only files under `Docs/audit/` were added.
+- Approved exception: `placeBid` and `fundEmd` may be modified at implementation time for FB-001, FB-003 (doc 08 section 0.2).
 
-## Completed
+## Coverage (counts)
 
-- [x] Source inventory: architecture, roles, API list, entities and write policy, scheduler, uploads.
-- [x] Route inventory and persona access crawl: 121 routes × 9 personas = 1,089 probes (doc 02 matrix).
-- [x] API RBAC matrix: 19 endpoints × 9 principals.
-- [x] Auth/session checks; bidding engine checks; scheduler close; uploads; headers/CORS.
-- [x] UI flows exercised: login page, public marketplace, public catalogue (crash), registration, seller KYC wizard, seller create-lot gate, buyer deposit claim.
-- [x] Documents 01–10 drafted. 19 defects (FB-001 … FB-019).
-- [x] QA data cleanup: catalogue, lots (bids cascaded), delivery order, buyer notification, selection row, two uploads removed. Wallet unchanged (₹16,50,000, locked ₹0). Verified `/api/home` shows 0 QA lots/catalogues.
+| Measure | Count |
+|---|---|
+| Recorded test cases (doc 03) | 124: 66 pass, 55 fail, 3 blocked |
+| Roles signed in and exercised | 9 of 9 plus guest (Super Admin via local seed) |
+| Routes discovered | 121 |
+| Route probes (121 × 9 personas) | 1,089: 264 rendered, 654 redirected, 171 blank (all FB-008 cascade) |
+| API RBAC probes | 171 (19 endpoints × 9 principals) plus about 90 targeted requests |
+| UI controls pressed (click-through, all roles) | 2,093; console and API error counts in `testing/results/ui-clickthrough-summary.txt` |
+| Workflows A to G | A fail, B pass-with-defect, C pass-with-defect, D pass-with-defect, E pass-with-defect, F pass-with-defect, G not built (doc 06) |
+| Responsive and accessibility checks | 60 (9 role groups × pages × 375/768/1280), results in `testing/results/responsive-a11y.json` |
+| Performance probes | home, buyer, finance, auction endpoints (`testing/perf.mjs`) |
+| Dependency audit | server 3, frontend 4 findings (`testing/results/npm-audit-*.txt`) |
+| Existing tests run | frontend vitest 413 passed / 2 failed / 8 skipped; server integration suite not run (needs MySQL on 3306 test user) |
+| Defects | 67 (FB-001 to FB-067); P0: 9 |
+| Compliance items researched | Appendix C (needs CA and counsel confirmation) |
 
-## Not done (next actions, in order)
+## Completed in session 2
 
-1. Re-run Workflows A–G through the UI after FB-004/FB-007 are fixed, or on a copy: seller KYC → Sub-Admin approval states; lot → inspection → approval → catalogue → publish; second buyer (log in `buyer2@ferrobid.in` after `npm run db:passwords`).
-2. Functional pass over every staff screen (Finance, Exec, Auction, CEO, Sub-Admin, Field): every button, form, filter, table, export. Only route access was checked.
-3. Super Admin screens (needs a credential).
-4. Responsive (375/768/1280) screenshots and accessibility (keyboard, contrast, labels) for each role's main pages.
-5. Staging-only intrusive tests listed in doc 07 (waiting for owner to confirm scope; the instruction message was cut off at "Perform intrusive security,").
-6. Confirm the "payments/EMD refund" path: `fundEmd` window rules, scheduler EMD release, forfeiture, refunds, withdrawals.
-7. Notifications UI (bell, preferences), SSE outbid event, auto-bid.
-8. Karnataka/India compliance verification against official sources (list in doc 05 B).
-9. Source audit items not yet read: `auth/sessions.mjs`, `auth/tokens.mjs` (token signing and secret handling), `platform.mjs`, `finance.mjs`, `cms/*`, migrations 004–012 constraints and indexes.
-10. Dependency audit (`npm audit`) in both packages; run the existing test suites.
-11. Second independent pass over everything above.
+- Branch restructure and push (main and prototype5 unchanged, prototype6 created and pushed; prototype5 upstream corrected to `origin/shafwan_prototype5`).
+- Local isolated stack, baseline snapshot, restore procedure.
+- Backend and frontend source audits (Appendices A, B) with fix specs for FB-001, 002, 003, 004, 006, 007, 008, 011, 012, 018.
+- Intrusive security tests (local): forged audit, role escalation, wallet credit, SSE exhaustion, login lockout, settings overwrite.
+- UI click-through for all roles; workflows A to G through the real store actions with SQL verification; KPI verification; responsive, accessibility, performance, npm audit.
+- New defects FB-020 to FB-067 written (Appendix E); master plan rewritten (doc 08); docs 01, 04, 06, 07 updated.
 
-## Open questions for the owner
+## Open items
 
-- Confirm intrusive-testing scope (and whether a staging copy exists).
-- Are `buyer2@ferrobid.in` / `seller2@ferrobid.in` passwords available?
-- Increment rule, EMD policy, tax treatment (doc 05 C).
+1. Independent second pass (agent) — merge result as Appendix D and update verdicts in doc 04 and Appendix E.
+2. Review the 214 rows in `testing/results/ui-no-effect-buttons.txt`; some are false positives (already-active tabs). Needs a manual yes or no per row in the fix phase (FB-060).
+3. Server integration suite and a concurrency regression run on a local MySQL on port 3306 (phase P0 of doc 08).
+4. Reverse the unverified compliance rows in Appendix C with a CA or lawyer.
+5. Items that need the owner: decisions D1 to D10 in doc 08 section 3; the live passwords for `buyer2`/`seller2` are not needed (local accounts used).
+6. Karnataka-specific rules to confirm with counsel: stamp duty on e-auction agreements, Karnataka professional tax and labour registrations for yard operations, scrap-dealer licensing and E-way bill for intra-state movement.
+7. Not tested: real SMS/e-mail providers, payment gateway, backups, Kannada localisation, browser matrix beyond Edge, screen-reader testing, large-scale load beyond the local single process.
 
-## Test record identifiers
+## QA data
 
-All QA records used the `QAAUDIT`/`QA-AUDIT` prefix: `cat-QAAUDIT-1`, `lot-QAAUDIT-001`, `lot-QAAUDIT-002`, bids on them, delivery order `do-uQz8rf4Q_CjFq_Ph`, uploads `upl-_JVOr8_79hu1UVVv`, `upl-v6Rv-kAV_4v5jt30` (a third upload on `lot-061` was deleted during the test). All removed. UI attempts that created no server records: registration `qa-audit-buyer@example.com`, KYC `QA-AUDIT Metals Pvt Ltd`, deposit claim `QA-AUDIT-UTR-0001` (all rejected by the server).
-
-## Coverage counts (see doc 03)
-
-Discovered: 121 routes, 9 personas, about 60 API endpoints/entities. Test cases recorded 86: passed 55, failed 28, blocked 3. Route probes 1,089: rendered 264, redirected 654, blank 171 (cascade of FB-008). Defects 19: P0 4 (FB-001/002/003/004), P1 6 (FB-005 … FB-010 with FB-006 also launch P0), P2 6, P3 2, plus 1 unverified (FB-016) counted under P2.
+All QA records on the live demo from session 1 were removed (doc 10 version 1 lists identifiers). Session 2 created no records on the live demo. Local database changes are disposable; restore with `baseline.sql`.

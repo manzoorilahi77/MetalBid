@@ -1,0 +1,10 @@
+import {launch,actor,H} from './wf.mjs'
+const b=await launch()
+const s=await actor(b,'seller')
+console.log('seller me', await s.state('s=>({id:s.currentUser?.id,kyc:s.currentUser?.kycStatus,ver:s.currentUser?.sellerVerified})'))
+console.log('A1 createLot unverified:', JSON.stringify(await s.act('createLot',{grade:'QA HMS',indicativeQty:5,yard:'QA Yard',startRate:30000,reserveRate:34000})))
+console.log('A1 api', await s.flush())
+console.log('A2 submitKyc:', JSON.stringify(await s.act('submitKyc')))
+console.log('A2 api', await s.flush())
+console.log('seller kyc after', await s.state('s=>s.currentUser?.kycStatus'))
+await b.close()

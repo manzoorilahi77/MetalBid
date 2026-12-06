@@ -1,7 +1,7 @@
 # 04 — Complete Defect Report
 
 Environment: https://ferrobid.famysys.com (demo environment, authorized for testing). Audit date: 2026-12-06.
-Source: `S:\FamySys\MetalBid` (branch `shafwan_prototype5`). No source code was modified.
+Source: `S:\FamySys\MetalBid` (branch `shafwan_prototype6` (created from the prototype5 state of main)). No source code was modified.
 Evidence scripts are in the audit session scratchpad (`rbac.mjs`, `t1`–`t10.mjs`, `p*.mjs`, `crawl.mjs`); key outputs are quoted inline.
 
 Priority scale: P0 = security / financial integrity / auction correctness / application failure. P1 = major workflow failure or client demo blocker. P2 = important before production. P3 = optional.
@@ -217,3 +217,66 @@ Index
 ## Not defects (retracted during the audit)
 
 - "Blank page at `/home/auth`": the app uses a hash router (`/#/home/auth`); the path URL is not an app route.
+
+---
+
+## Addendum (second version, 2026-12-06): FB-020 to FB-067
+
+The full entries for these defects, with root cause, files, endpoints, tables, fix, dependencies, acceptance criteria and tests, are in `appendices/E — Defects FB-020 to FB-067.md`. Fix specs with line references are in Appendix A (backend) and Appendix B (frontend).
+
+Corrections made after local re-verification: (a) FB-016 (forged audit events) is now reproduced, not source-only; (b) FB-005 affects six tables, not only `lots`; (c) FB-003 includes the wallet-write path and the missing `emd_funded` ownership; (d) the live server is in production mode (login limiter 429 after 10 failures); (e) FB-005 and FB-004 share a client root cause, the persistence poison pill (FB-036), whose user-visible effect is FB-054.
+
+| ID | Title | Priority |
+|---|---|---|
+| FB-020 | Public leak of leading-bidder identity and sealed tender prices | P1 |
+| FB-021 | Customers can DELETE financial records | P1 |
+| FB-022 | Customers can edit financial fields after review | P1 |
+| FB-023 | `must_change_password` not enforced | P2 |
+| FB-024 | DB error codes leak; constraint errors return 500 | P2 |
+| FB-025 | Account status changes may never reach the DB | P1 |
+| FB-026 | Paused catalogue does not stop bids | P2 |
+| FB-027 | Sub Admin can promote any user to super_admin | P0 |
+| FB-028 | Maker-checker is client-only | P1 |
+| FB-029 | No server-side auto-bid; no persisted outbid notification | P1 |
+| FB-030 | CMS CEO-gate bypass through rollback | P1 |
+| FB-031 | Impersonation lacks audit and flag persistence | P1 |
+| FB-032 | SSE cannot authenticate; per-IP exhaustion | P1 |
+| FB-033 | Lockout allows targeted denial of service | P2 |
+| FB-034 | Low-severity backend items | P3 |
+| FB-035 | Wallet credit without idempotency or cap | P0 |
+| FB-036 | Persistence poison pill and retry storm | P0 |
+| FB-037 | Wallet "Add funds" is a fake credit | P0 |
+| FB-038 | Forgot and change password are toasts | P1 |
+| FB-039 | Fake paid-subscription funnel collecting card data | P1 |
+| FB-040 | Seller price decision never persists | P1 |
+| FB-041 | Terms acceptance not stored | P2 |
+| FB-042 | Client auction simulation runs in production | P1 |
+| FB-043 | QA time-travel widget in production header | P2 |
+| FB-044 | Seller records not hydrated | P1 |
+| FB-045 | Notifications hydrate for buyers only | P1 |
+| FB-046 | Dependency vulnerabilities and failing tests | P2 |
+| FB-047 | API base silently defaults to localhost | P2 |
+| FB-048 | Payments and escrow structure (compliance) | P1 |
+| FB-049 | DPDP compliance (compliance) | P2 |
+| FB-050 | CEO delegation and report buttons return 403 | P1 |
+| FB-051 | CEO signature invisible to the publishing desk | P1 |
+| FB-052 | Finance and CEO dashboards show NaN | P1 |
+| FB-053 | Invoice numbers client-generated; client-supplied tax | P1 |
+| FB-054 | Bid placement triggers rejected writes and API lockout | P0 |
+| FB-055 | Settings accept any JSON | P1 |
+| FB-056 | Mojibake in the Operations pipeline | P3 |
+| FB-057 | Production build fails (`Blocks.tsx:547`) | P1 |
+| FB-058 | Home lot card click throws | P1 |
+| FB-059 | Finance Audit pack / Export throws | P1 |
+| FB-060 | Dead controls and profile editors | P2 |
+| FB-061 | Inspection assignment not enforced | P2 |
+| FB-062 | Publish "now" leaves no EMD window | P1 (decision) |
+| FB-063 | Leader can outbid themselves | P3 |
+| FB-064 | Payment confirmed without evidence; zero tax on order | P1 |
+| FB-065 | Staff screens do not refresh across roles | P2 |
+| FB-066 | 2.2 to 2.4 MB staff payloads; 5.7 MB bundle | P2 |
+| FB-067 | Accessibility and responsive gaps | P2 |
+
+FB-017 (tax) is extended: TCS on scrap is 2% from 1 April 2026 (Income-tax Act 2025), GST depends on HSN and category, reverse charge applies to unregistered metal-scrap suppliers; a CA must confirm (Appendix C).
+
+Totals: 67 defects. P0: FB-001, 002, 003, 004, 027, 035, 036, 037, 054. The report in this file is the narrative for FB-001 to FB-019; Appendix E carries the rest.

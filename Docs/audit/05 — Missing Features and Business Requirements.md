@@ -45,3 +45,26 @@ Three classes are kept apart: (A) required for the product to work as designed, 
 10. Mobile app (footer badges) versus responsive web.
 11. Seller-side analytics and exports; CSV bulk upload is shown on Create lot ("Bulk upload (CSV + photos)") and was not tested.
 12. Social login (buttons present, no server route).
+
+## D. Additions after session 2 (2026-12-06)
+
+Section B is now researched in `appendices/C — India Karnataka Compliance Research.md` (public sources, items marked unverified need a CA or counsel). The client decisions in section C are numbered D1 to D10 in `08 — AI Implementation Master Plan.md` section 3, with the defects each one blocks.
+
+Missing functionality found by running the workflows (all needed for the existing design to work):
+
+| # | Item | Evidence |
+|---|---|---|
+| A12 | Server-side proxy (auto) bidding and a persisted outbid notification | FB-029 |
+| A13 | Server-authoritative invoice service with numbering sequence, tax engine and PDF | FB-053, FB-017 |
+| A14 | Payment evidence: link payment confirmation to a verified deposit claim or bank-statement line; partial payments | FB-064 |
+| A15 | EMD ledger with holds, release, application and forfeiture; refund workflow | FB-003, FB-035 |
+| A16 | Visible persistence status (saved, saving, failed) and failure recovery in the UI | FB-036, FB-054 |
+| A17 | Cross-role live refresh (entity-changed events) | FB-065 |
+| A18 | Server-side publish gate for above-threshold catalogues and visible CEO approvals to the publishing desk | FB-051 |
+| A19 | Hydration of notifications and seller records for every role | FB-044, FB-045 |
+| A20 | Profile editors (mobile, firm, GSTIN, PAN, base, contact) and notification preference persistence | FB-060 |
+| A21 | Audit export that works and matches the ledger | FB-059 |
+| A22 | Assignment enforcement for field inspections | FB-061 |
+| A23 | Terms acceptance records per user, catalogue and version | FB-041 |
+| A24 | Staff pagination, filters and server-side aggregation for KPIs | FB-066, FB-052 |
+| A25 | Backups, restore drill, monitoring and scheduler health | doc 07 |

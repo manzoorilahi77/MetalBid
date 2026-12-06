@@ -1,55 +1,64 @@
 # 01 — Executive Summary
 
-Audit of FerroBid demo deployment (https://ferrobid.famysys.com), first pass, 2026-12-06. Evidence-based; no source files were modified. This is an interim report: the audit is NOT complete (see the coverage section and doc 10).
+FerroBid audit, second version, 2026-12-06. Evidence-based. No application source was modified. The independent second-pass verification is still running; this summary will be updated when Appendix D is merged.
 
 ## Overall condition
 
-The platform is broad: 9 account roles, about 120 routes, a server-authoritative bidding engine, a working scheduler, role-gated APIs, hardened uploads and token handling. The core auction mechanics that were tested (concurrency, minimum rate, anti-snipe, close, reserve comparison, order creation) behave correctly.
+FerroBid has a broad feature set (nine account roles, about 120 routes, a server-authoritative bidding engine, a working scheduler, role-gated APIs, hardened uploads and token handling). The core auction mechanics behave correctly when called in isolation: concurrent bids are serialized, the minimum next bid is enforced, anti-sniping extends the lot, the scheduler closes lots on time and creates delivery orders, and reserve comparison puts lots below reserve into "subject to approval".
 
-The weak points sit around that core: who is allowed to bid, how customer actions are saved, and how people get onto the platform. Three auction-integrity defects, one systemic data-loss defect and a non-functional registration flow were reproduced on the live host.
+The weak points sit around that core:
 
-## Critical findings (all reproduced)
+1. Who may bid and how EMD is proven. The server lets any signed-in account bid, including the lot's own seller and finance, CEO and field staff. A buyer without EMD or a wallet won a lot and received a delivery order.
+2. How the browser and the server agree on what was saved. Many customer actions and some staff actions show success while the server rejects them. A retry loop then floods the API and locks the user out (a single bid triggers it).
+3. Money and tax. Invoices accept client-supplied tax, finance dashboards show NaN for profit and commission, payment confirmation needs no evidence, the wallet top-up is fake and wallet writes are not ledger-based.
+4. Identity and secrets. Registration and OTP are client-only, the demo password and break-glass credentials ship in the public bundle, and a Sub-Admin can make anyone Super Admin.
+5. Crashes and finish. The production build does not compile, the public catalogue page white-screens, several buttons throw or do nothing.
 
-1. Any signed-in account can bid on any lot, including the lot's own seller, finance, CEO and field staff, and buyers with no EMD. A buyer without EMD won a lot and an order was created (FB-001).
-2. A seller can change reserve, increment, start rate and closing time of a live lot (FB-002).
-3. A buyer can mark their EMD as funded without paying (FB-003).
-4. Customer actions that notify staff (deposit claims, KYC submission, lot submission and likely others) are rejected by the server as a batch while the screen says "Under review". Nothing is saved (FB-004).
-5. Registration is client-only; any OTP is accepted and the user gets a fake session (FB-007).
-6. The public catalogue page white-screens the whole app (FB-008).
-7. The demo password and a break-glass credential ship in the public JS bundle, and a one-click login for all roles is on the sign-in page (FB-006).
-
-19 findings are recorded in doc 04, with root causes, fixes and acceptance criteria.
-
-## Client demonstration readiness
-
-Not ready as-is for a live walkthrough. A guided demo is feasible after fixing FB-008 (hours) and avoiding the flows that lose data (FB-004, FB-007), or after the one-week fix set T7, T1, T4 in doc 08. Specific steps and blockers are in doc 09.
-
-## Production readiness
-
-Not ready, and not claimed to be. The launch blockers are the P0/P1 list above plus real OTP/email, tax and invoicing rules confirmed by a professional, removal of demo access, backups with a tested restore, monitoring and a second independent test pass. Doc 07 lists criteria.
-
-## Coverage actually achieved (counts, no percentages)
+## Counts
 
 | Measure | Count |
 |---|---|
-| Functional/security test cases recorded | 86 |
-| Passed / Failed / Blocked | 55 / 28 / 3 |
-| API access probes inside those cases | 171 (19 endpoints × 9 principals) plus about 60 targeted requests |
-| UI route probes (121 routes × 9 personas) | 1,089: 264 rendered, 654 redirected, 171 blank (all blank results are the FB-008 cascade) |
-| Roles with login tested | 8 of 9 (Super Admin has no working credential) |
-| Workflows A–G | A blocked, B partial, C partial, D largely done at API level, E partial, F not run beyond order creation, G not implemented |
-| Not tested | Listed in the "Not tested" sheet of doc 03: staff approval UIs, Finance chain, responsive/accessibility, load, backups, Kannada, notifications channels |
+| Defects recorded | 67 (FB-001 to FB-067) |
+| P0 (security, financial integrity, auction correctness, crash) | 9 |
+| P1 | 32 |
+| P2 | 21 |
+| P3 | 5 |
+| Recorded test cases (doc 03) | 124: 66 pass, 55 fail, 3 blocked |
+| Roles exercised | 9 plus guest |
+| Routes / route probes | 121 / 1,089 |
+| UI controls pressed | 2,093 |
+| API RBAC probes | 171 plus about 90 targeted requests |
+| Workflows A to G | A fail; B to F pass-with-defect; G not built |
+| Responsive and accessibility checks | 60 |
+| Existing frontend tests | 413 passed, 2 failed, 8 skipped |
+| `npm audit` (production dependencies) | server 3, frontend 4 |
 
-The route crawl shows access and render only; it does not prove each page works. The majority of the roughly 100 authenticated pages have not been functionally exercised.
+The P-level counts follow the table in doc 04 (addendum) and Appendix E; the individual priorities are the authority.
+
+## Top risks
+
+- FB-001/002/003/014/035: auction and wallet integrity. A bidder can be ineligible and still win; sellers can rewrite live lots; EMD can be marked funded for free; wallet credits are not idempotent.
+- FB-027/016: a Sub-Admin can become Super Admin and any user can forge the audit trail.
+- FB-004/005/036/054: the persistence layer retries a rejected write forever and locks the user out. This is the single largest cause of "it looked saved but was not".
+- FB-052/053/064/017: finance output cannot be trusted yet (NaN, client-supplied tax, unevidenced payment confirmation, flat tax rules).
+- FB-007/006: no real registration; credentials in the public bundle.
+- FB-057/008: the production build fails and the public catalogue page crashes.
+
+## Client demonstration readiness
+
+Not ready as-is. A rehearsed guided demo is feasible after the demo gate in doc 08 section 8.2: build fix (FB-057), crash fixes (FB-008, 058, 059), the persistence fix (FB-036/054), NaN fix (FB-052), the CEO sign-off visibility fix (FB-051) and the sign-in page wording. Doc 09 lists the sequence and what to avoid until then.
+
+## Production readiness
+
+Not ready, and not claimed to be. Launch blockers are the P0 and P1 list in doc 08 sections 2 and 8.3, tax and payment-structure confirmation by a CA and counsel (Appendix C), real OTP/e-mail/SMS, no demo credentials, backups with a tested restore, monitoring, and a clean second independent test pass.
+
+## What the owner needs to decide
+
+Ten decisions block specific fixes (doc 08 section 3): increment rule, EMD policy, tax treatment, payment model and commission basis, self-outbid and auto-bid semantics, publish-now rule, OTP/e-mail providers, demo access, legal copy, and data retention.
 
 ## Scope notes
 
-- The authorization message was cut off before the intrusive-security paragraph. Non-destructive tests were run; intrusive items (forged audit rows, privilege escalation attempts, wallet overwrite, load) were held back and listed in doc 07.
-- QA data created: one catalogue, two lots, 11+ bids, one delivery order, three uploads (two remain) and a selection row. Cleanup status is in doc 10.
-- A first reading of a blank page at a path URL was a false alarm (hash router) and was retracted.
-
-## Recommendations
-
-1. Fix in this order: FB-008 → FB-005/FB-004 (policy and persistence) → FB-001/002/003 (auction integrity, needs owner approval to touch `placeBid`/`fundEmd`) → FB-007 and KYC → hardening. Detailed in doc 08.
-2. Decide the business questions in doc 05 (increment rule, EMD policy, tax treatment, payment model, trust claims).
-3. Re-run this audit after the fixes, including Workflows A–G with two buyers and two sellers on a staging copy.
+- Intrusive tests (forged audit, role escalation, wallet and settings overwrite, SSE exhaustion, lockout, request storms) ran only on the isolated local stack. The live demo received read-only checks in this session.
+- Session 1 QA records on the live demo were removed. Session 2 created none there.
+- CI/CD, deployment and branch merges are outside this audit by owner instruction.
+- Compliance statements in Appendix C come from public sources and are marked where unverified; they are not legal or tax advice.

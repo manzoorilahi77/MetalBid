@@ -1,52 +1,59 @@
 # 07 — Security and Production Readiness
 
-Scope: non-destructive checks against the deployed demo plus source review. Intrusive checks listed at the end were held back. No readiness percentage is claimed.
+Second version, 2026-12-06. Non-destructive checks ran against the live demo; intrusive checks ran only on the isolated local stack (disposable MySQL, local API and UI). No readiness percentage is claimed; readiness is the list of open items below.
 
-## What was checked and the outcome
+## Results by area
 
-| Area | Result |
-|---|---|
-| Authentication | Token rotation with reuse detection, generic errors, forged/none-alg JWT rejected. Login rate limit is 10 failures per 15 minutes in production, 200 outside production (confirm `NODE_ENV=production` on the host; the limit was not stress-tested) |
-| Session | Access token valid until expiry after logout (FB-018) |
-| RBAC at the API | Role endpoints correct for all eight demo roles plus anonymous (171 probes) |
-| Object-level authorization | `/api/buyer/:id`, `/api/seller/:id` returned 404 to a user who is not the owner. Cross-user write policy is ownership-based and mostly sound, with gaps: FB-002, FB-003, FB-012, FB-016. A second buyer was not logged in, so buyer-to-buyer isolation was tested only for seller↔buyer |
-| Input validation | Bid rate (FB-014); KYC fields (FB-009); upload sniffing good |
-| Injection | Parameterized queries observed; SQL-style identifiers returned 401/404, no errors leaked. `applyMutations` builds identifiers from a static entity registry (unknown entities and columns dropped) |
-| XSS | Not tested end to end (needs persisted free text, blocked by FB-004). React escapes by default |
-| CSRF | Bearer tokens in headers, no cookies for the API; low risk |
-| CORS | Foreign origin gets no allow header (good). Methods list lacks PUT/HEAD only |
-| Security headers | API good; HTML host lacks HSTS/CSP (FB-013) |
-| Secrets in client | FB-006 |
-| Information disclosure | FB-011; 500 responses use a generic message with a request id (good) |
-| Rate limiting | Global `ratelimit-limit: 600` header seen; per-route limits in code (bids 120/min, mutate 240/min, upload 60/min, password 5/hour) |
-| File upload | Good except FB-012 |
-| Payment webhook verification | N/A — no gateway integrated |
-| Auction manipulation | FB-001, FB-002, FB-003 are launch blockers |
-| Admin action auditing | Audit rows are client-authored (FB-016) |
-| Dependency vulnerabilities | `npm audit` not run |
-| Backups / recovery | Not accessible |
+| Area | Result | Defects |
+|---|---|---|
+| Authentication | Token rotation with reuse detection, generic errors, forged and `none`-algorithm JWTs rejected. The live login limiter returned 429 after 10 failures, so production mode is on. Account lockout can be triggered by anyone against any account | FB-033 |
+| Session | Access token remains valid after logout until expiry (15 minutes); no session-id claim | FB-018 |
+| Password and recovery | Change password and forgot password are client-only; `must_change_password` not enforced | FB-038, FB-023 |
+| Registration and OTP | Client-only; any OTP accepted | FB-007 |
+| RBAC at the API | 19 endpoints × 9 principals match the intended matrix | none |
+| Privilege escalation | A Sub-Admin can set any user, himself included, to `super_admin` (reproduced locally) | FB-027 |
+| Object-level authorization | `/api/buyer/:id`, `/api/seller/:id` refuse non-owners. Customer ownership is enforced on insert and update, but customers can delete their own financial records, edit financial fields after review, and attach uploads to other sellers' lots | FB-021, FB-022, FB-012 |
+| Mass assignment | `lots`, `catalogues` fields not locked by status; `emdFundedLotIds` and wallet balances accepted from clients | FB-002, FB-003 |
+| Audit trail | Any role can write `auditEvents` with any actor (forgery reproduced locally) | FB-016 |
+| Money | `POST /api/wallet/credit` has no idempotency key or cap; wallet writes are absolute and non-atomic | FB-035, FB-003 |
+| Maker-checker | Not enforced on the server | FB-028 |
+| Settings | `financeConfig` accepts any JSON; one partial write breaks dashboards and thresholds (reproduced locally) | FB-055 |
+| Input validation | Bid rate (1e15 → 500, null → 0); `/api/mutate` has no per-field validation; DB error codes are echoed (`ER_DUP_ENTRY` with key name seen) | FB-014, FB-024 |
+| Injection | Parameterized queries; identifiers come from a static registry. Array parameters can produce 500 | FB-024 |
+| XSS and CSRF | Tokens are bearer headers (no cookies), React escapes by default; stored free text was not exercised end to end because customer writes fail (FB-004). Re-test after P3 | re-test |
+| CORS and headers | API headers good; HTML host lacks HSTS and CSP; API responses lack `Cache-Control: no-store` | FB-013, FB-034 |
+| Secrets in the client | Shared demo password, break-glass credentials and one-click role login ship in the bundle | FB-006 |
+| Information disclosure | `/api/home` returns every user name and firm; leader identity and tender data leak to anonymous SSE | FB-011, FB-020 |
+| SSE | Browsers cannot authenticate the stream; private events never delivered; unauthenticated per-IP connection exhaustion reproduced locally | FB-032 |
+| Rate limiting | Global limiter 600 per minute per user; works, but the client retry storm after a rejected write drives legitimate users into it | FB-054, FB-036 |
+| File upload | Content sniffing and size limits good | FB-012 |
+| Payments | No gateway; wallet "top-up" is fake; card/UPI/CVV fields exist in a fake subscription funnel | FB-037, FB-039 |
+| Dependencies | `npm audit --omit=dev`: server 3 (1 critical `proxy-addr`, 1 high `body-parser`, 1 moderate `qs`); frontend 4 high (`react-router`, `react-router-dom`, `d3-color`, `source-map-js`). Output in `testing/results/` | FB-046 |
+| Tests | Frontend vitest: 413 passed, 2 failed, 8 skipped. Server integration suite not run (needs a MySQL on 127.0.0.1:3306 with the test user; see doc 08 phase P0) | FB-046 |
+| Build | `npm run build` fails at `tsc` (`src/pages/cms/Blocks.tsx:547`) | FB-057 |
+| Performance | Local: `/api/home` p50 65 ms, p95 113 ms at concurrency 10; `/api/buyer` p50 34 ms; `/api/finance` 2.4 MB per load, p50 298 ms; `/api/auction` 2.2 MB; frontend bundle 5.7 MB | FB-066 |
+| Accessibility and responsive | Overflow at 375 px on four buyer pages and `/auction/schedule`; 70 unnamed controls on the buyer dashboard; unlabeled inputs on almost every page | FB-067 |
+| Backups and recovery, monitoring | Not accessible from this environment; required before launch | launch gate |
+| CI/CD | Out of scope by owner instruction until requested | none |
 
-## Production blockers (must fix before real money or real customers)
+## What worked well (keep)
 
-1. FB-001, FB-002, FB-003 auction integrity.
-2. FB-004 persistence of customer actions, FB-005, FB-007 registration, FB-009 KYC.
-3. FB-006 demo credentials and quick login removed; all seeded accounts re-keyed.
-4. FB-013 headers; FB-011, FB-012, FB-016 hardening.
-5. Real email/SMS OTP and password reset.
-6. Tax and invoicing rules confirmed (FB-017).
-7. Operational: automated DB backups with a tested restore, error tracking, uptime monitoring, health check on the scheduler (not only on the API), CI that runs `npm test`, `tsc`, build and the integration tests, a rollback procedure, separate staging and production databases (the README notes a shared dev MySQL with a 150-connection cap).
+Bid serialization and minimum-next-bid rules, anti-snipe, scheduler closure and order creation, role-gated routes, refresh-token rotation and reuse detection, login limiter in production mode, upload validation, generic 500 messages with request ids on unexpected errors, parameterized SQL.
 
-## Operational observations
+## Production blockers
 
-- Health endpoint reports `streams` (SSE count) and DB round trip. It does not report the scheduler's last run. The `job_runs` table exists; surface it.
-- The scheduler ran on the live host; a closed lot appeared within the minute after its end time.
-- SSE `GET /api/stream` is public and rate-limited under the global limit; check connection limits behind nginx.
-- Single Node process, 8-connection pool noted in code comments; capacity for concurrent auction participants not measured and not approved to measure.
-
-## Held back (need written confirmation of intrusive scope)
-
-Forging audit events as another user; self-escalating `users.role`; overwriting wallet balances through `/api/wallets`; Finance crediting wallets without maker-checker; mass assignment on other customers' records; brute-force and rate-limit exhaustion; large-payload and `ops` flooding on `/api/mutate` (MAX_OPS = 2000 per batch); race on EMD funding; SSE connection exhaustion.
+1. Auction integrity: FB-001, FB-002, FB-003, FB-014, FB-035.
+2. Persistence and notification fan-out: FB-004, FB-005, FB-036, FB-054.
+3. Identity: FB-006, FB-007, FB-009, FB-027, FB-038.
+4. Policy gaps: FB-016, FB-021, FB-022, FB-028, FB-050, FB-051, FB-055.
+5. Finance correctness: FB-017, FB-052, FB-053, FB-064; legal and tax confirmation (Appendix C).
+6. Disclosure and hardening: FB-011, FB-013, FB-020, FB-032, FB-046.
+7. Operations: automated DB backups with a tested restore, error tracking, uptime and scheduler health (surface `job_runs` in `/api/health`), separate staging and production databases (the README notes a shared dev MySQL with a 150-connection cap), CERT-In six-hour incident procedure, real OTP/e-mail/SMS with DLT templates.
 
 ## Launch criteria (evidence based)
 
-All P0 and P1 items in doc 04 closed with the regression tests listed there passing in CI; a clean second audit pass of Workflows A–F against a staging copy; a restore drill; confirmed tax treatment from a professional; and a penetration test of the finished build.
+All P0 and P1 defects closed and their regression tests passing locally; a clean second pass of Workflows A to G with two buyers and two sellers; a restore drill; CA-confirmed tax treatment and counsel-reviewed payment structure; DPDP notices live; an external penetration test of the finished build. CI/CD is not part of this audit and will be handled separately when the owner asks.
+
+## Intrusive tests run (local stack only)
+
+Forged audit rows by a customer; Sub-Admin promoting a user to `super_admin`; wallet credit without idempotency and without a cap; wallet overwrite via mutate; SSE connection exhaustion per IP; login lockout; settings overwrite; invoice number collision; request-storm behaviour after a rejected write. Scripts `testing/l1.mjs` to `l6.mjs`, `wfG.mjs`. None of these were run against the live demo.

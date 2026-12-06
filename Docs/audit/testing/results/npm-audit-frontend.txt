@@ -1,0 +1,7 @@
+d3-color  1.0.2 - 3.0.1
+Severity: high
+react-router  6.0.0 - 7.18.4
+Severity: high
+source-map-js  1.0.0 - 1.2.1
+Severity: high
+4 high severity vulnerabilities

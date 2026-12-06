@@ -1,0 +1,45 @@
+## buyer: routes 24 buttons 201 noEffect 29 withConsoleErr 0 withApiErr 0
+
+## seller: routes 21 buttons 124 noEffect 26 withConsoleErr 1 withApiErr 0
+ERR /home [Chemicals Used Transformer Oil Ramagunda] PAGEERROR TypeError: Cannot read properties of undefined (reading 'length')
+## field_exec: routes 18 buttons 102 noEffect 21 withConsoleErr 1 withApiErr 0
+ERR /home [Minerals Fly Ash Ramagundam, TS Start ₹5] PAGEERROR TypeError: Cannot read properties of undefined (reading 'length')
+## exec_manager: routes 31 buttons 282 noEffect 28 withConsoleErr 0 withApiErr 0
+
+## auction_manager: routes 25 buttons 227 noEffect 24 withConsoleErr 1 withApiErr 0
+ERR /home [Coal Washery Rejects Ramagundam, TS Star] PAGEERROR TypeError: Cannot read properties of undefined (reading 'length')
+## finance_admin: routes 27 buttons 223 noEffect 44 withConsoleErr 2 withApiErr 0
+ERR /finance/reports [Audit pack] PAGEERROR TypeError: Cannot read properties of null (reading 'replace')
+ERR /finance/reports [Export the pack] PAGEERROR TypeError: Cannot read properties of null (reading 'replace')
+## sub_admin: routes 67 buttons 632 noEffect 59 withConsoleErr 3 withApiErr 0
+ERR /finance/reports [Audit pack] PAGEERROR TypeError: Cannot read properties of null (reading 'replace')
+ERR /finance/reports [Export the pack] PAGEERROR TypeError: Cannot read properties of null (reading 'replace')
+ERR /home [Chemicals Used Transformer Oil Ramagunda] PAGEERROR TypeError: Cannot read properties of undefined (reading 'length')
+## ceo: routes 36 buttons 277 noEffect 61 withConsoleErr 54 withApiErr 52
+ERR /finance/reports [Audit pack] PAGEERROR TypeError: Cannot read properties of null (reading 'replace')
+ERR /finance/reports [Export the pack] PAGEERROR TypeError: Cannot read properties of null (reading 'replace')
+ERR /ceo/delegate [Let Aatif sign until 2027-01-05] Failed to load resource: the server responded with a status of 403 (Forbidden)
+API /ceo/delegate [Let Aatif sign until 2027-01-05] POST 403 /api/settings/ceoDelegation
+ERR /ceo/reports [This month] Failed to load resource: the server responded with a status of 403 (Forbidden)
+API /ceo/reports [This month] POST 403 /api/settings/ceoDelegation
+ERR /ceo/reports [This quarter] Failed to load resource: the server responded with a status of 403 (Forbidden)
+API /ceo/reports [This quarter] POST 403 /api/settings/ceoDelegation
+ERR /ceo/reports [This financial year] Failed to load resource: the server responded with a status of 403 (Forbidden)
+API /ceo/reports [This financial year] POST 403 /api/settings/ceoDelegation
+ERR /ceo/reports [All time] Failed to load resource: the server responded with a status of 403 (Forbidden)
+API /ceo/reports [All time] POST 403 /api/settings/ceoDelegation
+ERR /ceo/reports [Export] Failed to load resource: the server responded with a status of 403 (Forbidden)
+API /ceo/reports [Export] POST 403 /api/settings/ceoDelegation
+ERR /admin/finance [] Failed to load resource: the server responded with a status of 403 (Forbidden)
+API /admin/finance [] POST 403 /api/settings/ceoDelegation
+ERR /admin/finance [Sun] Failed to load resource: the server responded with a status of 403 (Forbidden)
+API /admin/finance [Sun] POST 403 /api/settings/ceoDelegation
+ERR /admin/finance [Mon] Failed to load resource: the server responded with a status of 403 (Forbidden)
+API /admin/finance [Mon] POST 403 /api/settings/ceoDelegation
+ERR /admin/finance [Tue] Failed to load resource: the server responded with a status of 403 (Forbidden)
+API /admin/finance [Tue] POST 403 /api/settings/ceoDelegation
+ERR /admin/finance [Wed] Failed to load resource: the server responded with a status of 403 (Forbidden)
+API /admin/finance [Wed] POST 403 /api/settings/ceoDelegation
+ERR /admin/finance [Thu] Failed to load resource: the server responded with a status of 403 (Forbidden)
+## super_admin: routes 15 buttons 25 noEffect 0 withConsoleErr 0 withApiErr 0
+
