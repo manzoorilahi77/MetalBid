@@ -178,4 +178,61 @@ describe('persistence queue', () => {
     expect(calls.filter((c) => c.path === '/api/mutate')).toHaveLength(0)
     stop()
   })
+
+  const invoice = (id: string, extra: Record<string, unknown> = {}) => ({
+    id, number: 'FB/INV/26/9999', kind: 'buyer_invoice', partyId: 'u-buyer-1', catalogueId: 'cat-1', lotId: 'lot-1', doId: 'do-1',
+    issuedAt: new Date().toISOString(), issuedBy: 'u-fin-1', taxable: 1, gst: 1, tcs: 99_999_999, total: 100_000_001, status: 'issued', ...extra,
+  })
+
+  it('FB-053 — a new invoice is sent to the invoice service (never /api/mutate) and replaced by the server\'s version', async () => {
+    respond = (path) => (path === '/api/invoices'
+      ? { id: 'inv-new', number: 'FB/INV/26/1001', taxable: 300000, gst: 54000, tcs: 3000, total: 357000, status: 'issued' }
+      : { ok: true })
+    const { useStore, stop } = await boot()
+    useStore.setState({ invoices: [invoice('inv-new'), ...useStore.getState().invoices] } as never)
+    await vi.advanceTimersByTimeAsync(300)
+    expect(calls.filter((c) => c.path === '/api/mutate')).toHaveLength(0)
+    const sent = calls.find((c) => c.path === '/api/invoices')!
+    expect((sent.body as Record<string, unknown>).id).toBe('inv-new')
+    expect((sent.body as Record<string, unknown>).doId).toBe('do-1')
+    expect(Object.keys(sent.body as object)).not.toContain('gst')       // amounts are the server's to decide
+    expect(Object.keys(sent.body as object)).not.toContain('tcs')
+    const row = useStore.getState().invoices.find((i) => i.id === 'inv-new')!
+    expect(row.number).toBe('FB/INV/26/1001')
+    expect(row.total).toBe(357000)
+    stop()
+  })
+
+  it('FB-053 — an invoice the server refuses is taken back off the screen, with a message', async () => {
+    respond = (_p, E) => new E('A live invoice already exists for this order', 409, 'invoice_exists')
+    const { useStore, stop } = await boot()
+    const before = useStore.getState().invoices.length
+    useStore.setState({ invoices: [invoice('inv-dup'), ...useStore.getState().invoices] } as never)
+    await vi.advanceTimersByTimeAsync(300)
+    expect(useStore.getState().invoices).toHaveLength(before)
+    expect(useStore.getState().toasts.some((t) => t.title === 'Your change was not saved')).toBe(true)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(calls.filter((c) => c.path === '/api/invoices')).toHaveLength(1)
+    stop()
+  })
+
+  it('FB-053 — cancelling and reissuing use their own endpoints', async () => {
+    respond = () => ({ id: 'x', status: 'issued', number: 'n', total: 1 })
+    const { useStore, stop } = await boot()
+    const existing = invoice('inv-old')
+    useStore.setState({ invoices: [existing, ...useStore.getState().invoices] } as never)
+    await vi.advanceTimersByTimeAsync(300)
+    calls.length = 0
+    useStore.setState({ invoices: useStore.getState().invoices.map((i) => (i.id === 'inv-old' ? { ...i, status: 'cancelled', note: 'wrong party' } : i)) } as never)
+    await vi.advanceTimersByTimeAsync(300)
+    expect(calls.map((c) => c.path)).toEqual(['/api/invoices/inv-old/cancel'])
+    calls.length = 0
+    useStore.setState({
+      invoices: [invoice('inv-re', { supersedesId: 'inv-old', note: 'fix GSTIN' }),
+        ...useStore.getState().invoices.map((i) => (i.id === 'inv-old' ? { ...i, status: 'superseded' } : i))],
+    } as never)
+    await vi.advanceTimersByTimeAsync(300)
+    expect(calls.map((c) => c.path)).toEqual(['/api/invoices/inv-old/reissue'])
+    stop()
+  })
 })

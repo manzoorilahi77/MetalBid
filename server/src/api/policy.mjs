@@ -263,7 +263,9 @@ async function authorizeOne(ctx, original, i) {
 
   const allowed = spec.writableBy ?? []
   const wildcard = allowed.includes('*')
-  if (!wildcard && !hasRole(auth.role, allowed)) {
+  /* An entity nobody may write through /api/mutate (invoices) is closed to every
+     role, the Super Admin's blanket access included. */
+  if (!wildcard && (allowed.length === 0 || !hasRole(auth.role, allowed))) {
     throw deny(`Your role cannot change ${label(entity)}`)
   }
   if (ADMIN_ONLY.has(entity) && !admin) {

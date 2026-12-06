@@ -39,6 +39,7 @@ import { toDbDateTime } from '../time.mjs'
 import { newId } from '../auth/tokens.mjs'
 import { pruneSessions } from '../auth/sessions.mjs'
 import { pruneLoginAttempts } from '../api/auth.mjs'
+import { computeTax, resolveRates, stateOfGstin } from '../api/tax.mjs'
 import { publish } from '../realtime/bus.mjs'
 
 const LOCK_NAME = 'ferrobid:scheduler'
@@ -214,7 +215,7 @@ async function closeOneLot(lotId, config) {
 
     const [[lot]] = await conn.query(
       `SELECT id, lot_no, catalogue_id, seller_id, status, current_rate, reserve_rate,
-              leading_bidder_id, indicative_qty, uom, pre_bid_emd, ends_at
+              leading_bidder_id, indicative_qty, uom, pre_bid_emd, ends_at, category
          FROM lots WHERE id = ? FOR UPDATE`, [lotId])
 
     /* Re-checked inside the lock: the row may have been closed, paused or
@@ -265,6 +266,16 @@ async function closeOneLot(lotId, config) {
 
       if (!existing) {
         const materialValue = Math.round(h1 * Number(lot.indicative_qty))
+        /* Tax is worked out here, once, by the same module that prices an invoice,
+           so the order and the invoice cannot disagree (FB-017, FB-064). */
+        const rates = await resolveRates({ category: lot.category, config, on: at, conn })
+        const [[buyerRow]] = await conn.query('SELECT gstin FROM users WHERE id = ?', [winnerId])
+        const [[sellerRow]] = await conn.query('SELECT gstin FROM users WHERE id = ?', [lot.seller_id])
+        const tax = computeTax({
+          taxable: materialValue, gstRate: rates.gstRate, tcsRate: rates.tcsRate,
+          sellerState: stateOfGstin(sellerRow?.gstin), buyerState: stateOfGstin(buyerRow?.gstin),
+          reverseCharge: rates.reverseCharge,
+        })
         const liftingBy = new Date(at.getTime() + config.paymentWindowDays * 86_400_000)
         await conn.execute(
           `INSERT INTO delivery_orders
@@ -273,9 +284,7 @@ async function closeOneLot(lotId, config) {
               created_at, lifting_checklist)
            VALUES (?, ?, ?, ?, 'payment_pending', ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`,
           [newId('do'), lot.id, cat.id, winnerId, h1, lot.indicative_qty, lot.uom,
-           materialValue,
-           Math.round(materialValue * (config.gstPct / 100)),
-           Math.round(materialValue * (config.tcsPct / 100)),
+           materialValue, tax.gst, tax.tcs,
            toDbDateTime(liftingBy), toDbDateTime(at),
            JSON.stringify(emptyLiftingChecklist())])
       }

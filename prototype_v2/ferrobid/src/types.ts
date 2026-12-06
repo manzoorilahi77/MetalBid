@@ -735,6 +735,14 @@ export interface Invoice {
   gst: number
   tcs: number
   total: number
+  /** CGST / SGST / IGST split of `gst`, from the buyer's and seller's state codes. */
+  cgst?: number
+  sgst?: number
+  igst?: number
+  /** How the tax was worked out: 'rule' (a tax rule), 'flat_default', 'order' or 'none'. */
+  taxBasis?: string
+  hsn?: string
+  reverseCharge?: boolean
   status: 'issued' | 'superseded' | 'cancelled'
   /** Set on a reissue — points at the document this one replaces. */
   supersedesId?: string

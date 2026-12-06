@@ -184,12 +184,15 @@ export const ENTITIES = {
     },
   },
   invoices: {
-    table: 'invoices', key: ['id'], writableBy: ['finance_admin', 'super_admin'],
+    /* Read-only through /api/mutate: invoices are issued, cancelled and reissued
+       only by the server (api/invoices.mjs) - FB-053. */
+    table: 'invoices', key: ['id'], writableBy: [],
     fields: {
       number: ['number'], kind: ['kind'], partyId: ['party_id'], catalogueId: ['catalogue_id'],
       lotId: ['lot_id'], doId: ['do_id'], issuedAt: ['issued_at', D], issuedBy: ['issued_by'],
-      taxable: ['taxable'], gst: ['gst'], tcs: ['tcs'], total: ['total'], status: ['status'],
-      supersedesId: ['supersedes_id'], note: ['note'],
+      taxable: ['taxable'], gst: ['gst'], cgst: ['cgst'], sgst: ['sgst'], igst: ['igst'], tcs: ['tcs'],
+      total: ['total'], status: ['status'], supersedesId: ['supersedes_id'], note: ['note'],
+      taxBasis: ['tax_basis'], hsn: ['hsn'], reverseCharge: ['reverse_charge', B],
     },
   },
   bankStatementLines: {

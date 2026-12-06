@@ -135,20 +135,69 @@ function reject(message: string, undo: () => void) {
   toast?.({ kind: 'danger', title: 'Your change was not saved', body: message })
 }
 
+/* Invoices are issued by the server (FB-053): the number, the tax and the totals
+   are its to decide, so an invoice change never goes through /api/mutate. The
+   store's optimistic row is replaced by the server's version once it answers. */
+type InvoiceDto = Row & { id: string }
+
+async function sendInvoiceOp(o: QueuedOp): Promise<InvoiceDto | null> {
+  const r = o.row as Row & { id: string; status?: string; supersedesId?: string; note?: string }
+  if (o.op === 'delete') return null
+  if (!o.prev) {
+    if (r.supersedesId) {
+      return apiPost<InvoiceDto>(`/api/invoices/${encodeURIComponent(r.supersedesId)}/reissue`, { id: r.id, note: r.note })
+    }
+    return apiPost<InvoiceDto>('/api/invoices', {
+      id: r.id, kind: r.kind, doId: r.doId, catalogueId: r.catalogueId, partyId: r.partyId, note: r.note,
+    })
+  }
+  const was = (o.prev as Row & { status?: string }).status
+  if (r.status === 'cancelled' && was === 'issued') {
+    return apiPost<InvoiceDto>(`/api/invoices/${encodeURIComponent(r.id)}/cancel`, { note: r.note })
+  }
+  return null   // 'superseded' is the server's own doing when it processes the reissue
+}
+
+function applyInvoiceDto(dto: InvoiceDto) {
+  hydrateStore((st) => ({
+    invoices: (st.invoices as unknown as InvoiceDto[]).map((i) => (i.id === dto.id ? { ...i, ...dto } : i)),
+  }) as never)
+}
+
+async function flushInvoices(list: QueuedOp[]): Promise<string | null> {
+  for (let i = 0; i < list.length; i += 1) {
+    try {
+      const dto = await sendInvoiceOp(list[i])
+      if (dto) applyInvoiceDto(dto)
+    } catch (err) {
+      if (classifyError(err) === 'transient') {
+        queue = [...list.slice(i), ...queue]
+        return err instanceof ApiError ? err.message : 'Could not save changes'
+      }
+      const bad = list[i]
+      reject(err instanceof ApiError ? err.message : 'The server refused the change', () =>
+        hydrateStore(() => rollbackSlices(useStore.getState() as unknown as Record<string, unknown>, [bad]) as never))
+    }
+  }
+  return null
+}
+
 async function flush(): Promise<void> {
   if (inFlight) return
-  const ops = queue
+  const all = queue
+  const invoiceOps = all.filter((o) => o.entity === 'invoices')
+  const ops = all.filter((o) => o.entity !== 'invoices')
   const wallets = [...walletQueue.values()]
   const selections = [...selectionQueue.values()]
   const settings = [...settingQueue.entries()]
-  if (!ops.length && !wallets.length && !selections.length && !settings.length) return
+  if (!all.length && !wallets.length && !selections.length && !settings.length) return
 
   queue = []
   walletQueue = new Map()
   selectionQueue = new Map()
   settingQueue = new Map()
   inFlight = true
-  setStatus({ pending: ops.length + wallets.length + selections.length + settings.length })
+  setStatus({ pending: all.length + wallets.length + selections.length + settings.length })
 
   /* Each group is settled on its own: a refusal in one must not discard or
      re-send the others. */
@@ -168,6 +217,12 @@ async function flush(): Promise<void> {
             hydrateStore(() => rollbackSlices(useStore.getState() as unknown as Record<string, unknown>, ops) as never))
         }
       }
+    }
+    /* After the batch, so a settlement confirmed in the same moment is on the
+       server before its receipt is asked for. */
+    if (invoiceOps.length) {
+      const held = await flushInvoices(invoiceOps)
+      if (held) transient = held
     }
     for (const wallet of wallets) {
       try { await post('/api/wallets', wallet) } catch (err) {

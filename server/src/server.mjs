@@ -39,6 +39,8 @@ import { creditWallet, fundEmd, placeBid } from './api/bidding.mjs'
 
 import * as auth from './api/auth.mjs'
 import * as registration from './api/registration.mjs'
+import * as invoices from './api/invoices.mjs'
+import * as taxRules from './api/taxRules.mjs'
 import * as cms from './api/cms.mjs'
 import * as uploads from './api/uploads.mjs'
 import { authorizeOps } from './api/policy.mjs'
@@ -362,6 +364,33 @@ app.post('/api/mutate', requireAuth,
     const { ops: clean, effects } = await authorizeOps(ops, req.auth)
     res.json(await applyMutations(clean, effects))
   }))
+
+/* Invoices are issued by the server only: number, tax and totals are never taken
+   from the request (FB-053). */
+const FINANCE_DESK = ['finance_admin', ADMIN_ROLES]
+app.post('/api/invoices', requireRole(...FINANCE_DESK), refuseWhenImpersonated, route(async (req, res) => {
+  res.status(201).json(await invoices.issueInvoice({
+    auth: req.auth, clientId: req.body?.id, kind: req.body?.kind, doId: req.body?.doId,
+    catalogueId: req.body?.catalogueId, partyId: req.body?.partyId, note: req.body?.note,
+  }))
+}))
+app.post('/api/invoices/:id/cancel', requireRole(...FINANCE_DESK), refuseWhenImpersonated, route(async (req, res) => {
+  res.json(await invoices.cancelInvoice({ auth: req.auth, id: req.params.id, note: req.body?.note }))
+}))
+app.post('/api/invoices/:id/reissue', requireRole(...FINANCE_DESK), refuseWhenImpersonated, route(async (req, res) => {
+  res.status(201).json(await invoices.reissueInvoice({
+    auth: req.auth, id: req.params.id, clientId: req.body?.id, note: req.body?.note,
+  }))
+}))
+
+/* Tax rules: the CA's rates, as data (decision D3). Finance and admins read them;
+   only administrators change them. */
+app.get('/api/tax-rules', requireRole('finance_admin', 'ceo', ADMIN_ROLES), route(async (_req, res) => {
+  res.json(await taxRules.listTaxRules())
+}))
+app.post('/api/tax-rules', requireRole(ADMIN_ROLES), refuseWhenImpersonated, route(async (req, res) => {
+  res.status(201).json(await taxRules.saveTaxRule({ auth: req.auth, rule: req.body }))
+}))
 
 app.post('/api/wallets', requireRole('finance_admin', ADMIN_ROLES), refuseWhenImpersonated, route(async (req, res) => {
   res.json(await saveWallet(req.body ?? {}))

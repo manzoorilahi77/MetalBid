@@ -57,7 +57,8 @@ export async function getFinanceData() {
     await query(`SELECT id, buyer_id, lot_id, catalogue_id, amount, reason, status, raised_by,
                         raised_at, decided_by, decided_at, decision_note FROM emd_forfeitures`),
     await query(`SELECT id, number, kind, party_id, catalogue_id, lot_id, do_id, issued_at,
-                        issued_by, taxable, gst, tcs, total, status, supersedes_id, note
+                        issued_by, taxable, gst, cgst, sgst, igst, tcs, total, status, supersedes_id, note,
+                        tax_basis, hsn, reverse_charge
                    FROM invoices ORDER BY issued_at DESC`),
     await query(`SELECT id, at, account_id, direction, amount, ref, narration, status,
                         matched_to, matched_kind, matched_by, matched_at, break_note, escalated
@@ -154,8 +155,10 @@ export async function getFinanceData() {
       id: i.id, number: i.number, kind: i.kind, partyId: i.party_id,
       catalogueId: i.catalogue_id, lotId: i.lot_id ?? undefined, doId: i.do_id ?? undefined,
       issuedAt: iso(i.issued_at), issuedBy: i.issued_by, taxable: num(i.taxable),
-      gst: num(i.gst), tcs: num(i.tcs), total: num(i.total), status: i.status,
+      gst: num(i.gst), cgst: num(i.cgst), sgst: num(i.sgst), igst: num(i.igst),
+      tcs: num(i.tcs), total: num(i.total), status: i.status,
       supersedesId: i.supersedes_id ?? undefined, note: i.note ?? undefined,
+      taxBasis: i.tax_basis ?? undefined, hsn: i.hsn ?? undefined, reverseCharge: !!i.reverse_charge,
     })),
     bankStatementLines: statementLines.map((b) => ({
       id: b.id, at: iso(b.at), accountId: b.account_id, direction: b.direction,
