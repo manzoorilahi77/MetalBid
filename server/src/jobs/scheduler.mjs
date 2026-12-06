@@ -341,7 +341,7 @@ async function closeOneLot(lotId, config) {
     publish({
       type: 'lot.close',
       lotId: lot.id, catalogueId: cat.id, lotNo: lot.lot_no,
-      status, h1Rate: h1, winnerId,
+      status, h1Rate: h1,
     })
     return { lot: lot.lot_no, status, h1 }
   } catch (err) {

@@ -11,17 +11,16 @@
    bank accounts, deposit claims and withdrawal requests are returned for ALL
    users. That is the role, not an oversight.
 
-   Reserve price is NOT returned. Finance moves money against cleared prices and
-   invoices; the seller's floor is a commercial term they never act on. This is
-   the one whole-platform role that still gets LOT_COLUMNS rather than
-   LOT_COLUMNS_WITH_RESERVE.
+   Reserve price is returned only for lots that have CLOSED (FB-052). Finance
+   cuts commission from the upside over reserve, so it needs the reserve of a
+   settled lot; it never needs, and never receives, the floor of a live one.
 
    Ledger entries are returned with the wallets here, unlike the auction
    endpoint's balance-only view: the EMD ledger screen is a line-by-line audit.
 --------------------------------------------------------------------------- */
 import { query } from '../db.mjs'
 import {
-  CATALOGUE_COLUMNS, DELIVERY_ORDER_COLUMNS, LOT_COLUMNS, USER_COLUMNS_FULL,
+  CATALOGUE_COLUMNS, DELIVERY_ORDER_COLUMNS, LOT_COLUMNS_RESERVE_AFTER_CLOSE, USER_COLUMNS_FULL,
   iso, lotIdsByCatalogue, num, photosByLot, toCatalogue, toDeliveryOrder, toLot, toUser,
 } from './dto.mjs'
 
@@ -33,7 +32,7 @@ export async function getFinanceData() {
     auditEvents, selectionRows, settings,
   ] = [
     await query(`SELECT ${CATALOGUE_COLUMNS} FROM catalogues ORDER BY starts_at DESC`),
-    await query(`SELECT ${LOT_COLUMNS} FROM lots ORDER BY catalogue_id, lot_no`),
+    await query(`SELECT ${LOT_COLUMNS_RESERVE_AFTER_CLOSE} FROM lots ORDER BY catalogue_id, lot_no`),
     await query('SELECT id, lot_id, label, hue FROM lot_photos ORDER BY lot_id, position'),
     /* Full profiles: refunds, forfeitures and account verification are decided
        against the account's standing and registered details. */

@@ -165,14 +165,17 @@ export async function placeBid({ lotId, bidderId, rate, type = 'manual' }) {
        server that accepted it — rather than each browser working it out from
        its own copy. `bidderId` is deliberately absent: identity is masked per
        the disclosure rules, and the stream is the last place to leak it. */
-    publish({
-      type: 'bid.placed',
-      lotId, catalogueId: cat.id,
-      currentRate: rate,
-      bidCount: lot.bid_count + 1,
-      endsAt: endsAt === null ? null : new Date(endsAt).toISOString(),
-      extended: extensions !== lot.extensions,
-    })
+    /* A sealed tender must not announce its rates or its count (FB-020). */
+    publish(isTender
+      ? { type: 'bid.placed', lotId, catalogueId: cat.id, sealed: true }
+      : {
+        type: 'bid.placed',
+        lotId, catalogueId: cat.id,
+        currentRate: rate,
+        bidCount: lot.bid_count + 1,
+        endsAt: endsAt === null ? null : new Date(endsAt).toISOString(),
+        extended: extensions !== lot.extensions,
+      })
     if (lot.leading_bidder_id && lot.leading_bidder_id !== bidderId && !isTender) {
       publish({ type: 'bid.outbid', userId: lot.leading_bidder_id, lotId, catalogueId: cat.id, currentRate: rate })
     }

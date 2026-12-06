@@ -22,6 +22,7 @@
    Reserve price is returned: results and STA referrals are decided against it.
 --------------------------------------------------------------------------- */
 import { query } from '../db.mjs'
+import { loadCeoApprovals } from './platform.mjs'
 import {
   CATALOGUE_COLUMNS, LOT_COLUMNS_WITH_RESERVE, TERMS_SET_COLUMNS, USER_COLUMNS_FULL,
   iso, lotIdsByCatalogue, num, photosByLot, toCatalogue, toLot, toTermsSet, toUser,
@@ -79,6 +80,7 @@ export async function getAuctionData() {
 
   return {
     serverTime: new Date().toISOString(),
+    ceoApprovals: await loadCeoApprovals(),
     catalogues: catalogues.map((c) => toCatalogue(c, byCatalogue.get(c.id))),
     lots: lots.map((l) => toLot(l, byLot.get(l.id))),
     users: users.map(toUser),

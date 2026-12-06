@@ -15,20 +15,19 @@
 --------------------------------------------------------------------------- */
 import { query } from '../db.mjs'
 import {
-  CATALOGUE_COLUMNS, LOT_COLUMNS, USER_COLUMNS,
-  iso, lotIdsByCatalogue, marks, photosByLot, toCatalogue, toLot, toUser,
+  CATALOGUE_COLUMNS, LOT_COLUMNS,
+  iso, lotIdsByCatalogue, marks, photosByLot, toCatalogue, toPublicLot, toUser,
 } from './dto.mjs'
+
+/** The directory entry a visitor may see: who is selling, not who is bidding.
+ *  No bidder handle, and no staff or buyer accounts (FB-011). */
+const PUBLIC_USER_COLUMNS = 'id, name, firm, role, city, avatar_hue'
 
 /** Catalogues a visitor may see. 'draft' and 'closed' never appear: nothing is
  *  public until it is published, and closed sales belong in History. */
 const PUBLIC_STATUSES = ['live', 'upcoming']
 
 export async function getHomeData() {
-  /* The whole directory, not just the visible catalogues' sellers: with the
-     store starting empty, this is what the login screen and the demo role
-     switcher have to resolve identities against. Public columns only. */
-  const users = await query(`SELECT ${USER_COLUMNS} FROM users`)
-
   const announcements = await query(
     'SELECT id, scope, catalogue_id, title, body, at, severity FROM announcements ORDER BY at DESC')
 
@@ -58,11 +57,20 @@ export async function getHomeData() {
 
   const byLot = photosByLot(photos)
   const byCatalogue = lotIdsByCatalogue(lots)
+  const tenderCatalogues = new Set(catalogues.filter((c) => c.type === 'tender').map((c) => c.id))
+
+  /* Sellers of what is on show and authors of approved quotes — nobody else. */
+  const userIds = [...new Set([
+    ...catalogues.map((c) => c.seller_id),
+    ...testimonials.map((t) => t.user_id),
+  ].filter(Boolean))]
+  const users = userIds.length
+    ? await query(`SELECT ${PUBLIC_USER_COLUMNS} FROM users WHERE id IN (${marks(userIds)})`, userIds) : []
 
   return {
     serverTime: new Date().toISOString(),
     catalogues: catalogues.map((c) => toCatalogue(c, byCatalogue.get(c.id))),
-    lots: lots.map((l) => toLot(l, byLot.get(l.id))),
+    lots: lots.map((l) => toPublicLot(l, byLot.get(l.id), { tender: tenderCatalogues.has(l.catalogue_id) })),
     users: users.map(toUser),
     announcements: announcements.map((a) => ({
       id: a.id, scope: a.scope, catalogueId: a.catalogue_id ?? undefined, title: a.title,

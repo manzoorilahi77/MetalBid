@@ -16,7 +16,7 @@
 --------------------------------------------------------------------------- */
 import { query } from '../db.mjs'
 import {
-  CATALOGUE_COLUMNS, DELIVERY_ORDER_COLUMNS, INSPECTION_REPORT_COLUMNS, LOT_COLUMNS,
+  CATALOGUE_COLUMNS, DELIVERY_ORDER_COLUMNS, INSPECTION_REPORT_COLUMNS, LOT_COLUMNS_RESERVE_AFTER_CLOSE,
   TERMS_SET_COLUMNS, USER_COLUMNS_FULL,
   iso, lotIdsByCatalogue, num, photosByLot, toCatalogue, toDeliveryOrder,
   toInspectionReport, toLot, toTermsSet, toUser,
@@ -26,7 +26,7 @@ import {
 export async function loadCataloguesAndLots() {
   const [catalogues, lots, photos] = [
     await query(`SELECT ${CATALOGUE_COLUMNS} FROM catalogues ORDER BY starts_at DESC`),
-    await query(`SELECT ${LOT_COLUMNS} FROM lots ORDER BY catalogue_id, lot_no`),
+    await query(`SELECT ${LOT_COLUMNS_RESERVE_AFTER_CLOSE} FROM lots ORDER BY catalogue_id, lot_no`),
     await query('SELECT id, lot_id, label, hue FROM lot_photos ORDER BY lot_id, position'),
   ]
   const byLot = photosByLot(photos)
@@ -210,6 +210,24 @@ export async function loadFinanceRecords() {
       decisionNote: c.decision_note ?? undefined,
     })),
   }
+}
+
+/** Every CEO approval request, with who asked and how it was decided. The
+ *  publish gate, the refund and forfeiture thresholds all read these, so every
+ *  desk that acts on a signature (Auction, Operations, Finance) must receive
+ *  them, not only the desk that signs (FB-051). */
+export async function loadCeoApprovals() {
+  const rows = await query(`SELECT id, kind, ref_id, amount, summary, reason, requested_by, requested_at,
+                        status, info_note, info_asked_at, payload, decided_by, decided_at,
+                        decision_note FROM ceo_approvals ORDER BY requested_at DESC`)
+  return rows.map((c) => ({
+    id: c.id, kind: c.kind, refId: c.ref_id, amount: num(c.amount), summary: c.summary,
+    reason: c.reason, requestedBy: c.requested_by, requestedAt: iso(c.requested_at),
+    status: c.status, infoNote: c.info_note ?? undefined,
+    infoAskedAt: iso(c.info_asked_at) ?? undefined, payload: c.payload ?? undefined,
+    decidedBy: c.decided_by ?? undefined, decidedAt: iso(c.decided_at) ?? undefined,
+    decisionNote: c.decision_note ?? undefined,
+  }))
 }
 
 /** The escalations that need a second signature. */

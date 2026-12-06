@@ -14,6 +14,8 @@
    public query cannot leak it even by accident.
 --------------------------------------------------------------------------- */
 
+import { createHash } from 'node:crypto'
+
 export const num = (v) => (v === null || v === undefined ? null : Number(v))
 export const iso = (d) => (d ? new Date(d).toISOString() : null)
 export const marks = (xs) => xs.map(() => '?').join(', ')
@@ -30,6 +32,39 @@ export const LOT_COLUMNS = `id, lot_no, catalogue_id, seller_id, metal, category
 /** For the seller who set the reserve, and the operations roles who decide
  *  against it (lot approval, settlement, STA referral). */
 export const LOT_COLUMNS_WITH_RESERVE = `${LOT_COLUMNS}, reserve_rate`
+
+/** For the desks that need the reserve only to judge a CLOSED lot — Finance
+ *  (commission is cut from the upside over reserve) and the CEO (uplift,
+ *  settlements). While a lot is still open its reserve is withheld, so a
+ *  Finance or CEO account can never learn a live floor price; once a lot has
+ *  sold, gone to the seller for approval or failed to sell, the reserve is
+ *  commercially spent. `null` (not absent) keeps client arithmetic finite. */
+export const LOT_COLUMNS_RESERVE_AFTER_CLOSE = `${LOT_COLUMNS},
+  CASE WHEN status IN ('sold', 'sta', 'unsold') THEN reserve_rate ELSE NULL END AS reserve_rate`
+
+/** Stable, per-lot pseudonym for a bidder other than the viewer. The same rival
+ *  in the same lot always maps to the same token (so "best bid per bidder" still
+ *  groups), and a different token in every other lot (so nobody is trackable). */
+export const rivalToken = (lotId, bidderId) =>
+  'rival-' + createHash('sha256').update(lotId + ':' + bidderId).digest('hex').slice(0, 10)
+
+/** A lot as a bidder or a visitor may see it (FB-011 / FB-020): the leader is
+ *  the viewer or a per-lot pseudonym, never a real id; internal decision fields
+ *  are withheld; and a sealed tender shows no rate, count or leader until it has
+ *  closed. */
+export function toPublicLot(l, photos, { viewerId = null, tender = false } = {}) {
+  const lot = toLot(l, photos)
+  const sealed = tender && !['sold', 'sta', 'unsold'].includes(l.status)
+  return {
+    ...lot,
+    leadingBidderId: sealed || !l.leading_bidder_id ? null
+      : l.leading_bidder_id === viewerId ? viewerId : rivalToken(l.id, l.leading_bidder_id),
+    currentRate: sealed ? null : lot.currentRate,
+    bidCount: sealed ? 0 : lot.bidCount,
+    waivedBy: undefined, waivedReason: undefined, waivedAt: null,
+    sellerDecision: undefined, knownSeller: false, overrides: [],
+  }
+}
 
 export function toLot(l, photos) {
   return {

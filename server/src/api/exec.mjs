@@ -22,6 +22,7 @@
    ships the same data to the browser as a JSON bundle today.
 --------------------------------------------------------------------------- */
 import { query } from '../db.mjs'
+import { loadCeoApprovals } from './platform.mjs'
 import {
   CATALOGUE_COLUMNS, DELIVERY_ORDER_COLUMNS, INSPECTION_REPORT_COLUMNS,
   LOT_COLUMNS_WITH_RESERVE, TERMS_SET_COLUMNS, USER_COLUMNS_FULL,
@@ -53,5 +54,6 @@ export async function getExecData() {
     deliveryOrders: orders.map(toDeliveryOrder),
     termsSets: termsSets.map(toTermsSet),
     users: users.map(toUser),
+    ceoApprovals: await loadCeoApprovals(),
   }
 }

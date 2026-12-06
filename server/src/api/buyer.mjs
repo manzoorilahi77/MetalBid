@@ -17,20 +17,13 @@
      who else is in the room, which matters while there is still no
      authentication in front of it.
 --------------------------------------------------------------------------- */
-import { createHash } from 'node:crypto'
 import { query } from '../db.mjs'
 import {
   CATALOGUE_COLUMNS, DELIVERY_ORDER_COLUMNS, LOT_COLUMNS, TERMS_SET_COLUMNS,
   USER_COLUMNS, USER_COLUMNS_FULL,
-  iso, lotIdsByCatalogue, marks, num, photosByLot, toCatalogue, toDeliveryOrder, toLot,
-  toTermsSet, toUser,
+  iso, lotIdsByCatalogue, marks, num, photosByLot, rivalToken, toCatalogue, toDeliveryOrder,
+  toPublicLot, toTermsSet, toUser,
 } from './dto.mjs'
-
-/** Stable, per-lot pseudonym. The same rival in the same lot always maps to the
- *  same token, so "best bid per bidder" still groups correctly; the same rival in
- *  a different lot maps to a different one, so nobody is trackable across lots. */
-const rivalToken = (lotId, bidderId) =>
-  'rival-' + createHash('sha256').update(lotId + ':' + bidderId).digest('hex').slice(0, 10)
 
 export async function getBuyerData(buyerId) {
   /* The buyer's own row is the one full profile this endpoint discloses — the
@@ -81,6 +74,8 @@ export async function getBuyerData(buyerId) {
 
   const catalogues = catIds.length ? await query(
     `SELECT ${CATALOGUE_COLUMNS} FROM catalogues WHERE id IN (${marks(catIds)})`, catIds) : []
+
+  const tenderCatalogueIds = new Set(catalogues.filter((c) => c.type === 'tender').map((c) => c.id))
 
   const lots = lotIds.length ? await query(
     `SELECT ${LOT_COLUMNS} FROM lots WHERE id IN (${marks(lotIds)})`, lotIds) : []
@@ -171,7 +166,8 @@ export async function getBuyerData(buyerId) {
     deliveryOrders: orders.map(toDeliveryOrder),
     termsSets: termsSets.map(toTermsSet),
     catalogues: catalogues.map((c) => toCatalogue(c, byCatalogue.get(c.id))),
-    lots: lots.map((l) => toLot(l, byLot.get(l.id))),
+    lots: lots.map((l) => toPublicLot(l, byLot.get(l.id), {
+      viewerId: buyerId, tender: tenderCatalogueIds.has(l.catalogue_id) })),
     users: [toUser(buyer), ...users.map(toUser)],
     notifications: notifications.map((n) => ({
       id: n.id, userId: n.user_id, kind: n.kind, title: n.title, body: n.body,
