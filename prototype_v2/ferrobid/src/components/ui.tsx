@@ -2,7 +2,7 @@
    Forge UI kit — every page composes these primitives so the theme stays
    cohesive. Flat surfaces, hairline borders, 16px radius, mono numerals.
 --------------------------------------------------------------------------- */
-import { useEffect, useMemo, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type ComponentProps } from 'react'
 import { Link } from 'react-router-dom'
 import { X, Loader2, Lock, Inbox, CheckCircle2, Minus, Plus, Smartphone, Bell, ShieldCheck } from 'lucide-react'
 import { useStore } from '../store/store'
@@ -261,7 +261,7 @@ export function Select({ className, children, ...rest }: SelectHTMLAttributes<HT
   return <select className={cx(fieldCls, sized(className), 'appearance-none pr-8 bg-no-repeat bg-[right_0.6rem_center] bg-[length:1em]', className)}
     style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239c948c' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")` }} {...rest}>{children}</select>
 }
-export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function Textarea({ className, ...rest }: ComponentProps<'textarea'>) {
   return <textarea className={cx(fieldCls, !/(^|\s)w-\S/.test(className ?? '') && 'w-full', 'py-2.5 min-h-24', className)} {...rest} />
 }
 
