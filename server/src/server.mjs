@@ -33,6 +33,7 @@ import { getFinanceData } from './api/finance.mjs'
 import { getSubAdminData, getSuperAdminData, getCeoData } from './api/admin.mjs'
 import { applyMutations, saveSelection, saveWallet } from './api/mutate.mjs'
 import { saveSettingChecked } from './api/settings.mjs'
+import { describeError } from './api/errors.mjs'
 import { creditWallet, fundEmd, placeBid } from './api/bidding.mjs'
 
 import * as auth from './api/auth.mjs'
@@ -470,18 +471,14 @@ app.use((err, req, res, _next) => {
   /* Rules the caller broke (bid too low, EMD over balance, wrong password) are
      expected outcomes, not faults — they carry their own status and are not
      logged as server errors. Anything else is ours. */
-  const status = err.status ?? 500
-  if (!err.expected && status >= 500) console.error(`[api] [${req.id}]`, err)
-
-  res.status(status).json({
-    error: err.code ?? (err.expected ? 'rejected' : 'internal_error'),
-    /* A 500 says nothing about itself in production: a stack trace or a driver
-       message in a response body is a map of the system. */
-    message: status >= 500 && PRODUCTION
-      ? 'Something went wrong on our side. The request id below identifies it in our logs.'
-      : err.message,
-    requestId: req.id,
-  })
+  const { status, body } = describeError(err, { production: PRODUCTION })
+  if (!err.expected && (status >= 500 || String(err.code ?? '').startsWith('ER_'))) {
+    console.error(`[api] [${req.id}]`, err)
+  }
+  /* A 500 says nothing about itself in production, and a database error is
+     never echoed (api/errors.mjs): a driver message in a response body is a map
+     of the system. */
+  res.status(status).json({ ...body, requestId: req.id })
 })
 
 /* =============================== startup ================================== */

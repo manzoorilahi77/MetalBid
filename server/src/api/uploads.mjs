@@ -54,12 +54,77 @@ const KINDS = {
 
 /* Magic numbers. The list is short on purpose — every additional type is
    additional attack surface, and this platform needs photographs and PDFs. */
+/* FB-072: a header alone is not a file. Each test also checks the structure a
+   real file of that type must have (end marker, chunk header, declared size), so
+   an HTML or script body with a JPEG prefix is refused. */
+const tailHas = (b, bytes, window) => b.subarray(Math.max(0, b.length - window)).includes(Buffer.from(bytes))
 const SIGNATURES = [
-  { mime: 'image/jpeg', ext: 'jpg',  test: (b) => b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF },
-  { mime: 'image/png',  ext: 'png',  test: (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47 },
-  { mime: 'image/webp', ext: 'webp', test: (b) => b.slice(0, 4).toString('ascii') === 'RIFF' && b.slice(8, 12).toString('ascii') === 'WEBP' },
-  { mime: 'application/pdf', ext: 'pdf', test: (b) => b.slice(0, 5).toString('ascii') === '%PDF-' },
+  { mime: 'image/jpeg', ext: 'jpg',  test: (b) => b.length > 4 && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF
+      && tailHas(b, [0xFF, 0xD9], 2048) },
+  { mime: 'image/png',  ext: 'png',  test: (b) => b.length > 33
+      && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]))
+      && b.subarray(12, 16).toString('ascii') === 'IHDR' && tailHas(b, Buffer.from('IEND'), 32) },
+  { mime: 'image/webp', ext: 'webp', test: (b) => b.length > 20 && b.subarray(0, 4).toString('ascii') === 'RIFF'
+      && b.subarray(8, 12).toString('ascii') === 'WEBP' && Math.abs(b.readUInt32LE(4) + 8 - b.length) <= 1 },
+  { mime: 'application/pdf', ext: 'pdf', test: (b) => b.subarray(0, 5).toString('ascii') === '%PDF-'
+      && tailHas(b, Buffer.from('%%EOF'), 2048) },
 ]
+
+/* What each kind of file may be attached to (FB-012). A file with no valid
+   target would be an orphan anyone could later point at anything. */
+const TARGET_TYPES = {
+  lot_photo: ['lot'],
+  inspection: ['lot', 'inspectionReport'],
+  kyc: ['user'],
+  deposit_proof: ['depositClaim'],
+  dispute: ['dispute'],
+  cms_media: [],
+}
+const ALL_TARGET_TYPES = ['lot', 'inspectionReport', 'user', 'depositClaim', 'dispute']
+/* Evidence stays once filed: only an administrator removes it. */
+const EVIDENCE_KINDS = new Set(['kyc', 'deposit_proof', 'dispute'])
+
+/** Resolve and authorise the record a file is being attached to. */
+async function assertUploadTarget(auth, kind, entityType, entityId) {
+  const allowed = TARGET_TYPES[kind]
+  if (!allowed.length) {
+    if (entityType || entityId) throw fail(400, 'invalid_target', 'This kind of file is not attached to a record')
+    return { entityType: null, entityId: null }
+  }
+  if (kind === 'kyc' && !entityType && !entityId) { entityType = 'user'; entityId = auth.userId }
+  if (!entityType || !entityId) throw fail(400, 'invalid_target', 'Say which record this file belongs to')
+  if (!allowed.includes(entityType)) throw fail(400, 'invalid_target', 'That kind of file cannot be attached to that record')
+  entityId = idField(entityId, 'entityId')
+  const admin = hasRole(auth.role, ADMIN_ROLES)
+  const refuse = () => { throw fail(403, 'forbidden', 'You cannot attach files to that record') }
+
+  if (entityType === 'user') {
+    if (entityId !== auth.userId && !admin) refuse()
+  } else if (entityType === 'lot') {
+    const [[lot]] = await pool.query('SELECT seller_id, status, catalogue_id FROM lots WHERE id = ?', [entityId])
+    if (!lot) throw fail(404, 'not_found', 'No such lot')
+    if (auth.role === 'seller') {
+      if (lot.seller_id !== auth.userId || lot.catalogue_id || !['pending_inspection', 'inspected'].includes(lot.status)) refuse()
+    } else if (auth.role === 'field_exec') {
+      const [[cat]] = lot.catalogue_id
+        ? await pool.query('SELECT assigned_field_exec_id FROM catalogues WHERE id = ?', [lot.catalogue_id]) : [[null]]
+      if (!cat || cat.assigned_field_exec_id !== auth.userId) refuse()
+    } else if (!hasRole(auth.role, ['exec_manager', 'sub_admin'])) refuse()
+  } else if (entityType === 'depositClaim') {
+    const [[claim]] = await pool.query('SELECT user_id FROM deposit_claims WHERE id = ?', [entityId])
+    if (!claim) throw fail(404, 'not_found', 'No such deposit claim')
+    if (claim.user_id !== auth.userId && !hasRole(auth.role, ['finance_admin', 'sub_admin'])) refuse()
+  } else if (entityType === 'dispute') {
+    const [[d]] = await pool.query('SELECT user_id FROM disputes WHERE id = ?', [entityId])
+    if (!d) throw fail(404, 'not_found', 'No such ticket')
+    if (d.user_id !== auth.userId && !hasRole(auth.role, ['sub_admin', 'exec_manager'])) refuse()
+  } else if (entityType === 'inspectionReport') {
+    const [[r]] = await pool.query('SELECT inspector_id FROM inspection_reports WHERE id = ?', [entityId])
+    if (!r) throw fail(404, 'not_found', 'No such inspection report')
+    if (r.inspector_id !== auth.userId && !hasRole(auth.role, ['exec_manager', 'sub_admin'])) refuse()
+  }
+  return { entityType, entityId }
+}
 
 /**
  * Read the body off the request with a hard byte cap.
@@ -100,6 +165,9 @@ export async function storeUpload({ auth, kind, buffer, filename, entityType = n
 
   if (!hasRole(auth.role, spec.roles)) throw fail(403, 'forbidden', `Your role cannot upload ${k.replace('_', ' ')} files`)
   if (!buffer?.length) throw fail(400, 'empty', 'No file was sent')
+  const target = await assertUploadTarget(auth, k, entityType, entityId)
+  entityType = target.entityType
+  entityId = target.entityId
 
   /* Sniff before trusting. */
   const signature = SIGNATURES.find((s) => s.test(buffer))
@@ -198,7 +266,8 @@ export async function deleteUpload({ auth, uploadId }) {
   const [[row]] = await pool.query('SELECT * FROM uploads WHERE id = ? LIMIT 1', [id])
   if (!row) throw fail(404, 'not_found', 'No such file')
 
-  const mayDelete = row.uploaded_by === auth?.userId || hasRole(auth?.role, ADMIN_ROLES)
+  const admin = hasRole(auth?.role, ADMIN_ROLES)
+  const mayDelete = admin || (row.uploaded_by === auth?.userId && !EVIDENCE_KINDS.has(row.kind))
   if (!mayDelete) throw fail(403, 'forbidden', 'You cannot delete this file')
 
   await pool.execute('UPDATE uploads SET deleted_at = ? WHERE id = ?',
@@ -208,18 +277,19 @@ export async function deleteUpload({ auth, uploadId }) {
 
 /** What is attached to one record. */
 export async function listUploads({ auth, entityType, entityId }) {
+  entityType = oneOf(str(entityType, 'entityType', { max: 32 }), 'entityType', ALL_TARGET_TYPES)
   const [rows] = await pool.query(
     `SELECT id, kind, visibility, filename, mime, bytes, width, height, alt_text, uploaded_at, owner_id
        FROM uploads
       WHERE entity_type = ? AND entity_id = ? AND deleted_at IS NULL
       ORDER BY uploaded_at`,
-    [str(entityType, 'entityType', { max: 32 }), idField(entityId, 'entityId')])
+    [entityType, idField(entityId, 'entityId')])
 
   return rows
     .filter((r) => r.visibility === 'public'
       || (auth && (r.visibility === 'authenticated'
         || r.owner_id === auth.userId
-        || isStaff(auth.role))))
+        || (r.visibility === 'staff' ? hasRole(auth.role, BACK_OFFICE_ROLES) : isStaff(auth.role)))))
     .map((r) => ({
       id: r.id, kind: r.kind, filename: r.filename, mime: r.mime, bytes: Number(r.bytes),
       width: r.width, height: r.height, altText: r.alt_text,
