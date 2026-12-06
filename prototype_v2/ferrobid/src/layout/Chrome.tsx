@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Bell, ChevronDown, Gavel, Lock, LogOut, Mail, Menu, Moon, Search, Sun, User as UserIcon,
+  Bell, ChevronDown, Gavel, Lock, LogOut, Menu, Moon, Search, Sun, User as UserIcon,
   Wallet as WalletIcon, X, LifeBuoy, FileText, SlidersHorizontal,
 } from 'lucide-react'
 import { ROLE_HOME, ROLE_LABEL, pageMatches, topNavFrom, useStore } from '../store/store'
@@ -266,9 +266,9 @@ function TopNav() {
           </button>
         )}
         {isGuest && (
-          <button onClick={() => openSubscribe('bid')} title="Subscribe to take part in a sale" aria-label="Subscribe to bid"
+          <button onClick={() => openSubscribe('bid')} title="Request access to take part in a sale" aria-label="Request access to bid"
             className="inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:w-auto sm:px-3.5 rounded-xl bg-ember text-white text-[13px] font-bold hover:bg-ember-strong whitespace-nowrap shrink-0">
-            <Gavel size={15} /> <span className="hidden sm:inline">Subscribe to bid</span>
+            <Gavel size={15} /> <span className="hidden sm:inline">Request access</span>
           </button>
         )}
         {/* A guest has no account, so the wallet reads as struck-out rather than
@@ -342,7 +342,6 @@ function FooterBottom() {
     <div className="border-t border-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-faint">
         <span>© {year} ferroBid Technologies Pvt Ltd. Prototype — all data is simulated.</span>
-        <span>GSTIN 27AAICF9021P1ZX · CIN U74999MH2024PTC431180</span>
       </div>
     </div>
   )
@@ -383,7 +382,7 @@ function DefaultFooter() {
             <Link to="/help" className="block hover:text-ink">Help & FAQ</Link>
             <Link to="/disputes" className="block hover:text-ink">Raise a dispute</Link>
             <Link to="/legal" className="block hover:text-ink">Terms & privacy</Link>
-            <a href="tel:+911800419000" className="block hover:text-ink num">1800-419-000 (toll free)</a>
+            <a href="#/home/contact" className="block hover:text-ink">Contact us</a>
           </div>
         </div>
       </div>
@@ -407,7 +406,7 @@ function HomeFooter() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8">
         <div className="col-span-2 sm:col-span-3 lg:col-span-1">
           <Logo />
-          <p className="text-sm text-ink-muted mt-3 max-w-xs">India's Trusted Digital Metal Auction Platform</p>
+          <p className="text-sm text-ink-muted mt-3 max-w-xs">Digital metal auctions, starting in Karnataka</p>
           <div className="flex items-center gap-3 mt-3 text-xs text-ink-faint">
             <a href="#/home/privacy" className="hover:text-ink">Privacy Policy</a>
             <a href="#/home/terms" className="hover:text-ink">Terms and Conditions</a>
@@ -418,7 +417,7 @@ function HomeFooter() {
           <div className={col}>
             <a href="#/home/marketplace" className="block hover:text-ink">Browse All Auctions</a>
             <a href="#/home/calendar" className="block hover:text-ink">Auction Calendar</a>
-            <a href="#/home/pricing" className="block hover:text-ink">Pricing & Plans</a>
+            <a href="#/home/pricing" className="block hover:text-ink">Fees & Access</a>
           </div>
         </div>
         <div>
@@ -458,7 +457,6 @@ function HomeFooter() {
             </button>
           </div>
           <div className="flex items-center gap-3 mt-4 text-ink-faint">
-            <a href="mailto:contact@ferrobid.in" aria-label="Email" className="hover:text-ink"><Mail size={16} /></a>
             <a href="https://www.linkedin.com/company/ferrobid" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="hover:text-ink">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
@@ -513,7 +511,7 @@ export function SubNav({ items }: { items: { to: string; label: string; end?: bo
           if (isGuest && it.locked) {
             return (
               <button key={it.to} onClick={() => openSubscribe('page')} className={cx(base, idle, 'opacity-80')}
-                title="Subscribe to unlock this page">
+                title="Request access to unlock this page">
                 {it.label}
                 <Lock size={12} className="text-ink-faint" />
               </button>

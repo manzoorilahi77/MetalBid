@@ -12,9 +12,12 @@ import {
 } from '../../components/ui'
 import { fmtClock, nextWithdrawalWindowLabel, useStore, WEEKDAY_LABELS, withinWithdrawalWindow } from '../../store/store'
 import { useCmsPage } from '../../api/useCmsPage'
+import { apiPost, ApiError } from '../../api/client'
+import { hydrateStore } from '../../api/persist'
+import { uploadProof } from '../../api/proofUpload'
 import { fmtDateTime, inr, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
-import type { LedgerType, WithdrawalWindowConfig } from '../../types'
+import type { LedgerEntry, LedgerType, WithdrawalWindowConfig } from '../../types'
 
 type TabKey = 'deposits' | 'withdrawals' | 'bank' | 'refunds' | 'reports'
 
@@ -68,7 +71,6 @@ export default function Wallet() {
   const withdrawalRequests = useStore((s) => s.withdrawalRequests)
   const companyBankAccounts = useStore((s) => s.companyBankAccounts)
   const withdrawalWindow = useStore((s) => s.withdrawalWindow)
-  const topUpWallet = useStore((s) => s.topUpWallet)
   const registerBankAccount = useStore((s) => s.registerBankAccount)
   const submitDepositClaim = useStore((s) => s.submitDepositClaim)
   const requestWithdrawal = useStore((s) => s.requestWithdrawal)
@@ -80,6 +82,29 @@ export default function Wallet() {
 
   const [tab, setTab] = useState<TabKey>('deposits')
 
+  /* Demo money (D2, D4): the server adds it only when started for a demonstration.
+     Otherwise there is no instant top-up: money arrives by bank transfer and a
+     deposit claim that Finance verifies. The screen never credits a balance
+     itself; it shows what the server answered. */
+  const simulatedTopUp = async (value: number, method: string) => {
+    try {
+      const res = await apiPost<{ wallet: { balance: number; emdLocked: number }; entry: LedgerEntry }>(
+        '/api/wallet/simulated-topup', { amount: value }, undefined, { 'Idempotency-Key': `topup-${crypto.randomUUID()}` })
+      hydrateStore((st) => ({
+        wallets: st.wallets.map((w) => (w.userId === me?.id
+          ? { ...w, balance: res.wallet.balance, emdLocked: res.wallet.emdLocked, ledger: [res.entry, ...w.ledger] } : w)),
+      }) as never)
+      pushToast({ kind: 'success', title: 'Demo money added', body: `${inr(value)} of simulated funds via ${method}. Nothing was transferred.` })
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'demo_money_disabled') {
+        setTab('deposits')
+        pushToast({ kind: 'info', title: 'Add funds by bank transfer', body: 'Transfer to one of the company accounts, then submit a deposit claim below. Finance verifies it against the bank statement.' })
+      } else {
+        pushToast({ kind: 'danger', title: 'Could not add funds', body: err instanceof ApiError ? err.message : undefined })
+      }
+    }
+  }
+
   // add funds (instant, unchanged)
   const [pickOpen, setPickOpen] = useState(false)
   const [amount, setAmount] = useState(100_000)
@@ -90,6 +115,7 @@ export default function Wallet() {
   const [depUtr, setDepUtr] = useState('')
   const [depDate, setDepDate] = useState('')
   const [depProof, setDepProof] = useState('')
+  const [depFile, setDepFile] = useState<File | null>(null)
   const [depConfirm, setDepConfirm] = useState(false)
 
   // withdrawal request
@@ -219,7 +245,8 @@ export default function Wallet() {
                 <Input type="date" value={depDate} onChange={(e) => setDepDate(e.target.value)} />
               </Field>
               <Field label="Proof of payment" hint="Optional — screenshot or receipt">
-                <Input type="file" onChange={(e) => setDepProof(e.target.files?.[0]?.name ?? '')} />
+                <Input type="file" accept="application/pdf,image/jpeg,image/png,image/webp"
+                  onChange={(e) => { const f = e.target.files?.[0] ?? null; setDepFile(f); setDepProof(f?.name ?? '') }} />
               </Field>
             </div>
             <Button className="mt-4" disabled={!depAmount || Number(depAmount) <= 0 || !depUtr.trim() || !depDate}
@@ -596,9 +623,8 @@ export default function Wallet() {
         title="Wallet top-up"
         amount={amount}
         onSuccess={(method) => {
-          topUpWallet(amount, method)
-          pushToast({ kind: 'success', title: 'Wallet top-up successful', body: `${inr(amount)} added via ${method}.` })
           setPayOpen(false)
+          void simulatedTopUp(amount, method)
         }}
       />
 
@@ -618,7 +644,9 @@ export default function Wallet() {
               const res = submitDepositClaim(Number(depAmount), depUtr, depDate, depProof || undefined)
               if (res.ok) {
                 pushToast({ kind: 'success', title: 'Deposit claim submitted', body: 'We will review it within 1 business day.' })
-                setDepAmount(''); setDepUtr(''); setDepDate(''); setDepProof('')
+                /* The proof is a real upload against the claim, so Finance can open it. */
+                if (depFile && res.id) void uploadProof(res.id, depFile, (msg) => pushToast({ kind: 'warning', title: 'Proof not attached', body: msg }))
+                setDepAmount(''); setDepUtr(''); setDepDate(''); setDepProof(''); setDepFile(null)
               } else {
                 pushToast({ kind: 'danger', title: 'Claim not submitted', body: res.error })
               }

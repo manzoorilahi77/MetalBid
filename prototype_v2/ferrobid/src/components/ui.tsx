@@ -440,7 +440,7 @@ export function MockPayModal({ open, onClose, amount, title, onSuccess }: {
           </div>
           {method === 'UPI' && <Input placeholder="yourname@upi" defaultValue="arvind@okhdfcbank" aria-label="UPI ID" />}
           {method === 'NetBanking' && <Select defaultValue="HDFC"><option>HDFC Bank</option><option>ICICI Bank</option><option>SBI</option><option>Axis Bank</option></Select>}
-          {method === 'RTGS/NEFT' && <div className="text-xs text-ink-muted card bg-surface-2 p-3">Beneficiary: ferroBid Escrow A/c · 50200077881234 · IFSC HDFC0000060. Demo — payment simulates instantly.</div>}
+          {method === 'RTGS/NEFT' && <div className="text-xs text-ink-muted card bg-surface-2 p-3">Demo — no bank details are shown and the payment simulates instantly.</div>}
           <Button className="w-full" size="lg" onClick={pay}>Pay {amountText}</Button>
         </div>
       )}

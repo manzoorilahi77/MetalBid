@@ -41,21 +41,21 @@ const JOURNEYS = {
     cta: { to: '/marketplace', label: 'Browse live lots' },
     steps: [
       {
-        icon: BadgeCheck, title: 'Register and clear KYC', when: '24–48 hrs',
+        icon: BadgeCheck, title: 'Register and clear KYC', when: 'Staff review',
         you: 'Create an account and upload your enterprise documents — GST certificate, PAN, incorporation document and authorised-signatory ID.',
-        us: 'We verify the entity is real, registered and authorised to trade, then notify you by email and SMS.',
+        us: 'FerroBid staff review your KYC and approve or reject it. Bidding opens once it is approved.',
         ready: 'Scans must be legible and the entity name must match across GST and PAN — a mismatch is the single most common rejection.'
       },
       {
         icon: Search, title: 'Find a lot and read its report', when: 'Self-paced',
         you: 'Filter by category, grade or location. Open the inspection report before anything else: GPS-tagged location, photographs, video, quantity and condition.',
-        us: 'Every lot on the floor has already been physically inspected by a site officer and approved by an executive before publication.',
+        us: 'Lots go through a site inspection by a site officer and an executive approval step before publication.',
         ready: 'Check the basis — whether the lot settles on listed quantity or on delivered weighbridge weight. It changes what you are bidding on.'
       },
       {
         icon: Wallet, title: 'Pay the EMD', when: 'Before bidding opens',
         you: 'Pay the Earnest Money Deposit shown on that specific lot. It unlocks bidding and evidences intent.',
-        us: 'We hold the deposit against the lot. If you do not win, it is released for refund automatically once the auction closes.',
+        us: 'The deposit is recorded in a ledger against the lot. If you do not win, it is refunded.',
         ready: 'EMD is per lot, not per account. If you intend to bid on four lots, budget four deposits.'
       },
       {
@@ -65,15 +65,15 @@ const JOURNEYS = {
         ready: 'A bid is irrevocable. It cannot be withdrawn, reduced or cancelled — check quantity and lot number before you confirm.'
       },
       {
-        icon: Receipt, title: 'Settle the balance', when: '24–72 hrs',
+        icon: Receipt, title: 'Settle the balance', when: 'Per sale letter',
         you: 'Pay the balance stated on your sale confirmation letter. Your EMD is already credited against it.',
-        us: 'We reconcile the payment and issue the delivery order that authorises release of the material.',
+        us: 'Buyers pay sellers directly. The platform charges commission and does not hold sale proceeds.',
         ready: 'The letter, not this page, carries the operative deadline. Miss it and the EMD can be forfeited and the lot relisted.'
       },
       {
         icon: Truck, title: 'Lift the material', when: 'Per lifting window',
-        you: 'Collect with your own transporter or use FerroBid logistics. Carry the delivery order, e-way bill and transporter documents to the gate.',
-        us: 'We coordinate the handover with the seller and hold the settlement record for both sides.',
+        you: 'Collect with your own transporter. Carry the sale documents, e-way bill and transporter documents to the gate.',
+        us: 'The handover is arranged with the seller.',
         ready: 'Raise any weight or condition dispute at the gate, before the vehicle leaves. Afterwards it is very hard to substantiate.'
       }
     ]
@@ -82,14 +82,14 @@ const JOURNEYS = {
   sell: {
     label: 'I want to sell',
     icon: Factory,
-    lead: 'From an auction request to money in your account. The inspection visit is usually the longest link in the chain, so book it early.',
+    lead: 'From an auction request to a sale. The inspection visit is usually the longest link in the chain, so book it early.',
     cta: { to: '/auth?tab=register', label: 'List with FerroBid' },
     steps: [
       {
-        icon: FileCheck, title: 'Onboard as a seller', when: '24–48 hrs',
+        icon: FileCheck, title: 'Onboard as a seller', when: 'Staff review',
         you: 'Submit the buyer document set plus proof of title, your yard address, and any pollution-control or hazardous-material authorisation.',
         us: 'We verify the entity and the ownership position before anything is scheduled.',
-        ready: 'Settlement goes only to the bank account verified during onboarding. Get that right now, not at payout.'
+        ready: 'Check that your entity details and documents are correct now, not later.'
       },
       {
         icon: ClipboardCheck, title: 'Submit an auction request', when: 'Same day',
@@ -112,25 +112,25 @@ const JOURNEYS = {
       {
         icon: Megaphone, title: 'Your lot runs live', when: 'Published window',
         you: 'Nothing. Keep the material available and unaltered while the auction runs.',
-        us: 'We publish to the verified buyer pool, collect EMD from bidders, run the live auction and handle auto-extension.',
-        ready: 'Every bidder on your lot has already cleared the same enterprise KYC you did.'
+        us: 'We publish to KYC-approved bidders, record EMD from bidders, run the live auction and handle auto-extension.',
+        ready: 'Every bidder on your lot has been approved by FerroBid staff after KYC.'
       },
       {
         icon: Banknote, title: 'Settlement and handover', when: 'After buyer pays',
-        you: 'Release material against a valid delivery order — and only against a delivery order, never a payment screenshot.',
-        us: 'We reconcile the buyer payment, issue the delivery order, then settle your proceeds and commission automatically.',
-        ready: 'If a buyer arrives without a delivery order, call the desk. Releasing early puts your own settlement at risk.'
+        you: 'Release material in line with the auction\u2019s terms and the documents issued for the sale.',
+        us: 'The buyer pays you directly. The platform charges commission and does not hold sale proceeds.',
+        ready: 'If a buyer arrives without the documents the sale terms name, check with FerroBid before releasing the material.'
       }
     ]
   }
 };
 
-/* Cross-cutting guarantees — the same at every step, for both sides. */
+/* Cross-cutting points — the same at every step, for both sides. */
 const GUARANTEES = [
-  { icon: ShieldCheck, title: 'Both sides are verified', text: 'Nobody bids or lists without clearing enterprise KYC. You are never trading against an unverified counterparty.' },
-  { icon: ClipboardCheck, title: 'Nothing lists uninspected', text: 'Every lot is physically inspected and documented before publication — and the role that inspects cannot be the role that approves.' },
+  { icon: ShieldCheck, title: 'Bidders are approved', text: 'Bidders need KYC approval by FerroBid staff before they can bid.' },
+  { icon: ClipboardCheck, title: 'Inspection before publication', text: 'Lots go through a site inspection step before publication, and the role that inspects is not the role that approves.' },
   { icon: Timer, title: 'The clock protects the price', text: 'Auto-extension means a lot cannot be taken by a last-second bid. It closes when bidding genuinely stops.' },
-  { icon: Wallet, title: 'Money moves through us', text: 'High-value settlement runs through escrow. Funds never pass seller-to-buyer directly, so neither side carries the other’s default risk.' }
+  { icon: Wallet, title: 'Direct payment', text: 'Buyers pay sellers directly. The platform charges commission and does not hold sale proceeds.' }
 ];
 
 /* ─── One step ─────────────────────────────────────────────────────────────
@@ -257,26 +257,26 @@ export const HowItWorks = () => {
             <h1 className="res-hero-title">Six steps, and who is waiting on whom at each one.</h1>
             <p className="res-hero-lead">
               Buying and selling on FerroBid share a platform but almost no steps. Pick your side
-              and every stage tells you what you do, what happens on our side, how long it takes,
-              and the mistake people usually make there.
+              and every stage tells you what you do, what happens on our side, and the mistake
+              people usually make there.
             </p>
 
             <ul className="res-facts">
               <li>
-                <p className="res-fact-label"><BadgeCheck size={12} aria-hidden="true" />KYC clearance</p>
-                <p className="res-fact-value">24–48 hrs</p>
+                <p className="res-fact-label"><BadgeCheck size={12} aria-hidden="true" />KYC</p>
+                <p className="res-fact-value">Approved before bidding</p>
               </li>
               <li>
-                <p className="res-fact-label"><Clock size={12} aria-hidden="true" />Payment window</p>
-                <p className="res-fact-value">24–72 hrs</p>
+                <p className="res-fact-label"><Gavel size={12} aria-hidden="true" />Formats</p>
+                <p className="res-fact-value">Forward auctions &amp; sealed tenders</p>
               </li>
               <li>
-                <p className="res-fact-label"><ShieldCheck size={12} aria-hidden="true" />Lots inspected</p>
-                <p className="res-fact-value">Every one</p>
+                <p className="res-fact-label"><Wallet size={12} aria-hidden="true" />Payment</p>
+                <p className="res-fact-value">Buyer to seller directly</p>
               </li>
               <li>
-                <p className="res-fact-label"><Truck size={12} aria-hidden="true" />Fulfilment rate</p>
-                <p className="res-fact-value">99%</p>
+                <p className="res-fact-label"><MapPin size={12} aria-hidden="true" />Launch market</p>
+                <p className="res-fact-value">Karnataka</p>
               </li>
             </ul>
           </div>

@@ -176,7 +176,7 @@ export const Marketplace = () => {
             <p className="ent-hero-eyebrow"><Layers size={13} aria-hidden="true" /> Live inventory</p>
             <h1 className="res-hero-title">Every lot here has already been inspected.</h1>
             <p className="res-hero-lead">
-              Ferrous, non-ferrous, stainless and minor metals from verified corporate sellers.
+              Ferrous, non-ferrous, stainless and minor metals from corporate sellers.
               Each lot carries a GPS-tagged inspection report — location, photographs, video,
               quantity and condition — published before it reached this page.
             </p>

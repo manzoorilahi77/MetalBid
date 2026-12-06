@@ -6,7 +6,7 @@ import { Link, useParams } from 'react-router-dom'
 import { AlertTriangle, ArrowLeft, ArrowRight, Gavel, Lock, Star, Trash2, UserRound } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import {
-  Button, Chip, Countdown, EmptyState, Input, Modal, MockOtpModal, MockPayModal, PageHeader, PhotoThumb, StatusChip, Tabs, cx,
+  Button, Chip, Countdown, EmptyState, Input, Modal, PageHeader, PhotoThumb, StatusChip, Tabs, cx,
 } from '../../components/ui'
 import { EmdExemptionControl } from '../../components/EmdExemption'
 import { useStore, selectionSummary, catalogueUiStatus, latestEmdExemptionRequest } from '../../store/store'
@@ -35,10 +35,8 @@ export default function ShortlistCatalogue() {
   const now = useNow()
   const [tab, setTab] = useState<LotsTab>('all')
   const [confirmOpen, setConfirmOpen] = useState(false)
-  const [otpOpen, setOtpOpen] = useState(false)
   const [termsOpen, setTermsOpen] = useState(false)
   const [agree, setAgree] = useState(false)
-  const [payOpen, setPayOpen] = useState(false)
   // sealed-tender per-lot offer confirmation — shared by both tabs' lot rows
   const [tenderFlow, setTenderFlow] = useState<{ lot: Lot; rate: number; phase: 'ask' | 'confirm' } | null>(null)
 
@@ -119,6 +117,27 @@ export default function ShortlistCatalogue() {
   const clearAllLots = () => {
     clearableLotIds.forEach((id) => toggleShortlist(cat.id, id))
     pushToast({ kind: 'info', title: 'Cleared shortlist selection' })
+  }
+
+  /* EMD is reserved from the wallet balance (the ledger records the hold). There
+     is no separate payment step: money only enters the wallet through a verified
+     deposit, or demo money on a demonstration server. */
+  const reserveEmd = () => {
+    const method = 'Wallet balance'
+          const ok = fundEmd(cat.id, summary.unfundedLotIds, method)
+          if (!ok) {
+            pushToast({
+              kind: 'danger',
+              title: 'Insufficient wallet balance — top up first',
+              body: `You need ${inr(scopeShortfall)} available. Add funds from Wallet & ledger.`,
+            })
+          } else {
+            pushToast({
+              kind: 'success',
+              title: `EMD funded for ${summary.unfundedLotIds.length} lot${summary.unfundedLotIds.length > 1 ? 's' : ''}`,
+              body: isTender ? 'Enter your tender amount below for each funded lot.' : 'You can now bid on these lots in the bidding room.',
+            })
+          }
   }
 
   return (
@@ -420,44 +439,12 @@ export default function ShortlistCatalogue() {
             acceptTerms(cat.id)
             setAgree(false)
             setTermsOpen(false)
-            setOtpOpen(true)
+            reserveEmd()
           }}>
             Accept & continue
           </Button>
         </div>
       </Modal>
-
-      {/* OTP verification — third popup, right before the payment method screen */}
-      <MockOtpModal
-        open={otpOpen}
-        onClose={() => setOtpOpen(false)}
-        onVerified={() => setPayOpen(true)}
-        phone={me.phone}
-      />
-
-      <MockPayModal
-        open={payOpen && scopeShortfall > 0}
-        onClose={() => setPayOpen(false)}
-        title={`Fund pre-bid EMD — ${cat.code}`}
-        amount={scopeShortfall}
-        onSuccess={(method) => {
-          const ok = fundEmd(cat.id, summary.unfundedLotIds, method)
-          if (!ok) {
-            pushToast({
-              kind: 'danger',
-              title: 'Insufficient wallet balance — top up first',
-              body: `You need ${inr(scopeShortfall)} available. Add funds from Wallet & ledger.`,
-            })
-          } else {
-            pushToast({
-              kind: 'success',
-              title: `EMD funded for ${summary.unfundedLotIds.length} lot${summary.unfundedLotIds.length > 1 ? 's' : ''}`,
-              body: isTender ? 'Enter your tender amount below for each funded lot.' : 'You can now bid on these lots in the bidding room.',
-            })
-          }
-          setPayOpen(false)
-        }}
-      />
 
       {/* sealed-tender offer — step 1: do you want to offer at all? */}
       <Modal open={tenderFlow?.phase === 'ask'} onClose={() => setTenderFlow(null)} title="Submit an offer?">

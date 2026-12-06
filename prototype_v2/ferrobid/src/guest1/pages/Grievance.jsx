@@ -8,47 +8,43 @@
    what to attach, no way to check a ticket, and no mention of the statutory
    backstop that exists behind our own SLA.
 
-   This version leads with the timings, states the rights that sit behind them,
-   and tells the reader exactly what evidence makes a complaint resolvable.
+   This version states the rights that sit behind the process, tells the reader
+   exactly what evidence makes a complaint resolvable, stores each complaint on
+   the server with a reference, and lets the complainant look it up. The officer
+   details come from the platform's published settings and are shown only once an
+   administrator has filled them in.
 --------------------------------------------------------------------------- */
 import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
-  Scale, Clock, UserCheck, CheckCircle2, Mail, Send, Check,
-  ChevronRight, Ticket, Search, Info, ShieldCheck, Timer,
-  FileSearch, Gavel, Landmark, ClipboardList
+  Scale, Clock, UserCheck, CheckCircle2, Mail, Send, Check, Phone,
+  ChevronRight, Search, Info, ShieldCheck, AlertCircle,
+  FileSearch, Gavel, Landmark
 } from 'lucide-react';
 import { Accordion } from '../components/PageShell';
 import { useCmsPage } from '../../api/useCmsPage';
+import { submitGrievance, trackGrievance } from '../../api/publicApi';
+import { usePublicContact } from '../hooks/usePublicContact';
 import '../styles/enterprise.css';
 import '../styles/support.css';
 
-/* The numbers a complainant is actually looking for, stated before anything
-   else on the page. */
-const PLEDGE = [
-  { value: '24 hrs', label: 'Acknowledgement', note: 'Ticket number issued by email and SMS.' },
-  { value: '7 days', label: 'First resolution', note: 'Working days, from the Grievance Officer.' },
-  { value: '3', label: 'Escalation levels', note: 'Each with a named owner and its own SLA.' },
-  { value: '30 days', label: 'Outer limit', note: 'Statutory backstop for e-commerce grievances.' }
-];
-
 const STEPS = [
   {
-    n: '01', when: 'Day 0', title: 'Raise it',
-    desc: 'Submit the form below or email the Grievance Officer with your lot or transaction ID and any supporting evidence.'
+    n: '01', when: 'Step 1', title: 'Raise it',
+    desc: 'Submit the form below with your lot or transaction ID and any supporting evidence.'
   },
   {
-    n: '02', when: 'Within 24 hrs', title: 'Acknowledgement',
-    desc: 'You receive a ticket number by email and SMS, plus the name of the officer who owns the case.'
+    n: '02', when: 'Step 2', title: 'Reference',
+    desc: 'You are given a reference number on screen. Keep it: it is how you track the complaint and how you refer to it later.'
   },
   {
-    n: '03', when: 'Day 1–5', title: 'Investigation',
-    desc: 'We pull the inspection report, bid log, weighbridge slip and payment records for the transaction and assess them against your account.'
+    n: '03', when: 'Step 3', title: 'Review',
+    desc: 'We look at the records held for the transaction — inspection report, bid log, weighbridge slip and payment records — against your account.'
   },
   {
-    n: '04', when: 'By day 7', title: 'Resolution',
-    desc: 'A written outcome with reasons. If corrective action is due — a refund, adjustment or re-inspection — the letter states when it will complete.'
+    n: '04', when: 'Step 4', title: 'Outcome',
+    desc: 'You are told the outcome and, if corrective action is due, what happens next. Status updates appear in the tracker below.'
   }
 ];
 
@@ -63,30 +59,12 @@ const EVIDENCE = [
   { k: 'What outcome you want', v: 'Refund, adjustment, re-inspection or replacement. It shapes which team picks the case up.' }
 ];
 
-const LEVELS = [
-  {
-    badge: 'L1', name: 'Support Desk', role: 'Customer Support Team',
-    sla: '48 hours', contact: 'support@ferrobid.in',
-    scope: 'First response on any issue — bidding, KYC, payments, lifting.'
-  },
-  {
-    badge: 'L2', name: 'Grievance Officer', role: 'Nodal Grievance Officer',
-    sla: '7 working days', contact: 'grievance@ferrobid.in',
-    scope: 'Formal complaints, and anything unresolved at Level 1.'
-  },
-  {
-    badge: 'L3', name: 'Head of Operations', role: 'Operations Leadership',
-    sla: '15 working days', contact: 'escalations@ferrobid.in',
-    scope: 'Disputed outcomes, repeat failures, and cases involving multiple lots.'
-  }
-];
-
 /* The rights are real and worth stating: an e-commerce platform in India owes
    these regardless of what its own policy says. */
 const RIGHTS = [
   {
     icon: Clock, title: 'A response within fixed time',
-    text: 'A grievance officer must acknowledge your complaint within 48 hours and redress it within one month of receipt. Our own SLA is tighter, but that is the floor you are entitled to.'
+    text: 'A grievance officer must acknowledge your complaint within 48 hours and redress it within one month of receipt. That is the floor you are entitled to.'
   },
   {
     icon: UserCheck, title: 'A named officer',
@@ -110,12 +88,48 @@ const RIGHTS = [
   }
 ];
 
+/* The server files a complaint under one of six categories. */
+const CATEGORIES = [
+  { value: 'bidding', label: 'Bidding & auction conduct' },
+  { value: 'payment', label: 'Payment / refund' },
+  { value: 'account', label: 'Account / KYC' },
+  { value: 'privacy', label: 'Privacy & personal data' },
+  { value: 'content', label: 'Lot description / material' },
+  { value: 'other', label: 'Other' }
+];
+
+const STATUS_LABEL = {
+  open: 'Open',
+  in_review: 'In review',
+  resolved: 'Resolved',
+  closed: 'Closed'
+};
+
+const EMPTY_FORM = {
+  name: '', email: '', phone: '', category: '', subject: '', relatedRef: '', outcome: '', incidentDate: '', message: ''
+};
+
+/* The server has no outcome or incident-date fields, so they ride at the head
+   of the description where whoever reads the complaint sees them first. */
+const composeMessage = form => {
+  const head = [
+    form.outcome && `Outcome sought: ${form.outcome}`,
+    form.incidentDate && `Date of incident: ${form.incidentDate}`
+  ].filter(Boolean);
+  return head.length ? `${head.join('\n')}\n\n${form.message.trim()}` : form.message.trim();
+};
+
+const formatWhen = iso => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+};
+
 const FAQ = [
   { q: 'What can I raise a grievance about?', a: 'Material discrepancies, payment or refund issues, auction conduct concerns, KYC delays, or any conduct that violates our platform policies.' },
-  { q: 'How do I track my complaint?', a: 'Use the ticket number sent in your acknowledgement email. You can quote it in any follow-up, enter it in the tracker above, or check status via the support desk.' },
-  { q: 'What if my grievance is not resolved in time?', a: 'If a resolution is not provided within the stated SLA, the complaint is automatically eligible for escalation to the next level in the matrix above. You do not need to re-file — quote the same ticket number.' },
+  { q: 'How do I track my complaint?', a: 'Use the reference shown when you submitted the complaint, together with the email address you used. Enter both in the tracker on this page, and quote the reference in any follow-up.' },
+  { q: 'What if my grievance is not resolved?', a: 'Write to us again quoting the same reference rather than filing a new complaint. The remedies listed under "Your rights" above remain open to you.' },
   { q: 'Can I raise a grievance about a lot I have already lifted?', a: 'Yes, but it is much harder to substantiate. Quantity and condition disputes should be raised at the gate before the vehicle leaves, and material you intend to dispute should not be lifted or processed.' },
-  { q: 'Is there a time limit for raising a complaint?', a: 'Discrepancy claims must be raised within the window stated on your sale confirmation letter. Payment, refund and conduct issues can be raised at any time, though evidence naturally weakens as records age.' },
+  { q: 'Is there a time limit for raising a complaint?', a: 'Check the terms that applied to your sale. Whatever the deadline, a complaint is easier to settle the sooner it is raised, because evidence weakens as records age.' },
   { q: 'Will raising a complaint affect my bidding access?', a: 'No. A grievance is not a mark against your account. Access is only ever restricted for non-payment, invalid KYC or conduct breaches — never for complaining.' }
 ];
 
@@ -124,20 +138,58 @@ export const Grievance = () => {
      CMS copy has to land — the Sub Admin's editor writes to these exact section
      keys under route '/grievance'. Every accessor takes the string this page
      already hardcoded as its fallback, so nothing changes on screen until
-     somebody publishes. All three sections here are locked on — a complainant
-     must always be able to reach the ladder, the officer and the form — so
-     there are no cms.on() gates on this page. See api/useCmsPage.ts. */
+     somebody publishes. The form and the officer block are locked on — a
+     complainant must always be able to reach them — so there are no cms.on()
+     gates on this page. See api/useCmsPage.ts. */
   const cms = useCmsPage('/grievance');
   const reduceMotion = useReducedMotion();
-  const [sent, setSent] = useState(false);
-  const [ticket, setTicket] = useState('');
-  const [lookup, setLookup] = useState(null);
+  const contact = usePublicContact();
+  const officer = contact?.grievanceOfficer ?? null;
 
-  /* The escalation levels are the published redressal ladder — named owners,
-     SLAs and contact addresses that compliance has to be able to correct
-     without a deploy. */
-  const levels = cms.value('ladder', 'levels', LEVELS);
-  const officerEmail = cms.text('officer', 'email', 'grievance@ferrobid.in');
+  const [form, setForm] = useState(EMPTY_FORM);
+  /* A honeypot: a person never sees this field, so only a script fills it in. */
+  const [website, setWebsite] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
+  const [reference, setReference] = useState('');
+
+  const [trackRef, setTrackRef] = useState('');
+  const [trackEmail, setTrackEmail] = useState('');
+  const [tracking, setTracking] = useState(false);
+  const [trackError, setTrackError] = useState('');
+  const [status, setStatus] = useState(null);
+
+  const field = key => e => setForm(prev => ({ ...prev, [key]: e.target.value }));
+
+  const submit = async e => {
+    e.preventDefault();
+    setSending(true);
+    setSendError('');
+    const res = await submitGrievance({
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim() || undefined,
+      category: form.category,
+      subject: form.subject.trim(),
+      message: composeMessage(form),
+      relatedRef: form.relatedRef.trim() || undefined,
+      website
+    });
+    setSending(false);
+    if (!res.ok) { setSendError(res.error ?? 'Could not record your grievance'); return; }
+    setReference(res.data?.reference ?? '');
+  };
+
+  const track = async e => {
+    e.preventDefault();
+    setTracking(true);
+    setTrackError('');
+    setStatus(null);
+    const res = await trackGrievance(trackRef, trackEmail);
+    setTracking(false);
+    if (!res.ok) { setTrackError(res.error ?? 'Could not look that up'); return; }
+    setStatus(res.data ?? null);
+  };
 
   /* Transform-only reveals: if a viewport callback never fires, a section is
      still fully readable — just a few pixels low. */
@@ -170,23 +222,13 @@ export const Grievance = () => {
 
           <div className="gr-hero-inner">
             <p className="ent-hero-eyebrow"><Scale size={13} aria-hidden="true" /> Grievance Redressal</p>
-            <h1 className="doc-hero-title">Something went wrong. Here is exactly what happens next.</h1>
+            <h1 className="doc-hero-title">Something went wrong. Here is how to raise it.</h1>
             <p className="doc-hero-lead">
-              Every complaint gets a ticket number, a named officer and a deadline. If the first
-              answer does not settle it, there are two more levels above it — each published,
-              each with its own clock.
+              Every complaint is stored with a reference number. Use that reference, with your
+              email address, to check on it below.
             </p>
           </div>
 
-          <ul className="gr-pledge">
-            {PLEDGE.map((item, i) => (
-              <motion.li className="gr-pledge-card" key={item.label} {...stagger(i)}>
-                <p className="gr-pledge-val">{item.value}</p>
-                <p className="gr-pledge-label">{item.label}</p>
-                <p className="gr-pledge-note">{item.note}</p>
-              </motion.li>
-            ))}
-          </ul>
         </div>
       </header>
 
@@ -195,10 +237,9 @@ export const Grievance = () => {
         <div className="container">
           <motion.div className="sec-head" {...reveal}>
             <p className="sec-eyebrow">How it works</p>
-            <h2 className="sec-title">Four stages, each with a clock on it.</h2>
+            <h2 className="sec-title">Four stages from complaint to outcome.</h2>
             <p className="sec-lead">
-              Ownership changes hands at every stage, and every hand-off is dated. You are never
-              left wondering who is holding your case.
+              What happens between raising a complaint and hearing back, in order.
             </p>
           </motion.div>
 
@@ -224,9 +265,8 @@ export const Grievance = () => {
             <p className="sec-eyebrow">Your rights</p>
             <h2 className="sec-title">What you are owed, regardless of our policy.</h2>
             <p className="sec-lead">
-              An e-commerce platform operating in India carries statutory redressal duties. Our
-              own service levels are tighter than the floor below — but the floor is yours by
-              right, not by our goodwill.
+              An e-commerce platform operating in India carries statutory redressal duties. The
+              points below are yours by right, not by our goodwill.
             </p>
           </motion.div>
 
@@ -278,58 +318,60 @@ export const Grievance = () => {
         <div className="container">
           <motion.div className="sec-head" {...reveal}>
             <p className="sec-eyebrow">{cms.text('form', 'eyebrow', 'Submit a complaint')}</p>
-            <h2 className="sec-title">{cms.text('form', 'heading', 'Raise it here, or write to the officer directly.')}</h2>
+            <h2 className="sec-title">{cms.text('form', 'heading', 'Raise it here.')}</h2>
             <p className="sec-lead">
               {cms.text('form', 'lead',
-                'Either route creates the same ticket and starts the same 24-hour acknowledgement '
-                + 'clock. Use whichever is faster for you.')}
+                'Your complaint is stored on the server and you are given a reference number on screen.')}
             </p>
           </motion.div>
 
           <div className="ent-split">
             <div className="ent-card" style={{ padding: '28px' }}>
-              {sent ? (
-                <div className="ent-form-success">
+              {reference ? (
+                <div className="ent-form-success" role="status">
                   <CheckCircle2 size={18} />{' '}
-                  {cms.text('form', 'success_message',
-                    "Complaint received. Your ticket number has been sent to your email. We'll acknowledge within 24 hours.")}
+                  {cms.text('form', 'success_message', 'Complaint received.')} Your reference is {reference}. Keep it to track the complaint.
                 </div>
               ) : (
-                <form className="ent-form" onSubmit={e => { e.preventDefault(); setSent(true); }}>
+                <form className="ent-form" onSubmit={submit}>
                   <div className="ent-form-row">
                     <div className="ent-field">
                       <label htmlFor="g-name">Full name <span className="req">*</span></label>
-                      <input id="g-name" className="ent-input" required />
+                      <input id="g-name" className="ent-input" required value={form.name} onChange={field('name')} autoComplete="name" />
                     </div>
                     <div className="ent-field">
                       <label htmlFor="g-id">Lot / Transaction ID</label>
-                      <input id="g-id" className="ent-input" placeholder="FA-XXXXXXX" />
+                      <input id="g-id" className="ent-input" placeholder="If it relates to a specific lot" value={form.relatedRef} onChange={field('relatedRef')} />
                     </div>
                   </div>
                   <div className="ent-form-row">
                     <div className="ent-field">
                       <label htmlFor="g-email">Email <span className="req">*</span></label>
-                      <input id="g-email" type="email" className="ent-input" required />
+                      <input id="g-email" type="email" className="ent-input" required value={form.email} onChange={field('email')} autoComplete="email" />
                     </div>
                     <div className="ent-field">
+                      <label htmlFor="g-phone">Mobile</label>
+                      <input id="g-phone" type="tel" className="ent-input" placeholder="+91" value={form.phone} onChange={field('phone')} autoComplete="tel" />
+                    </div>
+                  </div>
+                  <div className="ent-form-row">
+                    <div className="ent-field">
                       <label htmlFor="g-type">Category <span className="req">*</span></label>
-                      <select id="g-type" required defaultValue="">
+                      <select id="g-type" required value={form.category} onChange={field('category')}>
                         <option value="" disabled>Select…</option>
-                        <option>Material discrepancy</option>
-                        <option>Quantity / short weight</option>
-                        <option>Payment / refund</option>
-                        <option>Auction conduct</option>
-                        <option>KYC / verification delay</option>
-                        <option>Lifting / logistics</option>
-                        <option>Other</option>
+                        {CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
                       </select>
+                    </div>
+                    <div className="ent-field">
+                      <label htmlFor="g-subject">Subject <span className="req">*</span></label>
+                      <input id="g-subject" className="ent-input" required value={form.subject} onChange={field('subject')} />
                     </div>
                   </div>
                   <div className="ent-form-row">
                     <div className="ent-field">
                       <label htmlFor="g-outcome">Outcome you are seeking</label>
-                      <select id="g-outcome" defaultValue="">
-                        <option value="" disabled>Select…</option>
+                      <select id="g-outcome" value={form.outcome} onChange={field('outcome')}>
+                        <option value="">Select…</option>
                         <option>Refund</option>
                         <option>Price adjustment</option>
                         <option>Re-inspection</option>
@@ -339,7 +381,7 @@ export const Grievance = () => {
                     </div>
                     <div className="ent-field">
                       <label htmlFor="g-date">Date of incident</label>
-                      <input id="g-date" type="date" className="ent-input" />
+                      <input id="g-date" type="date" className="ent-input" value={form.incidentDate} onChange={field('incidentDate')} />
                     </div>
                   </div>
                   <div className="ent-field">
@@ -348,13 +390,29 @@ export const Grievance = () => {
                       id="g-desc"
                       className="ent-textarea"
                       required
+                      value={form.message}
+                      onChange={field('message')}
                       placeholder={cms.text('form', 'description_placeholder',
                         'What you expected, what you received, and any dates, weights and amounts involved.')}
                     />
                   </div>
-                  <button type="submit" className="btn btn-primary" style={{ justifySelf: 'start' }}>
+
+                  {/* Honeypot: off-screen, out of the tab order, hidden from assistive tech. */}
+                  <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+                    <label htmlFor="g-website">Leave this field empty</label>
+                    <input id="g-website" name="website" type="text" tabIndex={-1} autoComplete="off"
+                      value={website} onChange={e => setWebsite(e.target.value)} />
+                  </div>
+
+                  {sendError && (
+                    <p role="alert" style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: 0, color: 'var(--color-danger, #c73030)', fontSize: '13.5px', fontWeight: 600 }}>
+                      <AlertCircle size={15} /> {sendError}
+                    </p>
+                  )}
+
+                  <button type="submit" className="btn btn-primary" style={{ justifySelf: 'start' }} disabled={sending}>
                     <Send size={16} style={{ marginRight: '8px' }} />{' '}
-                    {cms.text('form', 'submit_label', 'Submit complaint')}
+                    {sending ? 'Submitting…' : cms.text('form', 'submit_label', 'Submit complaint')}
                   </button>
                 </form>
               )}
@@ -364,114 +422,96 @@ export const Grievance = () => {
               <div className="ent-contact-card">
                 <div className="ci"><UserCheck size={20} /></div>
                 <div>
-                  <h4>{cms.text('officer', 'role_label', 'Nodal Grievance Officer')}</h4>
-                  <p>
-                    {cms.text('officer', 'name', 'Ms. A. Iyer, Grievance Officer')}<br />
-                    {cms.text('officer', 'address', 'FerroBid, Bengaluru')}
-                  </p>
+                  <h4>Grievance Officer</h4>
+                  {officer ? (
+                    <p>
+                      {officer.name}
+                      {officer.address && (<><br />{officer.address}</>)}
+                    </p>
+                  ) : (
+                    <p>The grievance officer&rsquo;s details will be published here.</p>
+                  )}
                 </div>
               </div>
-              <div className="ent-contact-card">
-                <div className="ci"><Mail size={20} /></div>
-                <div>
-                  <h4>{cms.text('officer', 'email_label', 'Email')}</h4>
-                  <a href={`mailto:${officerEmail}`}>{officerEmail}</a>
+              {officer?.email && (
+                <div className="ent-contact-card">
+                  <div className="ci"><Mail size={20} /></div>
+                  <div>
+                    <h4>Email</h4>
+                    <a href={`mailto:${officer.email}`}>{officer.email}</a>
+                  </div>
                 </div>
-              </div>
-              <div className="ent-contact-card">
-                <div className="ci"><Timer size={20} /></div>
-                <div>
-                  <h4>{cms.text('officer', 'sla_label', 'Resolution SLA')}</h4>
-                  <p>
-                    {cms.text('officer', 'sla_acknowledgement', 'Acknowledgement: 24 hours')}<br />
-                    {cms.text('officer', 'sla_resolution', 'Resolution: up to 7 working days')}
-                  </p>
+              )}
+              {officer?.phone && (
+                <div className="ent-contact-card">
+                  <div className="ci"><Phone size={20} /></div>
+                  <div>
+                    <h4>Phone</h4>
+                    <a href={`tel:${officer.phone.replace(/\s/g, '')}`}>{officer.phone}</a>
+                  </div>
                 </div>
-              </div>
-              <div className="ent-contact-card">
-                <div className="ci"><ClipboardList size={20} /></div>
-                <div>
-                  <h4>{cms.text('officer', 'hours_label', 'Office hours')}</h4>
-                  <p>
-                    {cms.text('officer', 'hours', 'Mon–Sat, 9 AM–8 PM IST')}<br />
-                    {cms.text('officer', 'hours_note', 'Complaints are logged around the clock')}
-                  </p>
-                </div>
-              </div>
+              )}
             </aside>
           </div>
         </div>
       </section>
 
-      {/* ─── Escalation ladder ─── */}
+      {/* ─── Track a grievance ─── */}
       <section className="ent-section">
         <div className="container">
           <motion.div className="sec-head" {...reveal}>
-            <p className="sec-eyebrow">{cms.text('ladder', 'eyebrow', 'Escalation matrix')}</p>
-            <h2 className="sec-title">{cms.text('ladder', 'heading', 'If the answer does not settle it.')}</h2>
+            <p className="sec-eyebrow">Track a grievance</p>
+            <h2 className="sec-title">Check where your complaint has reached.</h2>
             <p className="sec-lead">
-              {cms.text('ladder', 'lead',
-                'A complaint that misses its SLA becomes eligible for the next level automatically. '
-                + 'You do not re-file — quote the same ticket number and it moves up with its history.')}
-            </p>
-          </motion.div>
-
-          <div className="gr-ladder">
-            {levels.map((level, i) => (
-              <motion.div className="gr-level" key={level.badge} {...stagger(i)}>
-                <span className="gr-level-badge">{level.badge}</span>
-                <div>
-                  <p className="gr-level-name">{level.name}</p>
-                  <p className="gr-level-role">{level.role} — {level.scope}</p>
-                </div>
-                <span className="gr-level-sla">
-                  <Clock size={14} strokeWidth={2} aria-hidden="true" />{level.sla}
-                </span>
-                <a className="gr-level-contact" href={`mailto:${level.contact}`}>{level.contact}</a>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── Ticket tracker ─── */}
-      <section className="ent-section alt">
-        <div className="container">
-          <motion.div className="sec-head" {...reveal}>
-            <p className="sec-eyebrow">Track a complaint</p>
-            <h2 className="sec-title">Check where your ticket has reached.</h2>
-            <p className="sec-lead">
-              Enter the reference from your acknowledgement email to see the current stage, the
-              officer holding it, and the date its SLA expires.
+              Enter the reference you were given when you submitted it, with the email address you
+              used, to see its current status and any updates.
             </p>
           </motion.div>
 
           <motion.div {...reveal}>
-            <form
-              className="gr-track"
-              onSubmit={e => {
-                e.preventDefault();
-                setLookup(ticket.trim() ? 'found' : 'empty');
-              }}
-            >
-              <Ticket size={17} aria-hidden="true" />
-              <input
-                value={ticket}
-                onChange={e => setTicket(e.target.value)}
-                placeholder="Ticket number — e.g. GRV-2026-04812"
-                aria-label="Ticket number"
-              />
-              <button type="submit"><Search size={14} strokeWidth={2.5} style={{ marginRight: '6px' }} />Track</button>
-            </form>
+            <div className="ent-card" style={{ padding: '28px', maxWidth: '640px' }}>
+              <form className="ent-form" onSubmit={track}>
+                <div className="ent-form-row">
+                  <div className="ent-field">
+                    <label htmlFor="t-ref">Reference <span className="req">*</span></label>
+                    <input id="t-ref" className="ent-input" required value={trackRef}
+                      onChange={e => setTrackRef(e.target.value)} placeholder="The reference you were given" />
+                  </div>
+                  <div className="ent-field">
+                    <label htmlFor="t-email">Email <span className="req">*</span></label>
+                    <input id="t-email" type="email" className="ent-input" required value={trackEmail}
+                      onChange={e => setTrackEmail(e.target.value)} autoComplete="email" />
+                  </div>
+                </div>
+                <button type="submit" className="btn btn-primary" style={{ justifySelf: 'start' }} disabled={tracking}>
+                  <Search size={14} strokeWidth={2.5} style={{ marginRight: '6px' }} />
+                  {tracking ? 'Looking up…' : 'Track'}
+                </button>
+              </form>
+            </div>
 
-            {lookup && (
-              <div className="gr-track-result">
+            {trackError && (
+              <div className="gr-track-result" role="alert">
+                <AlertCircle size={15} strokeWidth={2} aria-hidden="true" />
+                <span>{trackError}</span>
+              </div>
+            )}
+
+            {status && (
+              <div className="gr-track-result" role="status">
                 <Info size={15} strokeWidth={2} aria-hidden="true" />
-                <span>
-                  {lookup === 'empty'
-                    ? <>Enter the ticket number from your acknowledgement email — it looks like <strong>GRV-2026-04812</strong>.</>
-                    : <>Live ticket status is available once you are signed in. <Link to="/auth">Sign in</Link> to see the full history for <strong>{ticket.trim()}</strong>, or quote it to the support desk and they will read it out.</>}
-                </span>
+                <div>
+                  <strong>{status.reference}</strong> — {STATUS_LABEL[status.status] ?? status.status}<br />
+                  {status.subject} · {status.category} · raised {formatWhen(status.createdAt)}
+                  {status.updates.length > 0 && (
+                    <ul style={{ margin: '8px 0 0', paddingLeft: '18px' }}>
+                      {status.updates.map(u => (
+                        <li key={`${u.at}-${u.text}`}>{formatWhen(u.at)} — {u.text}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {status.updates.length === 0 && <><br />No updates yet.</>}
+                </div>
               </div>
             )}
           </motion.div>
@@ -498,7 +538,7 @@ export const Grievance = () => {
             <Link to="/contact" className="faq-help-card">
               <span className="faq-help-icon"><Mail size={17} strokeWidth={1.9} /></span>
               <h4>Talk to support first</h4>
-              <p>Many issues — a delayed refund, a missing invoice — are settled at Level 1 the same day.</p>
+              <p>A question about a refund or a missing invoice may be quicker to settle by writing to support.</p>
               <span className="faq-help-value">Contact the desk <ChevronRight size={13} strokeWidth={2.5} /></span>
             </Link>
             <Link to="/faqs" className="faq-help-card">

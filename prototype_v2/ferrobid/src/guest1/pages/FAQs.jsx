@@ -44,7 +44,7 @@ const FAQS = [
   /* Getting started */
   {
     cat: 'start', q: 'What is FerroBid?',
-    a: <>FerroBid is India's digital auction platform for industrial metal and scrap. Verified sellers list physically inspected lots; verified buyers bid on them in real time. Every lot passes five stages — seller onboarding, site inspection, executive approval, live auction, finance settlement — before money moves.</>,
+    a: <>FerroBid is a digital auction platform for industrial metal and scrap, launching in Karnataka. Sellers list lots; bidders approved by FerroBid staff after KYC bid on them in real time. Lots run as forward auctions or sealed tenders.</>,
     keys: 'about platform what is'
   },
   {
@@ -54,13 +54,13 @@ const FAQS = [
   },
   {
     cat: 'start', q: 'How do I register as a buyer?',
-    a: <>Choose <strong>Login / Register</strong>, select Buyer, and submit your enterprise KYC documents. Once approved you can browse lots, pay EMD and bid. Most approvals land within 24–48 business hours.</>,
+    a: <>Choose <strong>Login / Register</strong>, select Buyer, and submit your enterprise KYC documents. Once FerroBid staff approve your KYC you can pay EMD and bid.</>,
     keys: 'signup register buyer account create',
     link: { to: '/auth?tab=register', label: 'Create an account' }
   },
   {
     cat: 'start', q: 'Can I browse lots before registering?',
-    a: <>Yes. The marketplace is open to guests — you can see lots, categories, locations and inspection details without an account. Live bid values, bid counts and the bidding controls themselves require a verified account and, for live pricing, an active subscription.</>,
+    a: <>Yes. The marketplace is open to guests — you can see lots, categories, locations and inspection details without an account. Live bid values, bid counts and the bidding controls themselves require a signed-in account whose KYC has been approved.</>,
     keys: 'browse guest free view lots without account',
     link: { to: '/marketplace', label: 'Browse live lots' }
   },
@@ -130,13 +130,13 @@ const FAQS = [
   },
   {
     cat: 'emd', q: 'What payment methods are supported?',
-    a: <>Bank transfer (NEFT/RTGS), UPI for smaller amounts, and escrow-backed settlement for high-value lots. Payment always goes to FerroBid or the designated escrow account — never seller-to-buyer directly. All payments are reconciled by our finance team.</>,
-    keys: 'payment methods neft rtgs upi escrow bank transfer'
+    a: <>Buyers pay sellers directly; the platform charges commission and does not hold sale proceeds. EMD (earnest money) is recorded in a ledger. Payment terms are set out in the auction&rsquo;s terms and conditions.</>,
+    keys: 'payment methods neft rtgs upi bank transfer direct commission'
   },
   {
     cat: 'emd', q: 'When is the balance payment due?',
-    a: <>Within the window stated on your sale confirmation letter — usually <strong>24–72 hours</strong> after the auction closes. The exact date and time is on the letter; that document, not this page, is the operative deadline.</>,
-    keys: 'balance payment due when deadline window 24 72 hours'
+    a: <>Within the window stated on your sale confirmation letter. The exact date and time is on the letter; that document, not this page, is the operative deadline.</>,
+    keys: 'balance payment due when deadline window'
   },
   {
     cat: 'emd', q: 'What happens if I miss the payment deadline?',
@@ -145,8 +145,8 @@ const FAQS = [
   },
   {
     cat: 'emd', q: 'Is my money safe before the material is handed over?',
-    a: <>High-value lots settle through escrow, and no funds move seller-to-buyer directly. The delivery order that releases material is issued only after your payment is reconciled, so neither side is exposed to the other's default.</>,
-    keys: 'escrow safe secure protection money counterparty risk'
+    a: <>Buyers pay sellers directly, and the platform does not hold sale proceeds. Payment terms are set out in the auction&rsquo;s terms and conditions; read them before you bid.</>,
+    keys: 'safe protection money counterparty risk payment terms'
   },
 
   /* KYC */
@@ -157,7 +157,7 @@ const FAQS = [
   },
   {
     cat: 'kyc', q: 'How long does verification take?',
-    a: <>Most submissions are verified within <strong>24–48 business hours</strong>. You are notified by email and SMS when the decision is made. Submissions arriving on a Friday evening or before a public holiday will naturally sit longer.</>,
+    a: <>KYC is reviewed by FerroBid staff. Bidding opens once your KYC is approved.</>,
     keys: 'kyc how long verification time approval duration'
   },
   {
@@ -167,14 +167,14 @@ const FAQS = [
   },
   {
     cat: 'kyc', q: 'Do I have to redo KYC periodically?',
-    a: <>Not on a fixed cycle, but you must keep your records current. If your GST registration, authorised signatory or bank account changes, update it before your next trade — settlement is made only to the verified account on file.</>,
+    a: <>Not on a fixed cycle, but you must keep your records current. If your GST registration, authorised signatory or bank account changes, update it before your next trade.</>,
     keys: 'kyc renew periodic update expire refresh'
   },
 
   /* Lifting & logistics */
   {
     cat: 'lifting', q: 'Who arranges transport after I win?',
-    a: <>Either you or us. You can lift with your own transporter and labour, or engage FerroBid's pan-India logistics partners. If you use your own, you are responsible for vehicles, labour, equipment and compliance with the seller's site rules.</>,
+    a: <>Either you or us. You can lift with your own transporter and labour, or arrange transport another way. You are responsible for vehicles, labour, equipment and compliance with the seller's site rules.</>,
     keys: 'transport logistics lifting who arranges vehicle'
   },
   {
@@ -223,18 +223,18 @@ const FAQS = [
   /* Selling */
   {
     cat: 'selling', q: 'How do I list material for auction?',
-    a: <>Submit an auction request with your documents. A site officer then inspects and GPS-tags the material, an executive approves the catalog, and only then does the lot publish to the verified buyer pool. Sellers submit requests — they do not create their own live auctions.</>,
+    a: <>Submit an auction request with your documents. A site officer then inspects and GPS-tags the material, an executive approves the catalog, and only then does the lot publish to KYC-approved bidders. Sellers submit requests — they do not create their own live auctions.</>,
     keys: 'sell list material auction request seller onboarding',
     link: { to: '/auth?tab=register', label: 'List with FerroBid' }
   },
   {
     cat: 'selling', q: 'How long from auction request to a live lot?',
-    a: <>Onboarding and KYC take 24–48 business hours; the site inspection is scheduled around your yard's availability; executive approval happens before publication. The inspection visit is normally the longest link in the chain, so book it early.</>,
+    a: <>Onboarding and KYC are reviewed by FerroBid staff, the site inspection is scheduled around your yard's availability, and executive approval happens before publication.</>,
     keys: 'seller timeline how long list live publish lead time'
   },
   {
     cat: 'selling', q: 'When do I get paid as a seller?',
-    a: <>After the buyer's payment is reconciled and the material is handed over, settlement and commission are reconciled automatically to the bank account verified during your KYC. The exact schedule is in your seller agreement.</>,
+    a: <>Buyers pay sellers directly, as set out in the auction&rsquo;s terms and conditions. The platform charges commission and does not hold sale proceeds.</>,
     keys: 'seller payment payout when settlement commission paid'
   },
   {
@@ -262,7 +262,7 @@ const FAQS = [
   },
   {
     cat: 'account', q: 'What can I raise a grievance about?',
-    a: <>Material discrepancies, payment or refund issues, auction conduct concerns, KYC delays, or any conduct that breaches platform policy. You get a ticket number and acknowledgement within 24 hours, and there is a published escalation ladder if the first answer does not resolve it.</>,
+    a: <>Material discrepancies, payment or refund issues, auction conduct concerns, KYC delays, or any conduct that breaches platform policy. You get a reference number when you submit, which you can use to track the complaint.</>,
     keys: 'grievance complaint dispute raise escalate problem',
     link: { to: '/grievance', label: 'Raise a grievance' }
   }
@@ -543,8 +543,7 @@ export const FAQs = () => {
             <p className="sec-eyebrow">Still stuck</p>
             <h2 className="sec-title">Three ways to reach a person.</h2>
             <p className="sec-lead">
-              If the answer is not here, it is faster to ask than to keep searching. Support
-              runs Mon–Sat, 9 AM–8 PM IST.
+              If the answer is not here, it is faster to ask than to keep searching.
             </p>
           </motion.div>
 
@@ -559,8 +558,8 @@ export const FAQs = () => {
             <Link to="/grievance" className="faq-help-card">
               <span className="faq-help-icon"><MessageSquare size={17} strokeWidth={1.9} /></span>
               <h4>Raise a grievance</h4>
-              <p>Something went wrong on a trade. Ticketed, time-bound, with a published escalation ladder.</p>
-              <span className="faq-help-value">Acknowledged in 24 hrs <ChevronRight size={13} strokeWidth={2.5} /></span>
+              <p>Something went wrong on a trade. Each complaint gets a reference number you can track.</p>
+              <span className="faq-help-value">Track with a reference <ChevronRight size={13} strokeWidth={2.5} /></span>
             </Link>
 
             <Link to="/knowledge-center" className="faq-help-card">

@@ -65,9 +65,9 @@ const INTENTS = [
     id: 'refund', icon: Wallet, title: 'My EMD refund has not arrived',
     line: 'Lost the lot, waiting on money.',
     steps: [
-      'Refunds are released automatically once the auction closes — there is nothing to request.',
+      'EMD that is not adjusted against a purchase is refunded after the auction closes.',
       'Bank credit timelines sit outside our control; NEFT and RTGS returns can take a further working day.',
-      'Confirm the refund is going to the account registered in your KYC. Payouts go only to the verified account.',
+      'Confirm the refund is going to the account registered in your KYC.',
       'Still missing after three working days? Contact the finance desk with the lot ID and the original payment reference.'
     ],
     link: { to: '/contact', label: 'Contact finance' }
@@ -79,7 +79,7 @@ const INTENTS = [
       'Do not lift, process or melt material you intend to dispute. Once it moves, a claim is very hard to substantiate.',
       'Raise weight disputes at the gate, before the vehicle leaves. The nominated weighbridge is the reference.',
       'Photograph the material dated, at the gate or on arrival, with the vehicle in frame where possible.',
-      'File a grievance with the lot ID, the inspection report reference and your evidence. Acknowledged within 24 hours.'
+      'File a grievance with the lot ID, the inspection report reference and your evidence. You get a reference number you can track.'
     ],
     link: { to: '/grievance', label: 'Raise a grievance' }
   },
@@ -90,7 +90,7 @@ const INTENTS = [
       'Complete seller onboarding — the buyer document set, plus proof of title and your yard address.',
       'Submit an auction request. Sellers submit requests; they do not create live auctions directly.',
       'A site officer inspects and GPS-tags the material. Booking this visit is usually the longest step, so book early.',
-      'An executive approves the catalog, then the lot publishes to the verified buyer pool.'
+      'An executive approves the catalog, then the lot publishes to KYC-approved bidders.'
     ],
     link: { to: '/auth?tab=register', label: 'List with FerroBid' }
   }
@@ -98,17 +98,17 @@ const INTENTS = [
 
 /* ─── Who answers what, and how fast ──────────────────────────────────────── */
 const CHANNELS = [
-  { channel: 'Support desk', handles: 'Bidding, KYC, account access, general questions', hours: 'Mon–Sat, 9 AM–8 PM IST', target: 'Same business day', contact: 'support@ferrobid.in' },
-  { channel: 'Finance desk', handles: 'EMD, refunds, invoices, settlement and payment references', hours: 'Mon–Fri, 9 AM–6 PM IST', target: '1 business day', contact: 'support@ferrobid.in' },
-  { channel: 'Enterprise / onboarding', handles: 'Seller onboarding, bulk buyer setup, partnerships', hours: 'Mon–Fri, 9 AM–6 PM IST', target: '1 business day', contact: 'enterprise@ferrobid.in' },
-  { channel: 'Grievance Officer', handles: 'Formal complaints, disputes, escalations', hours: 'Logged 24/7', target: 'Acknowledged in 24 hrs', contact: 'grievance@ferrobid.in' },
-  { channel: 'Privacy desk', handles: 'Data access, correction and erasure requests', hours: 'Mon–Fri', target: 'Acknowledged in 72 hrs', contact: 'privacy@ferrobid.in' }
+  { channel: 'Support', handles: 'Bidding, KYC, account access, general questions', to: '/contact', action: 'Contact us' },
+  { channel: 'EMD and payments', handles: 'EMD, refunds, invoices and payment references', to: '/contact', action: 'Contact us' },
+  { channel: 'Onboarding', handles: 'Seller onboarding, bulk buyer setup, partnerships', to: '/request-access', action: 'Request access' },
+  { channel: 'Complaints', handles: 'Formal complaints, disputes, escalations', to: '/grievance', action: 'Raise a grievance' },
+  { channel: 'Privacy', handles: 'Data access, correction and erasure requests', to: '/contact', action: 'Contact us' }
 ];
 
 /* ─── Resolvable without us ───────────────────────────────────────────────── */
 const SELF_SERVE = [
   { q: 'The auction clock keeps moving and will not close.', a: 'That is auto-extension working. Late bids push the closing time out, repeatedly, so a lot closes on price rather than on connection speed. It will close once bidding stops.' },
-  { q: 'I cannot see the live bid value.', a: 'Live bid values and bid counts require an active subscription. Lots, inspection reports and closing times stay visible to everyone.' },
+  { q: 'I cannot see the live bid value.', a: 'Live bid values and bid counts require a signed-in account with approved KYC. Lots, inspection reports and closing times stay visible to everyone.' },
   { q: 'I want to cancel a bid I just placed.', a: 'A bid is irrevocable — it cannot be withdrawn, reduced or cancelled. Contacting support will not change this, so check quantity and lot number before confirming.' },
   { q: 'I am locked out of my account.', a: 'Use the password reset on the login page first. Only if the account is locked for a security reason does it need a person, and then you must write from your registered email address.' },
   { q: 'I want to stop the SMS messages.', a: 'Reply STOP to any message, or disable SMS in account settings. Keep email on — payment deadlines are time-critical and a missed window can forfeit EMD.' }
@@ -156,20 +156,12 @@ export const HelpCenter = () => {
 
             <ul className="res-facts">
               <li>
-                <p className="res-fact-label"><Clock size={12} aria-hidden="true" />Support hours</p>
-                <p className="res-fact-value">Mon–Sat, 9–8 IST</p>
-              </li>
-              <li>
-                <p className="res-fact-label"><Zap size={12} aria-hidden="true" />Typical reply</p>
-                <p className="res-fact-value">Same business day</p>
-              </li>
-              <li>
-                <p className="res-fact-label"><Scale size={12} aria-hidden="true" />Grievance ack</p>
-                <p className="res-fact-value">Within 24 hrs</p>
-              </li>
-              <li>
                 <p className="res-fact-label"><HelpCircle size={12} aria-hidden="true" />Self-serve answers</p>
-                <p className="res-fact-value">41 in the FAQ</p>
+                <p className="res-fact-value">In the FAQ</p>
+              </li>
+              <li>
+                <p className="res-fact-label"><Scale size={12} aria-hidden="true" />Complaints</p>
+                <p className="res-fact-value">Tracked by reference</p>
               </li>
             </ul>
           </div>
@@ -304,10 +296,10 @@ export const HelpCenter = () => {
         <div className="container">
           <motion.div className="sec-head" {...reveal}>
             <p className="sec-eyebrow">Who answers what</p>
-            <h2 className="sec-title">Five desks, each with its own clock.</h2>
+            <h2 className="sec-title">Where to send what.</h2>
             <p className="sec-lead">
-              Writing to the right desk is the difference between a same-day answer and a forwarded
-              email. Response targets below are what we hold ourselves to.
+              Choosing the right topic means your message is picked up by the right person
+              instead of being forwarded.
             </p>
           </motion.div>
 
@@ -317,9 +309,7 @@ export const HelpCenter = () => {
                 <tr>
                   <th scope="col">Desk</th>
                   <th scope="col">Handles</th>
-                  <th scope="col">Hours</th>
-                  <th scope="col">Response target</th>
-                  <th scope="col">Contact</th>
+                  <th scope="col">Where to go</th>
                 </tr>
               </thead>
               <tbody>
@@ -327,9 +317,7 @@ export const HelpCenter = () => {
                   <tr key={row.channel}>
                     <th scope="row">{row.channel}</th>
                     <td>{row.handles}</td>
-                    <td className="num">{row.hours}</td>
-                    <td><span className="res-chip is-nonferrous">{row.target}</span></td>
-                    <td><a href={`mailto:${row.contact}`} style={{ color: 'var(--primary)', fontWeight: 600, textDecoration: 'none' }}>{row.contact}</a></td>
+                    <td><Link to={row.to} style={{ color: 'var(--primary)', fontWeight: 600, textDecoration: 'none' }}>{row.action}</Link></td>
                   </tr>
                 ))}
               </tbody>

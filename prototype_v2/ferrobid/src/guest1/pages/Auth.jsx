@@ -449,17 +449,17 @@ export const Auth = () => {
 
   /* animated stats */
   const stats = [
-    { icon: <Globe size={16} />, val: '25+', label: 'States Covered' },
-    { icon: <Gavel size={16} />, val: '2,400+', label: 'Lots Auctioned' },
-    { icon: <TrendingUp size={16} />, val: '₹500 Cr+', label: 'Total Traded' },
-    { icon: <Users size={16} />, val: '10,000+', label: 'Verified Users' },
+    { icon: <Globe size={16} />, val: 'Karnataka', label: 'Launch Market' },
+    { icon: <ShieldCheck size={16} />, val: 'KYC', label: 'Before Bidding' },
+    { icon: <Gavel size={16} />, val: 'Auctions', label: 'Forward & Sealed' },
+    { icon: <TrendingUp size={16} />, val: 'EMD', label: 'Ledger-recorded' },
   ];
 
   const benefits = [
-    { icon: <ShieldCheck size={15} />, text: '100% KYC Verified Marketplace' },
-    { icon: <Zap size={15} />, text: 'Real-time Live Bidding Engine' },
-    { icon: <Award size={15} />, text: 'Escrow-protected Payments' },
-    { icon: <Globe size={15} />, text: 'Pan-India Logistics Network' },
+    { icon: <ShieldCheck size={15} />, text: 'Bidding opens after KYC approval by FerroBid staff' },
+    { icon: <Zap size={15} />, text: 'Live bidding on forward auctions' },
+    { icon: <Award size={15} />, text: 'EMD recorded in a ledger' },
+    { icon: <Globe size={15} />, text: 'Buyers pay sellers directly; the platform charges commission' },
   ];
 
   return (
@@ -480,14 +480,14 @@ export const Auth = () => {
           <div className="auth-left-hero">
             <div className="auth-left-badge">
               <div className="auth-badge-dot"></div>
-              India's #1 Metal Auction Platform
+              Digital metal auctions
             </div>
             <h1 className="auth-left-title">
-              Trade Metals with<br />
-              <span>Confidence & Trust</span>
+              Trade Metals<br />
+              <span>Online, from Karnataka</span>
             </h1>
             <p className="auth-left-desc">
-              Join thousands of verified buyers and sellers on India's most transparent digital auction marketplace for scrap & metals.
+              Register to buy or sell scrap and metals in forward auctions and sealed tenders. Bidding opens once FerroBid staff approve your KYC.
             </p>
           </div>
 
@@ -834,7 +834,7 @@ export const Auth = () => {
                     transition={{ duration: 0.25 }}
                   >
                     <h2 className="auth-form-title">Create Your Account</h2>
-                    <p className="auth-form-subtitle">Join 10,000+ verified metal traders across India</p>
+                    <p className="auth-form-subtitle">Register your firm to buy or sell metal and scrap</p>
 
                     <form onSubmit={handleRegSubmit} noValidate>
                       <div className="auth-role-toggle" role="radiogroup" aria-label="I want to">
@@ -1032,7 +1032,7 @@ export const Auth = () => {
           {/* Security Footer */}
           <div className="auth-security-footer">
             <ShieldCheck size={14} />
-            <span>256-bit SSL Encrypted · CERT-In Compliant · ISO 27001 Certified</span>
+            <span>Sign-in and account verification use e-mail codes</span>
           </div>
         </div>
       </div>

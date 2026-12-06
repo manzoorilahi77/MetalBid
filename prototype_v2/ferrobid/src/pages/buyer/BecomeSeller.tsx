@@ -101,7 +101,7 @@ export default function BecomeSeller() {
         title={me.role === 'seller' ? 'Seller verification' : 'Become a seller'}
         sub={me.role === 'seller'
           ? 'We verify every seller before their material goes in front of buyers. Submit your firm details once and Operations takes it from there.'
-          : 'List surplus metal, scrap and idle assets to 4,000+ verified industrial buyers. One-time KYC, then our team handles the rest.'}
+          : 'List surplus metal, scrap and idle assets for approved bidders to bid on. One-time KYC, then our team handles the rest.'}
       />
 
       {/* -------------------------- value props band -------------------------- */}
@@ -117,15 +117,15 @@ export default function BecomeSeller() {
           <div className="card p-4 flex items-start gap-3">
             <span className="size-9 rounded-xl bg-success-soft text-success flex items-center justify-center shrink-0"><Clock3 size={17} /></span>
             <div>
-              <div className="font-semibold text-sm">Payment within T+2</div>
-              <div className="text-xs text-ink-muted mt-0.5">Settled to your bank within 2 days of buyer payment.</div>
+              <div className="font-semibold text-sm">Buyers pay you directly</div>
+              <div className="text-xs text-ink-muted mt-0.5">The platform charges commission and does not hold sale proceeds.</div>
             </div>
           </div>
           <div className="card p-4 flex items-start gap-3">
             <span className="size-9 rounded-xl bg-steel-soft text-steel-strong flex items-center justify-center shrink-0"><ClipboardCheck size={17} /></span>
             <div>
               <div className="font-semibold text-sm">We inspect & catalogue for you</div>
-              <div className="text-xs text-ink-muted mt-0.5">Field executives measure, photograph and list every lot.</div>
+              <div className="text-xs text-ink-muted mt-0.5">Field executives inspect and catalogue lots before they go live.</div>
             </div>
           </div>
         </div>

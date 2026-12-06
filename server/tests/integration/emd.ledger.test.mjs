@@ -310,3 +310,35 @@ test('wallet invariants hold after 200 randomized fund / replay / credit operati
   await assertInvariants(ids.users.buyerRich, 100_000)
   await assertInvariants(ids.users.buyerPoor, 1_000)
 })
+
+/* ===================== simulated top-up (demo money only) ===================== */
+
+import { simulateTopUp } from '../../src/api/demoMoney.mjs'
+
+test('demo money — off by default: a production-style server answers 404 and nothing changes', async () => {
+  delete process.env.DEMO_MONEY
+  await assert.rejects(() => simulateTopUp({ auth: { userId: ids.users.buyerRich, role: 'buyer' }, amount: 20_000, idempotencyKey: 'demo-key-0001' }),
+    (e) => e.code === 'demo_money_disabled' && e.status === 404)
+  const [[w]] = await pool.query('SELECT balance FROM wallets WHERE user_id = ?', [ids.users.buyerRich])
+  assert.equal(Number(w.balance), 100_000)
+})
+
+test('demo money — when enabled it leaves a ledger credit and a simulated claim, once per key', async () => {
+  process.env.DEMO_MONEY = '1'
+  try {
+    const auth = { userId: ids.users.buyerRich, role: 'buyer' }
+    const first = await simulateTopUp({ auth, amount: 25_000, idempotencyKey: 'demo-key-0002' })
+    const again = await simulateTopUp({ auth, amount: 25_000, idempotencyKey: 'demo-key-0002' })
+    assert.equal(again.replayed, true)
+    const [[w]] = await pool.query('SELECT balance FROM wallets WHERE user_id = ?', [auth.userId])
+    assert.equal(Number(w.balance), 125_000, 'credited exactly once')
+    const [[c]] = await pool.query(`SELECT utr, status FROM deposit_claims WHERE user_id = ? AND utr LIKE 'SIM-%'`, [auth.userId])
+    assert.equal(c.status, 'approved')
+    assert.ok(first.entry.note.includes('Simulated'))
+    for (const bad of [5_000, 2_000_000, -1, '25000', 25_000.123]) {
+      await assert.rejects(() => simulateTopUp({ auth, amount: bad, idempotencyKey: `demo-key-${String(bad).length}xx9` }), (e) => e.code === 'invalid_amount')
+    }
+    await assert.rejects(() => simulateTopUp({ auth: { userId: ids.users.finance, role: 'finance_admin' }, amount: 20_000, idempotencyKey: 'demo-key-0003' }), (e) => e.status === 403)
+    await assert.rejects(() => simulateTopUp({ auth, amount: 20_000, idempotencyKey: 'short' }), (e) => e.code === 'idempotency_key_required')
+  } finally { delete process.env.DEMO_MONEY }
+})

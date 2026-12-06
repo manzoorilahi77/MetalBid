@@ -146,7 +146,7 @@ export default function AuctionDetail() {
                     it is how the tour explains itself. */}
                 {guest.isGuest && (
                   <Button variant="secondary" size="md" onClick={() => guest.block('shortlist')}
-                    title="Subscribe to shortlist this catalogue">
+                    title="Request access to shortlist this catalogue">
                     <Star size={14} /> Add to shortlist
                   </Button>
                 )}
@@ -431,7 +431,7 @@ export default function AuctionDetail() {
                       <div className="font-semibold">ferroBid buyer desk</div>
                       <div className="text-xs text-ink-muted">Payment, delivery order & confirmation</div>
                     </div>
-                    <a href="tel:+911800419000" className="num text-steel font-semibold">1800-419-000</a>
+                    <a href="#/home/contact" className="text-steel font-semibold">Contact us</a>
                   </div>
                 </div>
               </div>

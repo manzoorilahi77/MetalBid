@@ -44,6 +44,7 @@ import { settleForOps } from './api/autobid.mjs'
 import * as taxRules from './api/taxRules.mjs'
 import * as inbox from './api/inbox.mjs'
 import * as compliance from './api/compliance.mjs'
+import { simulateTopUp, demoMoneyEnabled } from './api/demoMoney.mjs'
 import * as cms from './api/cms.mjs'
 import * as uploads from './api/uploads.mjs'
 import { authorizeOps } from './api/policy.mjs'
@@ -450,6 +451,14 @@ app.get('/api/data-requests/export', requireAuth, route(async (req, res) => {
 }))
 app.post('/api/data-requests/:id', requireRole(ADMIN_ROLES), refuseWhenImpersonated, route(async (req, res) => {
   res.json(await compliance.decideDataRequest({ auth: req.auth, id: req.params.id, decision: req.body?.decision, note: req.body?.note }))
+}))
+
+/* Demo money: only when the server is started for a demonstration (DEMO_MONEY=1). */
+app.get('/api/wallet/demo-money', requireAuth, route(async (_req, res) => { res.json({ enabled: demoMoneyEnabled() }) }))
+app.post('/api/wallet/simulated-topup', requireAuth, refuseWhenImpersonated, route(async (req, res) => {
+  res.json(await simulateTopUp({
+    auth: req.auth, amount: req.body?.amount, idempotencyKey: req.get('idempotency-key') ?? req.body?.idempotencyKey,
+  }))
 }))
 
 app.post('/api/wallets', requireRole('finance_admin', ADMIN_ROLES), refuseWhenImpersonated, route(async (req, res) => {

@@ -58,7 +58,7 @@ const buildSections = cms => [
         type: 'list',
         items: [
           <><strong>Business accounts only.</strong> Registration is open to entities with a valid GST registration and PAN, acting through an authorised signatory aged 18 or over.</>,
-          <><strong>Verification before bidding.</strong> You must complete enterprise KYC — GST registration, PAN, certificate of incorporation and authorised-signatory identity proof — before placing any bid. Most submissions are verified within 24–48 business hours.</>,
+          <><strong>Verification before bidding.</strong> You must complete enterprise KYC — GST registration, PAN, certificate of incorporation and authorised-signatory identity proof — before placing any bid. Bidding opens once FerroBid staff approve your KYC.</>,
           <><strong>Accuracy.</strong> You warrant that the information and documents you submit are true, current and yours to submit, and you will update them when they change.</>,
           <><strong>One account per entity.</strong> Operating multiple accounts for the same entity, or bidding through an undisclosed related party, is a breach of these terms.</>,
           <><strong>Suspension pending checks.</strong> We may suspend access while verifying a document, investigating suspicious activity, or where a regulator requires it.</>
@@ -122,14 +122,14 @@ const buildSections = cms => [
           ['EMD paid', 'Deposit is held against the lot and bidding is unlocked', 'Before the auction opens'],
           ['You are outbid or the lot closes', 'EMD is released for refund automatically', 'Refund initiated after close'],
           ['You win', 'EMD is adjusted against the total payable', 'On issue of the sale confirmation letter'],
-          ['Balance payment', 'Balance due per your sale confirmation letter', 'Typically 24–72 hours after close'],
-          ['Release for lifting', 'Delivery order issued once payment is reconciled', 'After funds are confirmed']
+          ['Balance payment', 'Balance due per your sale confirmation letter', 'As stated in the sale confirmation letter'],
+          ['Release for lifting', 'Material is released as set out in the sale terms', 'As stated in the sale terms']
         ]
       },
       {
         type: 'list',
         items: [
-          <><strong>Accepted methods.</strong> Bank transfer (NEFT/RTGS), UPI for smaller amounts, and escrow-backed settlement for high-value lots. Payment is made to FerroBid or the designated escrow account, never seller-to-buyer directly.</>,
+          <><strong>Payment terms.</strong> Buyers pay sellers directly. FerroBid charges commission and does not hold sale proceeds. Payment terms are set out in the auction&rsquo;s terms and conditions.</>,
           <><strong>Taxes.</strong> Prices are exclusive of GST and other applicable levies unless stated. Tax is charged at the rate applicable on the invoice date, and tax invoices are issued to the registered GSTIN on your account.</>,
           <><strong>Late payment.</strong> Interest may be charged on overdue amounts at the rate stated in your sale confirmation letter.</>,
           <><strong>Forfeiture.</strong> If you do not pay within the stated window, we may forfeit the EMD, cancel the sale, relist the lot, and recover any shortfall on resale together with costs.</>,
@@ -162,16 +162,16 @@ const buildSections = cms => [
 
   {
     id: 'fees',
-    title: cms.text('clauses', 'fees_title', 'Fees, commission and subscriptions'),
+    title: cms.text('clauses', 'fees_title', 'Fees and commission'),
     icon: Receipt,
-    plain: cms.text('clauses', 'fees_plain', 'Platform fees are published before you commit. Nothing is deducted that was not shown to you first.'),
+    plain: cms.text('clauses', 'fees_plain', 'Fees are agreed during onboarding. Nothing is deducted that was not disclosed to you first.'),
     blocks: [
-      { type: 'p', text: <>Subscription plans, platform fees and add-ons are published on the <Link to="/pricing">Pricing</Link> page. Commission and any lot-specific charges are stated on the lot and repeated in your sale confirmation letter before payment falls due.</> },
+      { type: 'p', text: <>How fees work is summarised on the <Link to="/pricing">Fees &amp; Access</Link> page. Commission and any lot-specific charges are stated on the lot and repeated in your sale confirmation letter before payment falls due.</> },
       {
         type: 'list',
         items: [
           <><strong>No hidden deductions.</strong> We do not deduct a fee that was not disclosed on the lot or in the sale confirmation letter.</>,
-          <><strong>Subscription terms.</strong> Subscriptions renew for the term selected unless cancelled before the renewal date. Fees already paid for a current term are non-refundable except where the law requires otherwise.</>,
+          <><strong>Fees.</strong> Fees are agreed during onboarding.</>,
           <><strong>Changes to fees.</strong> We may revise published fees on <strong>30 days'</strong> notice. Revised fees do not apply to lots already won or auctions already open.</>,
           <><strong>Taxes on fees.</strong> All fees are exclusive of applicable taxes.</>
         ]
@@ -281,7 +281,7 @@ const buildSections = cms => [
       {
         type: 'steps',
         items: [
-          <>Raise the issue through <Link to="/grievance">Grievance Redressal</Link>, quoting the lot or transaction ID. You receive a ticket number and acknowledgement within 24 hours.</>,
+          <>Raise the issue through <Link to="/grievance">Grievance Redressal</Link>, quoting the lot or transaction ID. You receive a reference number when you submit it.</>,
           <>If the outcome does not resolve it, escalate through the levels published in the escalation matrix.</>,
           <>If escalation is exhausted, the parties will attempt good-faith resolution in writing for 30 days before commencing proceedings.</>,
           <>Failing that, the dispute is subject to the governing law and jurisdiction below.</>
@@ -292,7 +292,7 @@ const buildSections = cms => [
         type: 'callout',
         tone: 'good',
         title: 'Most disputes never get this far',
-        text: 'Material discrepancies, payment timing and refund questions are handled by the grievance desk within published SLAs. The clause above exists for the rare case that route cannot settle.'
+        text: 'Material discrepancies, payment timing and refund questions are handled by the grievance desk. The clause above exists for the rare case that route cannot settle.'
       }
     ]
   },
@@ -315,10 +315,8 @@ const buildSections = cms => [
       {
         type: 'kv',
         items: [
-          { k: 'General support', v: <>Mon–Sat, 9 AM–8 PM IST — <a href="mailto:support@ferrobid.in">support@ferrobid.in</a></> },
-          { k: 'SMS programme queries', v: <a href="mailto:support@ferrobid.com">support@ferrobid.com</a> },
-          { k: 'Grievance Officer', v: <>Ms. A. Iyer, FerroBid, Bengaluru — <a href="mailto:grievance@ferrobid.in">grievance@ferrobid.in</a></> },
-          { k: 'Privacy and data requests', v: <a href="mailto:privacy@ferrobid.in">privacy@ferrobid.in</a> }
+          { k: 'General support, SMS programme and privacy queries', v: <>Send a message through the <Link to="/contact">Contact page</Link>.</> },
+          { k: 'Grievance Officer', v: <>The officer&rsquo;s details are published on the <Link to="/grievance">Grievance page</Link>.</> }
         ]
       }
     ]
@@ -349,7 +347,7 @@ const TermsAndConditions = () => {
       related={[
         { to: '/privacy', label: 'Privacy Policy' },
         { to: '/grievance', label: 'Grievance Redressal' },
-        { to: '/pricing', label: 'Pricing & fees' },
+        { to: '/pricing', label: 'Fees & access' },
         { to: '/faqs', label: 'Help & FAQs' }
       ]}
     />

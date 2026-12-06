@@ -1,80 +1,76 @@
 /* ---------------------------------------------------------------------------
    Contact Us
 
-   The old page had three contact cards, a generic form and three office
-   addresses — nothing that told a visitor which desk would actually answer, how
-   long it would take, or what to include so the first reply could be useful
-   rather than a request for more information.
-
-   The rebuild states all three. The form now captures the lot ID and urgency
-   up front, because a support desk that has to ask for those loses a day.
+   A visitor tells us what they need; the message is stored on the server as an
+   enquiry and answered with a reference number. Contact details shown on this
+   page come from the platform's published settings and appear only once an
+   administrator has filled them in — nothing here is a placeholder number or
+   address.
 --------------------------------------------------------------------------- */
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
-  Headset, Mail, Phone, MapPin, Clock, Building2, LifeBuoy,
-  ShieldCheck, Send, CheckCircle2, ChevronRight, Wallet,
-  Factory, Scale, ClipboardList, Zap, HelpCircle, Users
+  Headset, Mail, Phone, MapPin, LifeBuoy, ShieldCheck, Send, CheckCircle2,
+  ChevronRight, Wallet, Factory, Scale, ClipboardList, HelpCircle, Users, AlertCircle
 } from 'lucide-react';
 import { useCmsPage } from '../../api/useCmsPage';
+import { submitEnquiry } from '../../api/publicApi';
+import { usePublicContact } from '../hooks/usePublicContact';
 import '../styles/enterprise.css';
 import '../styles/resources.css';
 
-/* Desks, with the two facts that decide where a message should go: what it
-   handles, and how fast it answers. */
-const DESKS = [
+/* What a message can be about. These are topics, not desks: no promise is made
+   here about who answers or how fast. */
+const TOPICS = [
   {
     icon: LifeBuoy, title: 'Buyer & seller support',
-    handles: 'Bidding, KYC, account access, lifting and anything you cannot find in the FAQ.',
-    email: 'support@ferrobid.in', phone: '+91 1800 266 3300',
-    hours: 'Mon–Sat, 9 AM – 8 PM IST', target: 'Same business day'
+    handles: 'Bidding, KYC, account access, lifting and anything you cannot find in the FAQ.'
   },
   {
-    icon: Wallet, title: 'Finance desk',
-    handles: 'EMD, refunds, invoices, settlement working and payment references.',
-    email: 'support@ferrobid.in',
-    hours: 'Mon–Fri, 9 AM – 6 PM IST', target: '1 business day'
+    icon: Wallet, title: 'EMD & payments',
+    handles: 'EMD, refunds, invoices and payment references.'
   },
   {
-    icon: Factory, title: 'Enterprise & onboarding',
-    handles: 'Seller onboarding, bulk buyer setup, logistics and inspection partnerships.',
-    email: 'enterprise@ferrobid.in', phone: '+91 1800 266 3376',
-    hours: 'Mon–Fri, 9 AM – 6 PM IST', target: '1 business day'
+    icon: Factory, title: 'Onboarding & partnerships',
+    handles: 'Seller onboarding, bulk buyer setup, logistics and inspection partnerships.'
   },
   {
-    icon: Scale, title: 'Grievance Officer',
-    handles: 'Formal complaints, disputed outcomes and escalations. Ticketed and time-bound.',
-    email: 'grievance@ferrobid.in', to: '/grievance',
-    hours: 'Logged around the clock', target: 'Acknowledged in 24 hrs'
-  }
-];
-
-const OFFICES = [
-  {
-    city: 'Bengaluru', tag: 'Headquarters',
-    addr: 'Prestige Tech Park, Marathahalli, Bengaluru, Karnataka 560103',
-    role: 'Registered office, engineering, finance and the Grievance Officer.'
-  },
-  {
-    city: 'Mumbai', tag: 'West region',
-    addr: 'BKC Financial District, Bandra East, Mumbai, Maharashtra 400051',
-    role: 'Enterprise sales and buyer onboarding for the western corridor.'
-  },
-  {
-    city: 'Raipur', tag: 'Operations hub',
-    addr: 'Industrial Area Phase II, Urla, Raipur, Chhattisgarh 493221',
-    role: 'Site inspection team and ferrous operations for the melting belt.'
+    icon: Scale, title: 'Complaints',
+    handles: 'Formal complaints, disputed outcomes and escalations. These have their own form.',
+    to: '/grievance'
   }
 ];
 
 /* Saying this before the form is what makes the first reply useful. */
 const INCLUDE = [
-  { k: 'Lot or transaction ID', v: 'The FA-number from your sale confirmation letter. It is the fastest route to your records.' },
+  { k: 'Lot or transaction ID', v: 'The number from your sale confirmation. It is the fastest route to your records.' },
   { k: 'Your registered email', v: 'We can only discuss an account with the address it is registered to.' },
   { k: 'What you expected vs what happened', v: 'Stated plainly, with dates and amounts where money is involved.' },
-  { k: 'What outcome you want', v: 'Refund, correction, explanation or escalation — it decides which desk picks it up.' }
+  { k: 'What outcome you want', v: 'Refund, correction, explanation or escalation.' }
 ];
+
+const TOPIC_OPTIONS = [
+  'Buyer registration & KYC',
+  'Bidding & auctions',
+  'EMD, payments & refunds',
+  'Lifting & logistics',
+  'Seller onboarding',
+  'Partnership or enterprise',
+  'Something else'
+];
+
+const EMPTY_FORM = { name: '', company: '', email: '', phone: '', topic: '', lot: '', message: '' };
+
+/* The enquiry has no topic or lot columns, so they ride at the head of the
+   message where the person reading it sees them first. */
+const composeMessage = (form) => {
+  const head = [
+    form.topic && `Topic: ${form.topic}`,
+    form.lot.trim() && `Lot / transaction ID: ${form.lot.trim()}`
+  ].filter(Boolean);
+  return head.length ? `${head.join('\n')}\n\n${form.message.trim()}` : form.message.trim();
+};
 
 export const ContactUs = () => {
   /* The public site is what visitors actually see, so this is where published
@@ -84,7 +80,33 @@ export const ContactUs = () => {
      somebody publishes. See api/useCmsPage.ts. */
   const cms = useCmsPage('/contact');
   const reduceMotion = useReducedMotion();
-  const [sent, setSent] = useState(false);
+  const contact = usePublicContact();
+  const [form, setForm] = useState(EMPTY_FORM);
+  /* A honeypot: a person never sees this field, so only a script fills it in. */
+  const [website, setWebsite] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const [reference, setReference] = useState('');
+
+  const field = key => e => setForm(prev => ({ ...prev, [key]: e.target.value }));
+
+  const submit = async e => {
+    e.preventDefault();
+    setSending(true);
+    setError('');
+    const res = await submitEnquiry({
+      kind: 'contact',
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim() || undefined,
+      company: form.company.trim() || undefined,
+      message: composeMessage(form),
+      website
+    });
+    setSending(false);
+    if (!res.ok) { setError(res.error ?? 'Could not send your message'); return; }
+    setReference(res.data?.reference ?? '');
+  };
 
   const reveal = reduceMotion ? {} : {
     initial: { y: 18 },
@@ -115,85 +137,55 @@ export const ContactUs = () => {
 
           <div className="res-hero-inner">
             <p className="ent-hero-eyebrow"><Headset size={13} aria-hidden="true" /> Contact FerroBid</p>
-            <h1 className="res-hero-title">Four desks. Pick the one that owns your question.</h1>
+            <h1 className="res-hero-title">Tell us what you need.</h1>
             <p className="res-hero-lead">
-              Writing to the right desk is the difference between an answer today and a forwarded
-              email. Each one below states what it handles and how fast it replies — and those
-              targets are what we hold ourselves to, not aspirations.
+              Send a message below and you will get a reference number. Include the details listed
+              further down and whoever reads it can act on your message straight away.
             </p>
 
-            <ul className="res-facts">
-              <li>
-                <p className="res-fact-label"><Phone size={12} aria-hidden="true" />Toll-free</p>
-                <p className="res-fact-value">1800 266 3300</p>
-              </li>
-              <li>
-                <p className="res-fact-label"><Clock size={12} aria-hidden="true" />Support hours</p>
-                <p className="res-fact-value">Mon–Sat, 9–8 IST</p>
-              </li>
-              <li>
-                <p className="res-fact-label"><Zap size={12} aria-hidden="true" />Typical reply</p>
-                <p className="res-fact-value">Same business day</p>
-              </li>
-              <li>
-                <p className="res-fact-label"><Building2 size={12} aria-hidden="true" />Offices</p>
-                <p className="res-fact-value">{OFFICES.length} across India</p>
-              </li>
-            </ul>
+            {contact && (contact.supportEmail || contact.supportPhone) && (
+              <ul className="res-facts">
+                {contact.supportEmail && (
+                  <li>
+                    <p className="res-fact-label"><Mail size={12} aria-hidden="true" />Email</p>
+                    <p className="res-fact-value"><a href={`mailto:${contact.supportEmail}`}>{contact.supportEmail}</a></p>
+                  </li>
+                )}
+                {contact.supportPhone && (
+                  <li>
+                    <p className="res-fact-label"><Phone size={12} aria-hidden="true" />Phone</p>
+                    <p className="res-fact-value"><a href={`tel:${contact.supportPhone.replace(/\s/g, '')}`}>{contact.supportPhone}</a></p>
+                  </li>
+                )}
+              </ul>
+            )}
           </div>
         </div>
       </header>
 
-      {/* ─── Desks ─── */}
+      {/* ─── Topics ─── */}
       {cms.on('routing') && (
       <section className="ent-section">
         <div className="container">
           <motion.div className="sec-head" {...reveal}>
-            <p className="sec-eyebrow">{cms.text('routing', 'eyebrow', 'Reach the right desk')}</p>
-            <h2 className="sec-title">{cms.text('routing', 'heading', 'Who handles what.')}</h2>
+            <p className="sec-eyebrow">{cms.text('routing', 'eyebrow', 'What we can help with')}</p>
+            <h2 className="sec-title">{cms.text('routing', 'heading', 'Pick the topic that fits.')}</h2>
             <p className="sec-lead">
               {cms.text('routing', 'body',
-                'All four are staffed by people who can act, not a shared inbox that routes onwards.')}
+                'Choosing a topic in the form below helps the right person pick your message up.')}
             </p>
           </motion.div>
 
-          {/* The card is a plain <div>, never a <Link>. Each one already
-              contains mailto: and tel: anchors, and an anchor cannot nest
-              inside another anchor — so the "go here instead" route lives in
-              the card footer as its own link. */}
           <div className="res-grid cols-4">
-            {DESKS.map((desk, i) => {
-              const Icon = desk.icon;
+            {TOPICS.map((topic, i) => {
+              const Icon = topic.icon;
               return (
-                <motion.div className="res-card" key={desk.title} {...stagger(i)}>
+                <motion.div className="res-card" key={topic.title} {...stagger(i)}>
                   <span className="res-card-icon"><Icon size={17} strokeWidth={1.9} /></span>
-                  <h3>{desk.title}</h3>
-                  <p>{desk.handles}</p>
-
-                  <div style={{ display: 'grid', gap: '5px', marginTop: '12px' }}>
-                    <a
-                      href={`mailto:${desk.email}`}
-                      style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--primary)', textDecoration: 'none' }}
-                    >
-                      {desk.email}
-                    </a>
-                    {desk.phone && (
-                      <a
-                        href={`tel:${desk.phone.replace(/\s/g, '')}`}
-                        style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--dark)', textDecoration: 'none' }}
-                      >
-                        {desk.phone}
-                      </a>
-                    )}
-                  </div>
-
-                  <div className="res-row-meta">
-                    <span className="res-chip">{desk.hours}</span>
-                    <span className="res-chip is-nonferrous">{desk.target}</span>
-                  </div>
-
-                  {desk.to && (
-                    <Link to={desk.to} className="res-card-foot" style={{ textDecoration: 'none' }}>
+                  <h3>{topic.title}</h3>
+                  <p>{topic.handles}</p>
+                  {topic.to && (
+                    <Link to={topic.to} className="res-card-foot" style={{ textDecoration: 'none' }}>
                       Open the process <ChevronRight size={13} strokeWidth={2.5} />
                     </Link>
                   )}
@@ -211,103 +203,91 @@ export const ContactUs = () => {
         <div className="container">
           <motion.div className="sec-head" {...reveal}>
             <p className="sec-eyebrow">{cms.text('form', 'eyebrow', 'Send a message')}</p>
-            <h2 className="sec-title">{cms.text('form', 'heading', 'Or write to us here.')}</h2>
+            <h2 className="sec-title">{cms.text('form', 'heading', 'Write to us here.')}</h2>
             <p className="sec-lead">
               {cms.text('form', 'body',
-                'The lot ID and urgency fields are not decoration — they route the message to the desk '
-                + 'that can resolve it and set its place in the queue.')}
+                'Your message is stored with a reference number so it can be followed up.')}
             </p>
           </motion.div>
 
           <div className="ent-split">
             <div className="ent-card" style={{ padding: '28px' }}>
-              {sent ? (
-                <div className="ent-form-success">
+              {reference ? (
+                <div className="ent-form-success" role="status">
                   <CheckCircle2 size={18} /> {cms.text('form', 'success',
-                    'Message received. You will get a confirmation by email, and the owning desk will respond within its published target.')}
+                    'Message received.')} Your reference is {reference}; our team will contact you.
                 </div>
               ) : (
-                <form className="ent-form" onSubmit={e => { e.preventDefault(); setSent(true); }}>
+                <form className="ent-form" onSubmit={submit}>
                   <div className="ent-form-row">
                     <div className="ent-field">
                       <label htmlFor="c-name">Full name <span className="req">*</span></label>
-                      <input id="c-name" className="ent-input" required placeholder="Your name" />
+                      <input id="c-name" className="ent-input" required placeholder="Your name"
+                        value={form.name} onChange={field('name')} autoComplete="name" />
                     </div>
                     <div className="ent-field">
                       <label htmlFor="c-company">Company</label>
-                      <input id="c-company" className="ent-input" placeholder="Registered entity name" />
+                      <input id="c-company" className="ent-input" placeholder="Registered entity name"
+                        value={form.company} onChange={field('company')} autoComplete="organization" />
                     </div>
                   </div>
 
                   <div className="ent-form-row">
                     <div className="ent-field">
                       <label htmlFor="c-email">Work email <span className="req">*</span></label>
-                      <input id="c-email" type="email" className="ent-input" required placeholder="you@company.com" />
+                      <input id="c-email" type="email" className="ent-input" required placeholder="you@company.com"
+                        value={form.email} onChange={field('email')} autoComplete="email" />
                     </div>
                     <div className="ent-field">
                       <label htmlFor="c-phone">Mobile</label>
-                      <input id="c-phone" type="tel" className="ent-input" placeholder="+91" />
+                      <input id="c-phone" type="tel" className="ent-input" placeholder="+91"
+                        value={form.phone} onChange={field('phone')} autoComplete="tel" />
                     </div>
                   </div>
 
-                  <div className="ent-form-row">
-                    <div className="ent-field">
-                      <label htmlFor="c-topic">Topic <span className="req">*</span></label>
-                      <select id="c-topic" required defaultValue="">
-                        <option value="" disabled>Select…</option>
-                        <option>Buyer registration &amp; KYC</option>
-                        <option>Bidding &amp; auctions</option>
-                        <option>EMD, payments &amp; refunds</option>
-                        <option>Lifting &amp; logistics</option>
-                        <option>Seller onboarding</option>
-                        <option>Partnership or enterprise</option>
-                        <option>Something else</option>
-                      </select>
-                    </div>
-                    <div className="ent-field">
-                      <label htmlFor="c-urgency">Urgency</label>
-                      <select id="c-urgency" defaultValue="">
-                        <option value="" disabled>Select…</option>
-                        <option>General — no deadline</option>
-                        <option>Auction closing soon</option>
-                        <option>Payment deadline today</option>
-                        <option>Vehicle at the gate</option>
-                      </select>
-                    </div>
+                  <div className="ent-field">
+                    <label htmlFor="c-topic">Topic <span className="req">*</span></label>
+                    <select id="c-topic" required value={form.topic} onChange={field('topic')}>
+                      <option value="" disabled>Select…</option>
+                      {TOPIC_OPTIONS.map(t => <option key={t}>{t}</option>)}
+                    </select>
                   </div>
 
                   <div className="ent-field">
                     <label htmlFor="c-lot">Lot / Transaction ID</label>
-                    <input id="c-lot" className="ent-input" placeholder="FA-XXXXXXX — if your question is about a specific lot" />
+                    <input id="c-lot" className="ent-input" placeholder="If your question is about a specific lot"
+                      value={form.lot} onChange={field('lot')} />
                   </div>
 
                   <div className="ent-field">
                     <label htmlFor="c-msg">Message <span className="req">*</span></label>
-                    <textarea id="c-msg" className="ent-textarea" required placeholder="What you expected, what happened, and any dates or amounts involved." />
+                    <textarea id="c-msg" className="ent-textarea" required
+                      placeholder="What you expected, what happened, and any dates or amounts involved."
+                      value={form.message} onChange={field('message')} />
                   </div>
 
-                  <button type="submit" className="btn btn-primary" style={{ justifySelf: 'start' }}>
-                    <Send size={16} style={{ marginRight: '8px' }} /> {cms.text('form', 'submit_label', 'Send message')}
+                  {/* Honeypot: off-screen, out of the tab order, hidden from assistive tech. */}
+                  <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+                    <label htmlFor="c-website">Leave this field empty</label>
+                    <input id="c-website" name="website" type="text" tabIndex={-1} autoComplete="off"
+                      value={website} onChange={e => setWebsite(e.target.value)} />
+                  </div>
+
+                  {error && (
+                    <p role="alert" style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: 0, color: 'var(--color-danger, #c73030)', fontSize: '13.5px', fontWeight: 600 }}>
+                      <AlertCircle size={15} /> {error}
+                    </p>
+                  )}
+
+                  <button type="submit" className="btn btn-primary" style={{ justifySelf: 'start' }} disabled={sending}>
+                    <Send size={16} style={{ marginRight: '8px' }} />
+                    {sending ? 'Sending…' : cms.text('form', 'submit_label', 'Send message')}
                   </button>
                 </form>
               )}
             </div>
 
             <aside className="ent-aside-sticky" style={{ display: 'grid', gap: '14px' }}>
-              <div className="ent-contact-card">
-                <div className="ci"><Clock size={20} /></div>
-                <div>
-                  <h4>Business hours</h4>
-                  <p>Mon – Fri: 9:00 AM – 8:00 PM IST<br />Saturday: 10:00 AM – 4:00 PM IST<br />Sunday &amp; public holidays: closed</p>
-                </div>
-              </div>
-              <div className="ent-contact-card">
-                <div className="ci"><Phone size={20} /></div>
-                <div>
-                  <h4>Toll-free helpline</h4>
-                  <a href="tel:+9118002663300">+91 1800 266 3300</a>
-                </div>
-              </div>
               <div className="ent-contact-card">
                 <div className="ci"><ShieldCheck size={20} /></div>
                 <div>
@@ -319,7 +299,14 @@ export const ContactUs = () => {
                 <div className="ci"><HelpCircle size={20} /></div>
                 <div>
                   <h4>Faster than writing</h4>
-                  <Link to="/faqs">41 answers in the FAQ →</Link>
+                  <Link to="/faqs">Answers to common questions →</Link>
+                </div>
+              </div>
+              <div className="ent-contact-card">
+                <div className="ci"><Users size={20} /></div>
+                <div>
+                  <h4>Want to join?</h4>
+                  <Link to="/request-access">Request access →</Link>
                 </div>
               </div>
             </aside>
@@ -333,10 +320,10 @@ export const ContactUs = () => {
         <div className="container">
           <motion.div className="sec-head" {...reveal}>
             <p className="sec-eyebrow">Help us help you</p>
-            <h2 className="sec-title">Four details that save a day.</h2>
+            <h2 className="sec-title">Four details that make a message easy to act on.</h2>
             <p className="sec-lead">
-              A first reply that has to ask for information costs a full cycle. Include these and the
-              desk can act on your message instead of answering it with a question.
+              A first reply that has to ask for information costs a full cycle. Include these and
+              your message can be acted on instead of answered with a question.
             </p>
           </motion.div>
 
@@ -357,37 +344,24 @@ export const ContactUs = () => {
         </div>
       </section>
 
-      {/* ─── Offices ─── */}
+      {/* ─── Registered address — only once an administrator has published it ─── */}
+      {contact?.registeredAddress && (
       <section className="ent-section">
         <div className="container">
           <motion.div className="sec-head" {...reveal}>
-            <p className="sec-eyebrow">{cms.text('offices', 'eyebrow', 'Our offices')}</p>
-            <h2 className="sec-title">{cms.text('offices', 'heading', 'Where we actually are.')}</h2>
-            <p className="sec-lead">
-              {cms.text('offices', 'body',
-                'Visits are by appointment — the operations hub in particular is a working site, not a '
-                + 'front office.')}
-            </p>
+            <p className="sec-eyebrow">{cms.text('offices', 'eyebrow', 'Registered address')}</p>
           </motion.div>
-
           <div className="res-grid cols-3">
-            {OFFICES.map((office, i) => (
-              <motion.article className="res-card" key={office.city} {...stagger(i)}>
-                <span className="res-chip is-nonferrous">{office.tag}</span>
-                <h3 style={{ marginTop: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Building2 size={15} strokeWidth={2} style={{ color: 'var(--primary)' }} aria-hidden="true" />
-                  {office.city}
-                </h3>
-                <p style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-                  <MapPin size={13} strokeWidth={2} style={{ flexShrink: 0, marginTop: '3px', color: 'var(--primary)' }} aria-hidden="true" />
-                  {office.addr}
-                </p>
-                <p style={{ fontSize: '12.5px', color: 'var(--dark)', fontWeight: 600 }}>{office.role}</p>
-              </motion.article>
-            ))}
+            <motion.article className="res-card" {...stagger(0)}>
+              <p style={{ display: 'flex', gap: '8px', marginBottom: '0' }}>
+                <MapPin size={13} strokeWidth={2} style={{ flexShrink: 0, marginTop: '3px', color: 'var(--primary)' }} aria-hidden="true" />
+                {contact.registeredAddress}
+              </p>
+            </motion.article>
           </div>
         </div>
       </section>
+      )}
 
       {/* ─── Where next ─── */}
       <section className="ent-section alt">
@@ -396,7 +370,7 @@ export const ContactUs = () => {
             <Link to="/help-center" className="res-card">
               <span className="res-card-icon"><LifeBuoy size={17} strokeWidth={1.9} /></span>
               <h3>Help Center</h3>
-              <p>Six common situations with the actual next step — most need no contact at all.</p>
+              <p>Common situations with the actual next step — many need no contact at all.</p>
               <span className="res-card-foot">Find your situation <ChevronRight size={13} strokeWidth={2.5} /></span>
             </Link>
             <Link to="/knowledge-center" className="res-card">
@@ -408,7 +382,7 @@ export const ContactUs = () => {
             <Link to="/grievance" className="res-card">
               <span className="res-card-icon"><Scale size={17} strokeWidth={1.9} /></span>
               <h3>Grievance Redressal</h3>
-              <p>Formal complaints — ticketed, acknowledged in 24 hours, with published escalation.</p>
+              <p>Formal complaints, with a reference number you can use to track them.</p>
               <span className="res-card-foot">Raise a complaint <ChevronRight size={13} strokeWidth={2.5} /></span>
             </Link>
           </div>

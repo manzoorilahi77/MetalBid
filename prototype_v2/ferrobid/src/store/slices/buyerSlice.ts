@@ -276,7 +276,7 @@ export const createBuyerSlice = (
     set((st) => ({ depositClaims: [...st.depositClaims, plan.claim] }))
     get().audit(plan.audit.action, plan.audit.target, plan.audit.detail)
     helpers.notifyRole('finance_admin', plan.notification)
-    return { ok: true }
+    return { ok: true, id: plan.claim.id }
   },
 
   requestWithdrawal: (amount, bankAccountId) => {

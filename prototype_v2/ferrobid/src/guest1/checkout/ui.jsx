@@ -1,33 +1,11 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertCircle, Check, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 
 /* ---------------------------------------------------------------------------
-   Form atoms shared by /subscribe and /onboarding. Both screens are one long
-   funnel split across two routes, so they use the same field, the same error
-   treatment and the same step rail rather than two that drift apart.
+   Form atoms for the public enquiry page: one field, one error treatment, one
+   set of choice controls, rather than copies that drift apart.
    --------------------------------------------------------------------------- */
-
-/** The four steps of the funnel. Steps 1–2 live on /subscribe, 3–4 on
- *  /onboarding, and both screens render the whole rail so the visitor can see
- *  where the payment sits in the sequence. */
-export const STEPS = ['Your details', 'Payment', 'Business details', 'Set password'];
-
-export const Stepper = ({ current }) => (
-  <ol className="ck-steps" aria-label="Subscription progress">
-    {STEPS.map((label, i) => {
-      const state = i < current ? 'done' : i === current ? 'active' : 'todo';
-      return (
-        <li key={label} className={`ck-step is-${state}`}>
-          <span className="ck-step-dot">
-            {state === 'done' ? <Check size={12} strokeWidth={4} /> : i + 1}
-          </span>
-          <span className="ck-step-label">{label}</span>
-        </li>
-      );
-    })}
-  </ol>
-);
 
 const ErrorLine = ({ show, children }) => (
   <AnimatePresence>
@@ -110,26 +88,7 @@ export const Textarea = ({ id, label, value, onChange, onBlur, error, touched, p
   );
 };
 
-/** Multi-select chips — used for materials, where a list of checkboxes would
- *  swamp the form and a multi-select would hide the options. */
-export const ChipGroup = ({ label, options, selected, onToggle, error, touched, span = 2 }) => (
-  <div className={`ck-field ${touched && error ? 'is-bad' : ''}`} data-span={span}>
-    <label>{label}</label>
-    <div className="ck-chips">
-      {options.map((o) => {
-        const on = selected.includes(o);
-        return (
-          <button type="button" key={o} className={`ck-chip ${on ? 'is-on' : ''}`} onClick={() => onToggle(o)} aria-pressed={on}>
-            {on && <Check size={12} strokeWidth={4} />} {o}
-          </button>
-        );
-      })}
-    </div>
-    <ErrorLine show={!!(touched && error)}>{error}</ErrorLine>
-  </div>
-);
-
-/** Segmented single choice — payment method, business type, yes/no. */
+/** Segmented single choice — buyer / seller / other, yes/no. */
 export const Segments = ({ label, options, value, onChange, span = 2 }) => (
   <div className="ck-field" data-span={span}>
     {label && <label>{label}</label>}
@@ -150,7 +109,7 @@ export const Segments = ({ label, options, value, onChange, span = 2 }) => (
   </div>
 );
 
-/** Small helper for the per-field touched/error bookkeeping both screens do. */
+/** Small helper for the per-field touched/error bookkeeping forms do. */
 export const useFormState = (initial) => {
   const [values, setValues] = useState(initial);
   const [touched, setTouched] = useState({});

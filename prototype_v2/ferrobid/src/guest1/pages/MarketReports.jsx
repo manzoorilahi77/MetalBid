@@ -380,11 +380,11 @@ export const MarketReports = () => {
               <p>What HMS 80:20 and millberry actually mean, and what to check at inspection.</p>
               <span className="res-card-foot">Grade reference <ChevronRight size={13} strokeWidth={2.5} /></span>
             </Link>
-            <Link to="/pricing" className="res-card">
+            <Link to="/auth" className="res-card">
               <span className="res-card-icon"><BarChart3 size={17} strokeWidth={1.9} /></span>
-              <h3>Unlock live pricing</h3>
-              <p>Subscribers see live bid values, full reports and the composite index dashboard.</p>
-              <span className="res-card-foot">View plans <ChevronRight size={13} strokeWidth={2.5} /></span>
+              <h3>See live bid values</h3>
+              <p>Signed-in bidders with approved KYC see live bid values on open lots.</p>
+              <span className="res-card-foot">Sign in <ChevronRight size={13} strokeWidth={2.5} /></span>
             </Link>
           </div>
         </div>

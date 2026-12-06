@@ -5,29 +5,29 @@ export interface AssuranceCardProps {
   readonly animated: boolean
 }
 
-/** The three protections that apply to every lot, regardless of who is looking. */
+/** What applies to every trade on the platform, regardless of who is looking. */
 const POINTS: readonly string[] = [
-  'Escrow-protected payments',
-  'KYC-verified buyers & sellers',
-  'GST-compliant documentation',
+  'KYC approval before bidding',
+  'EMD recorded in a ledger',
+  'Buyers pay sellers directly',
 ]
 
 /**
- * Card 2 — how a trade is protected.
+ * Card 2 — how a trade works.
  *
- * The trust half of the hero, stated as policy rather than performance: what
- * every FerroBid trade carries as standard. Nothing on this card is derived
+ * The process half of the hero, stated as policy rather than performance: what
+ * every FerroBid trade involves. Nothing on this card is derived
  * from the order book, so it reads the same for a visitor and a subscriber.
  */
 function AssuranceCardComponent({ animated }: AssuranceCardProps) {
   return (
     <div className="flex h-full flex-col">
       <p className="text-[1cqw] font-medium leading-none tracking-[0.07em] text-[var(--hero-card-ink-faint)]">
-        SECURE BY DESIGN
+        HOW A TRADE WORKS
       </p>
 
       <h3 className="mt-[1.2cqw] text-[1.7cqw] font-medium leading-[1.25] text-[var(--hero-card-ink)]">
-        Every trade is protected
+        What every trade involves
       </h3>
 
       <ul className="mt-[2.2cqw] flex flex-col gap-[2.1cqw]">
@@ -65,12 +65,12 @@ function AssuranceCardComponent({ animated }: AssuranceCardProps) {
 
         <div className="mt-[1.35cqw] flex items-center justify-between gap-[1cqw]">
           <p className="min-w-0 text-[1.15cqw] leading-[1.4] text-[var(--hero-card-ink-faint)]">
-            Payment released once delivery is confirmed
+            Payment terms are set out in each auction&rsquo;s terms
           </p>
 
           <span className="flex shrink-0 items-center gap-[0.45cqw] rounded-full bg-[var(--hero-card-ok-bg)] px-[0.9cqw] py-[0.5cqw] text-[1.35cqw] leading-none text-[var(--hero-card-ok)]">
             <span aria-hidden="true" className="h-[0.6cqw] w-[0.6cqw] rounded-full bg-[var(--hero-card-ok)]" />
-            Secured
+            EMD ledger
           </span>
         </div>
       </div>

@@ -26,7 +26,28 @@ import { useStore } from '../../store/store'
 import { inr, fmtDate, fmtDateTime, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { Ageing, MoneyStat, QueueStrip, ScopeNote, SectionTitle, useFinanceScope, useStatementCandidates } from '../shared/finance'
+import { apiGet, apiDownload, ApiError } from '../../api/client'
 import type { BankStatementLine, DepositClaim } from '../../types'
+
+/** The buyer's payment proof: a real file Finance opens, fetched with its own token. */
+function ProofButton({ claimId, name }: { claimId: string; name: string }) {
+  const pushToast = useStore((s) => s.pushToast)
+  const open = async () => {
+    try {
+      const files = await apiGet<{ id: string; kind: string; filename: string }[]>(`/api/uploads?entityType=depositClaim&entityId=${encodeURIComponent(claimId)}`)
+      const proof = files.find((f) => f.kind === 'deposit_proof')
+      if (!proof) { pushToast({ kind: 'warning', title: 'No file attached', body: `The buyer named "${name}" but no file reached the server.` }); return }
+      await apiDownload(`/api/uploads/${proof.id}`, proof.filename)
+    } catch (err) {
+      pushToast({ kind: 'danger', title: 'Could not open the proof', body: err instanceof ApiError ? err.message : undefined })
+    }
+  }
+  return (
+    <button type="button" onClick={() => void open()} className="flex items-center gap-1.5 text-steel hover:underline text-left">
+      <FileText size={12} /> {name} · open
+    </button>
+  )
+}
 
 type Tab = 'submitted' | 'approved' | 'rejected'
 
@@ -109,9 +130,7 @@ function VerifyModal({ claim, onClose }: { claim: DepositClaim | null; onClose: 
             </div>
             <div className="grid sm:grid-cols-2 gap-2 mt-3 pt-3 border-t border-line text-[12px]">
               <div><span className="text-ink-faint">UTR quoted</span> <span className="num font-bold text-ink ml-1">{claim.utr}</span></div>
-              {claim.proofFilename && (
-                <div className="flex items-center gap-1.5 text-ink-muted"><FileText size={12} /> {claim.proofFilename}</div>
-              )}
+              {claim.proofFilename && <ProofButton claimId={claim.id} name={claim.proofFilename} />}
             </div>
           </div>
 

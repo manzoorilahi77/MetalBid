@@ -7,10 +7,10 @@ export interface HowItWorksCardProps {
 
 /** The trade journey, in the order a visitor actually experiences it. */
 const STEPS = [
-  { key: 'list', label: 'Verified listing' },
-  { key: 'inspect', label: 'Quality inspection' },
+  { key: 'list', label: 'Lot listing' },
+  { key: 'inspect', label: 'Lot inspection' },
   { key: 'bid', label: 'Live bidding' },
-  { key: 'settle', label: 'Escrow settlement' },
+  { key: 'settle', label: 'Direct payment' },
 ] as const
 
 /** One step every ~2.9s — a full pass reads in about the time a hero holds attention. */
@@ -35,7 +35,7 @@ function HowItWorksCardComponent({ animated }: HowItWorksCardProps) {
       <h3 className="mt-[1.1cqw] text-[1.6cqw] font-medium leading-[1.25] text-[var(--hero-card-ink)]">
         From listing
         <br />
-        to payout
+        to payment
       </h3>
 
       <ol className="relative mt-[2cqw] flex flex-col gap-[1.85cqw]">

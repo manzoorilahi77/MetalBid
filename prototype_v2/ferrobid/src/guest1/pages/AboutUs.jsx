@@ -44,9 +44,9 @@ const PIPELINE = [
   {
     title: 'Seller onboarding',
     desc: 'Enterprise KYC and corporate verification.',
-    output: 'A verified corporate account — GST, PAN, incorporation certificate and signatory ID, cleared in 24–48 hrs.',
+    output: 'A corporate account with its KYC documents on record, reviewed by FerroBid staff.',
     icon: BadgeCheck,
-    sla: '24–48 hrs',
+    sla: 'KYC review',
     signedBy: { id: 'executive', title: 'Executive Officer' }
   },
   {
@@ -67,7 +67,7 @@ const PIPELINE = [
   },
   {
     title: 'Live auction',
-    desc: 'Real-time forward and reverse bidding execution.',
+    desc: 'Real-time bidding on forward auctions.',
     output: 'A winning bid, protected by auto-extension against last-second sniping.',
     icon: Gavel,
     sla: 'Auto-extended',
@@ -75,10 +75,10 @@ const PIPELINE = [
   },
   {
     title: 'Finance settlement',
-    desc: 'Automated EMD clearing and commission distribution.',
-    output: 'A sale confirmation letter, with the balance due 24–72 hrs after close.',
+    desc: 'EMD ledger and commission records.',
+    output: 'A sale confirmation letter, with payment terms set out in it.',
     icon: Banknote,
-    sla: '24–72 hrs',
+    sla: 'Per sale terms',
     signedBy: { id: 'finance', title: 'Finance Officer' }
   }
 ];
@@ -155,7 +155,7 @@ const TEAM_TIERS = [
         id: 'finance',
         title: 'Finance Officer',
         icon: Banknote,
-        purpose: 'Manages all financial transactions securely.',
+        purpose: 'Manages EMD, refunds and financial records.',
         stages: [5],
         mandate: ['EMD and refunds', 'Commission calculations', 'Buyer payments', 'Seller settlements', 'Financial reconciliation'],
         authority: ['Manage all transaction ledgers'],
@@ -185,7 +185,7 @@ const CUSTOMER_TIERS = [
         id: 'buyer',
         title: 'Buyer',
         icon: Users,
-        purpose: 'Verified enterprises purchasing materials.',
+        purpose: 'Enterprises purchasing materials.',
         stages: [4, 5],
         mandate: ['Complete KYC', 'Pay EMD', 'Participate in live auctions', 'Download invoices and sale orders'],
         authority: ['Bid on approved public or private auctions'],
@@ -485,7 +485,7 @@ const CATALOGUE = [
     name: 'Ferrous',
     img: asset('/images/tile_steel.jpg'),
     alt: 'Coiled steel wire rod in a mill',
-    blurb: 'Mill scrap, secondary coil and plate offcuts from integrated steel plants.',
+    blurb: 'Mill scrap, secondary coil and plate offcuts.',
     examples: ['Heavy Melting Steel (HMS 1)', 'HMS 80:20', 'CR coil secondary stock', 'MS plate offcuts']
   },
   {
@@ -493,7 +493,7 @@ const CATALOGUE = [
     name: 'Non-ferrous',
     img: asset('/images/tile_copper.jpg'),
     alt: 'Coiled copper tube stock',
-    blurb: 'Aluminium, copper and brass streams, from turnings to cathode-grade rod.',
+    blurb: 'Aluminium, copper and brass streams.',
     examples: ['Mixed aluminium extrusion', 'Copper millberry wire', 'Aluminium ingots ADC-12', 'Brass borings & turnings']
   },
   {
@@ -501,7 +501,7 @@ const CATALOGUE = [
     name: 'Stainless steel',
     img: asset('/images/tile_aluminium.jpg'),
     alt: 'Polished metal billets',
-    blurb: 'Grade-sorted stainless scrap with documented composition.',
+    blurb: 'Stainless steel scrap.',
     examples: ['SS 304 scrap']
   },
   {
@@ -509,16 +509,9 @@ const CATALOGUE = [
     name: 'Minor metals',
     img: asset('/images/tile_pipes.jpg'),
     alt: 'Stacked galvanised pipe sections',
-    blurb: 'Process residues and recovery streams from smelters and refiners.',
+    blurb: 'Process residues and recovery streams.',
     examples: ['Zinc top dross', 'Lead battery scrap (RSDL)']
   }
-];
-
-const SELLERS = ['Tata Steel', 'SAIL', 'Hindalco', 'JSW Steel', 'Hindustan Zinc'];
-
-const STATES = [
-  'Jharkhand', 'Chhattisgarh', 'Uttar Pradesh', 'Karnataka',
-  'Rajasthan', 'Gujarat', 'Maharashtra', 'Odisha'
 ];
 
 /* ─── Risk ledger ─────────────────────────────────────────────────────────
@@ -529,32 +522,32 @@ const SAFEGUARDS = [
   {
     risk: 'The material is not what the listing said.',
     icon: PackageCheck,
-    answer: 'Every lot is physically inspected and documented before it is listed — GPS-tagged location, high-resolution photo and video, and on-site quantity and condition estimation.',
-    recourse: 'Genuine discrepancies go to Grievance Redressal within the stated window.'
+    answer: 'Inspection details are recorded in an inspection report — GPS-tagged location, photo and video, and quantity and condition estimates.',
+    recourse: 'Discrepancies can be raised through Grievance Redressal.'
   },
   {
     risk: 'Someone snipes the lot in the last second.',
     icon: Timer,
     answer: 'Live auctions auto-extend. A bid placed late pushes the timer out, so the lot closes on price rather than on reflexes.',
-    recourse: 'Forward and reverse bidding both run on the same real-time engine.'
+    recourse: 'Forward auctions run on a real-time bidding engine.'
   },
   {
-    risk: 'I pay and the counterparty disappears.',
+    risk: 'How does payment work?',
     icon: Lock,
-    answer: 'High-value lots settle through escrow. Bank transfer (NEFT/RTGS) and UPI for smaller amounts are reconciled by the finance team, never seller-to-buyer directly.',
-    recourse: 'Balance is due 24–72 hours after close, per your sale confirmation letter.'
+    answer: 'Buyers pay sellers directly. The platform charges commission and does not hold sale proceeds. Payment terms are set out in the auction\u2019s terms and conditions.',
+    recourse: 'Read the terms of each auction before you bid.'
   },
   {
     risk: 'I am bidding against unverified companies.',
     icon: BadgeCheck,
-    answer: 'Both sides clear enterprise KYC before they transact — GST registration, PAN, certificate of incorporation and authorised-signatory identity proof.',
-    recourse: 'Most submissions are verified within 24–48 business hours.'
+    answer: 'Bidders need KYC approval by FerroBid staff before they can bid.',
+    recourse: 'Bidding opens only after that approval.'
   },
   {
     risk: 'My deposit is stuck if I lose.',
     icon: Wallet,
     answer: 'EMD is a refundable deposit that only confirms intent to bid. Winners have it adjusted against the final payment; everyone else is refunded.',
-    recourse: 'Clearing and refunds are automated, not manual goodwill.'
+    recourse: 'EMD movements are recorded in a ledger.'
   }
 ];
 
@@ -563,13 +556,13 @@ const PATHS = [
     id: 'buy',
     title: 'If you are buying',
     icon: Users,
-    lead: 'Verified enterprises bidding on inspected lots.',
+    lead: 'Enterprises bidding on listed lots.',
     steps: [
-      'Register and complete enterprise KYC (24–48 hrs)',
+      'Register and complete KYC for approval by FerroBid staff',
       'Pay EMD to unlock bidding on a lot',
       'Bid live, with auto-extension against sniping',
-      'Settle the balance within 24–72 hrs of winning',
-      'Lift yourself or use pan-India logistics partners'
+      'Pay the seller directly, per the auction\u2019s terms',
+      'Arrange lifting of the material per the lot terms'
     ],
     cta: { label: 'Register as a buyer', to: '/auth?tab=register' },
     alt: { label: 'Browse live lots', to: '/marketplace' }
@@ -583,8 +576,8 @@ const PATHS = [
       'Submit an auction request with your documents',
       'A site officer inspects and GPS-tags the material',
       'An executive approves the catalog before it publishes',
-      'Your lot runs to a verified buyer pool',
-      'Settlement and commission are reconciled automatically'
+      'Your lot runs to KYC-approved bidders',
+      'The platform charges commission on the sale'
     ],
     cta: { label: 'List with FerroBid', to: '/auth?tab=register' },
     alt: { label: 'Talk to our team', to: '/contact' }
@@ -774,14 +767,14 @@ export const AboutUs = () => {
         <div className="ab-hero-body">
           <div className="ab-hero-copy">
             <h1 className="ab-hero-title">
-              {cms.text('story', 'headline_lead', "India's auction floor for ")}
+              {cms.text('story', 'headline_lead', 'A digital auction floor for ')}
               <span className="accent">{cms.text('story', 'headline_accent', 'industrial metal')}</span>.
             </h1>
             <p className="ab-hero-lead">
               {cms.text('story', 'intro',
-                'Every lot is physically inspected before it lists. Every bidder clears enterprise '
-                + 'KYC before they bid. High-value settlement runs through escrow, with a complete '
-                + 'audit trail on both sides of the trade.')}
+                'Bidders need KYC approval from FerroBid staff before they bid. Earnest money is '
+                + 'recorded in a ledger. Buyers pay sellers directly, and the platform charges '
+                + 'commission.')}
             </p>
             <div className="ab-hero-actions">
               <Link to="/marketplace" className="ab-hero-btn primary">
@@ -793,55 +786,19 @@ export const AboutUs = () => {
             </div>
           </div>
         </div>
-
-        {/* Figures match the homepage ribbon — one set of numbers across the site. */}
-        {cms.on('milestones') && (
-        <dl className="ab-hero-stats">
-          {[
-            { value: '2,400+', label: 'Lots auctioned' },
-            { value: '₹96 Cr+', label: 'GMV realised (FY 25–26)' },
-            { value: '6,000+', label: 'Verified bidders' },
-            { value: '99%', label: 'Fulfilment rate' }
-          ].map(stat => (
-            <div key={stat.label}>
-              <dd>{stat.value}</dd>
-              <dt>{stat.label}</dt>
-            </div>
-          ))}
-        </dl>
-        )}
       </section>
 
       {/* ─── What trades here ─── */}
       <section className="trade-section">
         <div className="trade-container">
-          {/* Heading and provenance sit side by side: the seller roster and
-              geography used to be a separate block at the foot of the section,
-              which cost ~150px of scroll to say two short things. */}
           <div className="trade-head">
             <header className="sec-head">
               <p className="sec-eyebrow">Live inventory</p>
               <h2 className="sec-title">What actually trades here.</h2>
               <p className="sec-lead">
-                Four categories, sourced from integrated steel plants, smelters and refiners.
-                These are the streams live on the platform right now.
+                Four categories are listed on the platform.
               </p>
             </header>
-
-            <div className="trade-meta">
-              <div className="trade-fact">
-                <p className="trade-fact-label">Sellers on the platform</p>
-                <ul className="trade-chips">
-                  {SELLERS.map(s => <li key={s}>{s}</li>)}
-                </ul>
-              </div>
-              <div className="trade-fact">
-                <p className="trade-fact-label">Listed across {STATES.length} states</p>
-                <ul className="trade-chips is-quiet">
-                  {STATES.map(s => <li key={s}>{s}</li>)}
-                </ul>
-              </div>
-            </div>
           </div>
 
           <div className="about-cat-grid">
@@ -910,7 +867,7 @@ export const AboutUs = () => {
             <p className="sec-eyebrow">Get started</p>
             <h2 className="sec-title">Start on the right side of the table.</h2>
             <p className="sec-lead">
-              Both paths begin with the same enterprise KYC. What follows depends on whether you
+              Both paths begin with registration and KYC. What follows depends on whether you
               are moving material out or bringing it in.
             </p>
           </header>

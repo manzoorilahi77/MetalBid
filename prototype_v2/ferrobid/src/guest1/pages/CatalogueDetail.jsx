@@ -309,7 +309,7 @@ export const CatalogueDetail = () => {
                     <div className="font-semibold">ferroBid support desk</div>
                     <div className="text-xs text-ink-muted">General queries about this catalogue</div>
                   </div>
-                  <a href="tel:+911800419000" className="num text-steel font-semibold">1800-419-000</a>
+                  <Link to="/contact" className="text-steel font-semibold">Contact us</Link>
                 </div>
               </div>
             </div>
@@ -351,9 +351,9 @@ export const CatalogueDetail = () => {
       <div className="mt-10 card p-6 flex flex-wrap items-center justify-between gap-4 bg-ember-soft/20 border-ember/20">
         <div>
           <h2 className="text-lg font-bold">Ready to bid on this catalogue?</h2>
-          <p className="text-sm text-ink-muted mt-1">Create a free account to fund EMD and join the room when it goes live.</p>
+          <p className="text-sm text-ink-muted mt-1">Register to fund EMD and join the room when it goes live. Bidding opens once FerroBid staff approve your KYC.</p>
         </div>
-        <Link to="/pricing">
+        <Link to="/auth?tab=register">
           <Button size="md">Create an account to bid <ArrowRight size={16} /></Button>
         </Link>
       </div>

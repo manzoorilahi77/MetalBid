@@ -5,13 +5,16 @@
 
 import { asset } from '../utils/asset';
 
-export const CATEGORIES = ['All', 'Market Trends', 'Guides', 'Product', 'Compliance', 'Logistics'];
+export const CATEGORIES = ['All', 'Market Trends', 'Guides', 'Logistics'];
 
+/* No named staff: the articles are published by the FerroBid editorial desk. Each
+   key stays so a post's `author` still resolves. */
+const EDITORIAL = { name: 'FerroBid editorial', role: 'Editorial team', initials: 'FB' };
 export const AUTHORS = {
-  rao: { name: 'Anil Rao', role: 'Head of Market Intelligence', initials: 'AR' },
-  fatima: { name: 'Fatima Sheikh', role: 'Compliance Lead', initials: 'FS' },
-  mehta: { name: 'Rohit Mehta', role: 'Product', initials: 'RM' },
-  nair: { name: 'Divya Nair', role: 'Logistics & Operations', initials: 'DN' },
+  rao: EDITORIAL,
+  fatima: EDITORIAL,
+  mehta: EDITORIAL,
+  nair: EDITORIAL,
 };
 
 export const POSTS = [
@@ -31,18 +34,17 @@ export const POSTS = [
     body: [
       { type: 'p', text: "For decades, India's scrap trade ran on relationships and rumour. A seller's realisation depended less on the true quality of a lot than on which two or three buyers happened to be in the room. That opacity had a cost — and it was almost always the seller who paid it." },
       { type: 'h2', text: 'The old model leaked value at every step' },
-      { type: 'p', text: 'In a closed negotiation, information is the currency. Buyers know the prevailing mill rate; many sellers do not. The result is a persistent discount to fair value — our data suggests 4–9% on ferrous lots and wider on non-ferrous, where grade ambiguity is higher.' },
+      { type: 'p', text: 'In a closed negotiation, information is the currency. Buyers know the prevailing mill rate; many sellers do not. The result can be a persistent discount to fair value, especially where grade ambiguity is higher.' },
       { type: 'ul', items: [
         'Thin competition: two or three bidders instead of a national pool.',
         'Grade disputes settled by whoever has more leverage, not by inspection.',
         'Payment risk absorbed entirely by the seller.',
       ] },
       { type: 'h2', text: 'What a transparent auction changes' },
-      { type: 'p', text: 'When every verified buyer sees the same lot, the same inspection report, and the same live bid, price stops being a negotiation and becomes a discovery. The lot finds its real clearing price because the marginal bidder — not the loudest one — sets it.' },
+      { type: 'p', text: 'When every approved bidder sees the same lot, the same inspection report, and the same live bid, price stops being a negotiation and becomes a discovery. The lot finds its real clearing price because the marginal bidder — not the loudest one — sets it.' },
       { type: 'quote', text: 'Transparency is not a feature. It is the mechanism by which a fragmented market becomes a single market.' },
       { type: 'h2', text: 'The formalisation dividend' },
-      { type: 'p', text: 'There is a second-order effect that matters more than any single auction. When settlement is escrow-backed and every trade is documented, the whole chain becomes financeable. Lenders can underwrite receivables they can actually see. That is how an informal trade grows up.' },
-      { type: 'stat', value: '4–9%', label: 'typical realisation uplift on ferrous lots moved to open auction' },
+      { type: 'p', text: 'There is a second-order effect that matters more than any single auction. When every trade is documented, the whole chain becomes easier to finance. Lenders can underwrite receivables they can actually see. That is how an informal trade grows up.' },
       { type: 'h2', text: 'Where this goes next' },
       { type: 'p', text: 'The shift is early but directional. As more mills mandate documented sourcing and more sellers experience a fair clearing price once, the gravity moves one way. The scrap yard of 2030 will look a lot more like an exchange than a negotiation table — and that is good for everyone honest.' },
     ],
@@ -74,81 +76,29 @@ export const POSTS = [
     slug: 'buyers-guide-emd-and-settlement',
     cat: 'Guides',
     title: "A buyer's guide to EMD and settlement",
-    excerpt: 'Earnest Money Deposit, winning bid, balance payment, lifting. What each step means, when money moves, and how escrow protects you.',
+    excerpt: 'Earnest Money Deposit, winning bid, balance payment, lifting. What each step means and where the money goes.',
     date: 'Jul 10, 2026',
     dateISO: '2026-07-10',
     read: '5 min',
     img: asset('/images/auctions/cr_coil.png'),
     author: 'mehta',
-    tags: ['EMD', 'Settlement', 'Escrow'],
+    tags: ['EMD', 'Settlement', 'Payment'],
     body: [
       { type: 'p', text: 'If you are new to auction buying, the money mechanics can feel opaque. They are not. Here is the full lifecycle of a FerroBid purchase, from deposit to lifting.' },
       { type: 'h2', text: 'Step 1 — Earnest Money Deposit (EMD)' },
       { type: 'p', text: 'Before you can bid on a lot, you place an EMD — a refundable good-faith deposit that proves you are a serious bidder. It is a fraction of the expected lot value and it is fully returned if you do not win.' },
       { type: 'h2', text: 'Step 2 — Winning the bid' },
       { type: 'p', text: 'When the timer closes and you hold the highest bid, the lot is provisionally awarded to you. Your EMD is now adjusted against the purchase — it becomes part of your payment, not an extra cost.' },
-      { type: 'h2', text: 'Step 3 — Balance payment into escrow' },
-      { type: 'p', text: 'You pay the balance within the settlement window. Critically, this money sits in escrow — it is released to the seller only once the lot is confirmed ready for lifting on the agreed terms.' },
-      { type: 'quote', text: 'Escrow is the difference between trusting a stranger and trusting the process. Your money never sits with the seller directly.' },
+      { type: 'h2', text: 'Step 3 — Balance payment' },
+      { type: 'p', text: 'You pay the balance to the seller directly. FerroBid charges commission and does not hold sale proceeds. Payment terms are set out in the auction’s terms and conditions, so read them before you bid.' },
       { type: 'h2', text: 'Step 4 — Lifting' },
-      { type: 'p', text: 'With payment confirmed, you receive the lifting authorisation and coordinate pickup. Weighment at dispatch is documented, closing the loop on the transaction.' },
+      { type: 'p', text: 'Once payment is made as the sale terms require, you arrange pickup of the material. Weighment at dispatch is documented, closing the loop on the transaction.' },
       { type: 'ul', items: [
         'EMD is refundable if you do not win — it is never a fee.',
-        'Balance payment is escrow-held until lifting terms are met.',
-        'Every step is timestamped and documented for both parties.',
+        'The balance is paid to the seller directly, on the terms of the auction.',
+        'The EMD is recorded in a ledger.',
       ] },
       { type: 'p', text: 'Understand these four steps and you can bid with confidence on any lot, at any value.' },
-    ],
-  },
-  {
-    slug: 'ai-fraud-detection-on-every-lot',
-    cat: 'Product',
-    title: 'Introducing AI fraud detection on every lot',
-    excerpt: 'A new layer that scores every listing for grade-misrepresentation and image-reuse risk — before it ever reaches the auction floor.',
-    date: 'Jul 6, 2026',
-    dateISO: '2026-07-06',
-    read: '3 min',
-    img: asset('/images/auctions/copper_wire.png'),
-    author: 'mehta',
-    tags: ['Product', 'Trust', 'AI'],
-    body: [
-      { type: 'p', text: 'Trust is the whole product. Today we are shipping an automated integrity layer that reviews every lot before it goes live.' },
-      { type: 'h2', text: 'What it checks' },
-      { type: 'ul', items: [
-        'Image reuse: whether listing photos have appeared on prior lots or elsewhere.',
-        'Grade consistency: whether the declared grade matches the visual and document evidence.',
-        'Weight and document anomalies: outliers against comparable historical lots.',
-      ] },
-      { type: 'h2', text: 'How it fits the workflow' },
-      { type: 'p', text: 'Each lot receives an integrity score. High-confidence clean lots publish immediately; flagged lots route to a human reviewer before they can appear. Buyers never see the noise — they see only lots that cleared the bar.' },
-      { type: 'quote', text: 'The goal is not to catch fraud after the fact. It is to make sure a misrepresented lot never reaches your bid in the first place.' },
-      { type: 'p', text: 'This runs on every category, on every lot, automatically. No opt-in, no extra step.' },
-    ],
-  },
-  {
-    slug: 'updated-kyc-norms-for-sellers',
-    cat: 'Compliance',
-    title: 'Updated KYC norms: what sellers need to know',
-    excerpt: 'Refreshed verification requirements for sellers take effect this quarter. A short, practical rundown of what changes and what to prepare.',
-    date: 'Jun 28, 2026',
-    dateISO: '2026-06-28',
-    read: '4 min',
-    img: asset('/images/auctions/zinc_dross.png'),
-    author: 'fatima',
-    tags: ['KYC', 'Compliance', 'Sellers'],
-    body: [
-      { type: 'p', text: 'Verification is what lets buyers bid on your lots with confidence. This quarter we are tightening seller KYC to keep that trust durable. Here is what is changing and how to stay ready.' },
-      { type: 'h2', text: 'What is new' },
-      { type: 'ul', items: [
-        'Business identity and GST details are re-validated against source registries.',
-        'A designated authorised signatory must be on file for high-value lots.',
-        'Bank account for settlement is verified via a penny-drop check.',
-      ] },
-      { type: 'h2', text: 'What to prepare' },
-      { type: 'p', text: 'Keep your registration documents current and ensure your settlement bank details exactly match your registered business name. Most verification delays come from a simple name mismatch between the two.' },
-      { type: 'quote', text: 'A verified seller badge is not paperwork — it is the single strongest signal a buyer sees before bidding on your lot.' },
-      { type: 'h2', text: 'Timeline' },
-      { type: 'p', text: 'Existing sellers get a grace window to complete re-verification with no interruption to active listings. Complete it early and you keep an unbroken selling history and your trust badge intact.' },
     ],
   },
   {
@@ -207,7 +157,6 @@ export const POSTS = [
 export const POPULAR_SLUGS = [
   'buyers-guide-emd-and-settlement',
   'copper-cable-scrap-demand-signals',
-  'ai-fraud-detection-on-every-lot',
   'transparent-auctions-reshaping-scrap-economy',
 ];
 

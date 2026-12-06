@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ChevronDown, Gavel, ShieldCheck, ClipboardCheck, Phone, Mail, LifeBuoy,
+  ChevronDown, Gavel, ShieldCheck, ClipboardCheck, Mail, LifeBuoy,
   UserCheck, Search, Wallet, Truck, PackagePlus, FileCheck2, Banknote,
   Ruler, Camera, BadgeCheck,
 } from 'lucide-react'
@@ -187,15 +187,11 @@ export default function Help({ focus }: { focus?: 'faqs' } = {}) {
                 <LifeBuoy size={18} className="text-ember" /> Still need a hand?
               </div>
               <p className="text-sm text-ink-muted mt-1">
-                Our support desk works 09:00–19:00 IST, Monday to Saturday.
+                Send a message and our team will reply. Disputes about a lot or a payment are best raised from Raise a dispute.
               </p>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-3 text-sm font-semibold">
-                <a href="tel:18004190000" className="inline-flex items-center gap-1.5 hover:text-ember">
-                  <Phone size={14} className="text-ink-faint" /> <span className="num">1800-419-000</span>
-                  <span className="text-xs font-medium text-ink-faint">(toll free)</span>
-                </a>
-                <a href="mailto:support@ferrobid.in" className="inline-flex items-center gap-1.5 hover:text-ember">
-                  <Mail size={14} className="text-ink-faint" /> support@ferrobid.in
+                <a href="#/home/contact" className="inline-flex items-center gap-1.5 hover:text-ember">
+                  <Mail size={14} className="text-ink-faint" /> Contact us
                 </a>
               </div>
             </div>

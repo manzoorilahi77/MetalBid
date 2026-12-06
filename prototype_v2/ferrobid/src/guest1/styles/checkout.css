@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Subscription funnel — /subscribe (details + payment) and /onboarding
-   (business details + password). One stylesheet for both: they are two halves
-   of the same four-step flow and must not drift apart visually.
+   Request-access enquiry page (/request-access) and the shared form atoms in
+   checkout/ui.jsx. No payment screens remain; some rules below are left over
+   from the retired subscription funnel and are harmless.
    Same Industrial Forge tokens and light canvas as the rest of the guest site.
    ========================================================================== */
 

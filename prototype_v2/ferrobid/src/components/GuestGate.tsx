@@ -7,7 +7,7 @@
    catalogue's lot annexure, terms, inspection details and documents. What they
    do not get is anything that would make them a participant in a sale —
    shortlisting, EMD, bidding, the wallet, their own dashboard — because that is
-   what the subscription buys.
+   what an approved bidder account is for.
 
    Rather than scatter `role === 'guest_buyer'` checks (and half-disabled
    buttons) across a dozen pages, every blocked surface funnels through here:
@@ -54,52 +54,52 @@ export type GuestAction =
 
 const COPY: Record<GuestAction, { title: string; body: string }> = {
   shortlist: {
-    title: 'Shortlisting is for subscribed bidders',
-    body: 'Shortlisting a catalogue is the first step of taking part in its sale — it is what opens EMD funding and, after that, the bidding room. Subscribe to start shortlisting.',
+    title: 'Shortlisting is for approved bidders',
+    body: 'Shortlisting a catalogue is the first step of taking part in its sale — it is what opens EMD funding and, after that, the bidding room. Register and get your KYC approved to start shortlisting.',
   },
   emd: {
-    title: 'EMD & payments is for subscribed bidders',
+    title: 'EMD & payments is for approved bidders',
     body: 'Pre-bid EMD is the deposit that admits you to a sale. Funding one needs a bidder account with a wallet behind it.',
   },
   bid: {
-    title: 'Bidding is for subscribed bidders',
-    body: 'The bidding room is open only to bidders who have shortlisted the catalogue and funded its pre-bid EMD. Subscribe to take part.',
+    title: 'Bidding is for approved bidders',
+    body: 'The bidding room is open only to bidders who have shortlisted the catalogue and funded its pre-bid EMD. Register and get your KYC approved to take part.',
   },
   bids: {
-    title: 'My bids is for subscribed bidders',
-    body: 'This is where your own bids and results live. Subscribe to start bidding and this page fills up with your record.',
+    title: 'My bids is for approved bidders',
+    body: 'This is where your own bids and results live. Once you are approved and bidding, this page fills up with your record.',
   },
   wallet: {
-    title: 'The wallet is for subscribed bidders',
+    title: 'The wallet is for approved bidders',
     body: 'Your wallet holds the balance EMD is locked from and refunded to. It comes with a bidder account.',
   },
   dashboard: {
-    title: 'The buyer dashboard is for subscribed bidders',
-    body: 'Your dashboard tracks the catalogues you shortlisted, the EMD you have locked and the auctions you are in. Subscribe to get one.',
+    title: 'The buyer dashboard is for approved bidders',
+    body: 'Your dashboard tracks the catalogues you shortlisted, the EMD you have locked and the auctions you are in. Register to get one.',
   },
   'auction-status': {
-    title: 'Auction status is for subscribed bidders',
-    body: 'This follows the sales you are taking part in, live and after the hammer. Subscribe to take part in one.',
+    title: 'Auction status is for approved bidders',
+    body: 'This follows the sales you are taking part in, live and after the hammer. Register to take part in one.',
   },
   terms: {
-    title: 'Accepting terms is for subscribed bidders',
+    title: 'Accepting terms is for approved bidders',
     body: 'Accepting a catalogue’s terms is a commitment made on behalf of your firm, so it needs a verified bidder account. You can read every clause here in the meantime.',
   },
   inspection: {
-    title: 'Booking an inspection is for subscribed bidders',
-    body: 'A yard visit is booked against your firm and issues a gate pass in its name. Subscribe first — the inspection window and contacts stay readable here.',
+    title: 'Booking an inspection is for approved bidders',
+    body: 'A yard visit is booked against your firm and issues a gate pass in its name. Register first — the inspection window and contacts stay readable here.',
   },
   sell: {
     title: 'Selling needs an account',
     body: 'Listing material for auction starts with a verified seller account. Register to begin.',
   },
   page: {
-    title: 'This page is for subscribed bidders',
-    body: 'You are browsing as a guest, so the marketplace and every catalogue inside it are read only. Subscribe to take part in a sale.',
+    title: 'This page is for approved bidders',
+    body: 'You are browsing as a guest, so the marketplace and every catalogue inside it are read only. Register to take part in a sale.',
   },
 }
 
-/** What a guest gets for subscribing, in the order it happens in a sale. */
+/** What a guest gets once approved, in the order it happens in a sale. */
 const UNLOCKS = [
   'Shortlist catalogues and pick the lots you want',
   'Fund pre-bid EMD from your own wallet',
@@ -190,7 +190,7 @@ function SubscribePrompt({ action, onClose, onExit }: {
       <p className="text-sm text-ink-muted">{copy.body}</p>
 
       <div className="card bg-surface-2 border-0 mt-4 p-4">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-ink-faint">A bidder subscription unlocks</div>
+        <div className="text-[11px] font-bold uppercase tracking-wider text-ink-faint">An approved bidder account unlocks</div>
         <ul className="mt-2.5 space-y-2">
           {UNLOCKS.map((u) => (
             <li key={u} className="flex items-start gap-2 text-sm text-ink">
@@ -202,10 +202,10 @@ function SubscribePrompt({ action, onClose, onExit }: {
       </div>
 
       <div className="flex flex-col sm:flex-row gap-2 mt-5">
-        {/* The plans live on the public site, which runs its own router outside
-            this app (see guest1/Guest1Gate.tsx) — a hash link, not a <Link>. */}
-        <a href="#/home/pricing" className="flex-[2]" onClick={onClose}>
-          <Button className="w-full"><Gavel size={15} /> View plans & subscribe</Button>
+        {/* The enquiry page lives on the public site, which runs its own router
+            outside this app (see guest1/Guest1Gate.tsx) — a hash link, not a <Link>. */}
+        <a href="#/home/request-access" className="flex-[2]" onClick={onClose}>
+          <Button className="w-full"><Gavel size={15} /> Request access</Button>
         </a>
         <a href="#/home/auth" className="flex-1" onClick={onClose}>
           <Button variant="secondary" className="w-full"><LogIn size={15} /> Sign in</Button>
@@ -261,11 +261,11 @@ export function GuestPreviewBanner() {
           <Eye size={14} /> Guest preview
         </span>
         <span className="text-[13px] text-ink-muted">
-          Read only — browse every catalogue and its lots. Shortlisting, EMD and bidding need a subscription.
+          Read only — browse every catalogue and its lots. Shortlisting, EMD and bidding need an approved bidder account.
         </span>
         <div className="ml-auto flex items-center gap-2">
           <Button size="sm" onClick={() => open('page')}>
-            Subscribe to bid <ArrowRight size={14} />
+            Request access <ArrowRight size={14} />
           </Button>
           <button onClick={exit} className="text-[13px] font-semibold text-ink-muted hover:text-ink whitespace-nowrap">
             Exit
@@ -289,7 +289,7 @@ export function GuestWalletChip({ className }: { className?: string }) {
     <button
       type="button"
       onClick={() => open('wallet')}
-      title="Wallet & EMD — subscribe to open an account"
+      title="Wallet & EMD — register to open an account"
       className={cx('inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-surface-2 border border-dashed border-line-strong',
         'text-ink-faint hover:text-ink hover:border-ink/30 whitespace-nowrap shrink-0', className)}
     >

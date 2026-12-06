@@ -183,7 +183,7 @@ export interface State {
   recordWeighment: (doId: string, qty: number) => void
   completeLifting: (doId: string) => void
   registerBankAccount: (bankName: string, accountNumber: string, ifsc: string, accountHolderName: string) => void
-  submitDepositClaim: (amount: number, utr: string, transferDate: string, proofFilename?: string) => { ok: boolean; error?: string }
+  submitDepositClaim: (amount: number, utr: string, transferDate: string, proofFilename?: string) => { ok: boolean; error?: string; id?: string }
   requestWithdrawal: (amount: number, bankAccountId: string) => { ok: boolean; error?: string }
   cancelWithdrawal: (id: string) => void
   requestEmdExemption: (catalogueId: string, reason: string) => { ok: boolean; error?: string }

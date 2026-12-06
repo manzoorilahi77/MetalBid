@@ -100,7 +100,7 @@ export function CatalogueCard({ cat, className, showBuyerActions }: { cat: Catal
             <button
               onClick={() => guest.block('shortlist')}
               aria-label="Shortlist this catalogue"
-              title="Subscribe to shortlist this catalogue"
+              title="Request access to shortlist this catalogue"
               className="p-2 rounded-lg text-ink-faint hover:text-ember hover:bg-surface-2 transition-colors"
             >
               <Star size={16} />

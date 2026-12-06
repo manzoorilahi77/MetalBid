@@ -19,8 +19,8 @@ const CATEGORY_INTERVAL_MS = 2200
 /**
  * Card 3 — what trades on the platform.
  *
- * Scope rather than activity: the categories a buyer can bid on, the national
- * footprint behind them, and the auction formats FerroBid runs. All of it is
+ * Scope rather than activity: the categories a buyer can bid on, the launch
+ * market, and the auction formats FerroBid runs. All of it is
  * catalogue-level information a visitor could read off the marketplace page.
  */
 function MarketplaceCardComponent({ animated }: MarketplaceCardProps) {
@@ -67,17 +67,16 @@ function MarketplaceCardComponent({ animated }: MarketplaceCardProps) {
 
       <div className="mt-[1.5cqw] h-px bg-[var(--hero-card-rule)]" />
 
-      <p className="mt-[1.25cqw] text-[1.15cqw] leading-none text-[var(--hero-card-ink-faint)]">Seller Network</p>
-      <p className="mt-[0.8cqw] text-[1.9cqw] font-semibold leading-none tabular-nums text-[var(--hero-card-ink)]">
-        25+
+      <p className="mt-[1.25cqw] text-[1.15cqw] leading-none text-[var(--hero-card-ink-faint)]">Launch market</p>
+      <p className="mt-[0.8cqw] text-[1.9cqw] font-semibold leading-none text-[var(--hero-card-ink)]">
+        Karnataka
       </p>
-      <p className="mt-[0.65cqw] text-[1.15cqw] leading-none text-[var(--hero-card-ink-faint)]">states covered</p>
 
       <div className="mt-auto pt-[1.3cqw]">
         <div className="h-px bg-[var(--hero-card-rule)]" />
         <p className="mt-[1.15cqw] text-[1.05cqw] leading-none text-[var(--hero-card-ink-faint)]">Auction formats</p>
         <p className="mt-[0.8cqw] text-[1.1cqw] leading-[1.35] text-[var(--hero-card-ink-muted)]">
-          Forward · Reverse · Sealed
+          Forward auctions · Sealed tenders
         </p>
       </div>
     </div>

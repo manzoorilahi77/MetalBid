@@ -19,15 +19,15 @@ const THEME_ACCENT = 'var(--color-ember-light)';
 const THEME_ACCENT_SOFT = 'rgba(239, 122, 82, 0.28)';
 
 const steps = [
-  { num: '01', Icon: AnimatedDiscoverIcon, title: 'Discover', desc: 'Find the best deals from verified sellers',
+  { num: '01', Icon: AnimatedDiscoverIcon, title: 'Discover', desc: 'Browse the lots listed on the platform',
     accent: '#38bdf8', accentSoft: 'rgba(56, 189, 248, 0.28)' },
-  { num: '02', Icon: AnimatedRegisterIcon, title: 'Register', desc: 'Sign up and complete your KYC',
+  { num: '02', Icon: AnimatedRegisterIcon, title: 'Register', desc: 'Sign up and complete your KYC for approval',
     accent: '#a78bfa', accentSoft: 'rgba(167, 139, 250, 0.28)' },
-  { num: '03', Icon: AnimatedBidIcon, title: 'Bid', desc: 'Join live auctions or place forward bids',
+  { num: '03', Icon: AnimatedBidIcon, title: 'Bid', desc: 'Join live forward auctions once approved',
     accent: '#ff8f5e', accentSoft: 'rgba(255, 143, 94, 0.28)' },
-  { num: '04', Icon: AnimatedPayIcon, title: 'Pay', desc: 'Enjoy secure payments and instant confirmation',
+  { num: '04', Icon: AnimatedPayIcon, title: 'Pay', desc: 'Buyers pay sellers directly',
     accent: '#34d399', accentSoft: 'rgba(52, 211, 153, 0.28)' },
-  { num: '05', Icon: AnimatedDeliveryIcon, title: 'Lift & Deliver', desc: 'Safe logistics and on-time delivery assured',
+  { num: '05', Icon: AnimatedDeliveryIcon, title: 'Lift & Deliver', desc: 'Arrange lifting of the material per the lot terms',
     accent: '#fbbf24', accentSoft: 'rgba(251, 191, 36, 0.28)' },
 ];
 

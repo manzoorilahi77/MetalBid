@@ -58,24 +58,24 @@ export const AuctionCard = ({ auction, isLive = false }) => {
         <div className="auction-details-grid">
           <div className="detail-item">
             <Building2 size={12} className="text-primary" />
-            <span>{auction.seller || 'Verified Seller'}</span>
+            <span>{auction.seller || 'Seller'}</span>
           </div>
           <div className="detail-item">
             <MapPin size={12} className="text-primary" />
-            <span>{auction.location || 'Pan India'}</span>
+            <span>{auction.location || 'Location not listed'}</span>
           </div>
         </div>
 
         <div className="auction-price-row">
           <div className="price-block">
             <span className="price-label">{isLive ? 'Current Bid' : 'Starting Price'}</span>
-            <Link to="/pricing" className="price-locked" title="Subscribe to view pricing" onClick={(e) => e.stopPropagation()}>
-              <Lock size={11} /> Subscribers only
+            <Link to="/auth" className="price-locked" title="Sign in to view pricing" onClick={(e) => e.stopPropagation()}>
+              <Lock size={11} /> Sign in to view
             </Link>
           </div>
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <Link
-              to="/pricing"
+              to="/auth"
               className={`btn ${isLive ? 'btn-primary' : 'btn-outline-primary'} btn-sm`}
               style={{ padding: '6px 12px', fontSize: '11px', borderRadius: '999px', textDecoration: 'none' }}
               onClick={(e) => e.stopPropagation()}

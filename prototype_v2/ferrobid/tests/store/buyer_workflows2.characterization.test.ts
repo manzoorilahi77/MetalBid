@@ -254,7 +254,7 @@ describe('buyer workflows — phase 11', () => {
       const startAudit = useStore.getState().auditEvents.length
 
       const result = useStore.getState().submitDepositClaim(200_000, 'UTR999888', '2026-08-20', 'proof.pdf')
-      expect(result).toEqual({ ok: true })
+      expect(result).toMatchObject({ ok: true, id: expect.any(String) })
 
       const claim = useStore.getState().depositClaims[useStore.getState().depositClaims.length - 1]
       expect(claim).toMatchObject({ userId: me.id, amount: 200_000, utr: 'UTR999888', transferDate: '2026-08-20', proofFilename: 'proof.pdf', status: 'submitted' })

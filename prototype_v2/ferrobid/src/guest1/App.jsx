@@ -1,15 +1,15 @@
 import React, { useRef, useState, useEffect, useMemo, lazy, Suspense } from 'react';
-import { motion, useInView, MotionConfig } from 'framer-motion';
+import { motion, MotionConfig } from 'framer-motion';
 import { 
   Search, ChevronDown, TrendingUp, TrendingDown,
   ArrowRight, ShieldCheck, FileCheck, Activity, Lock,
   Truck, HelpCircle, MapPin, CheckCircle, SearchCode,
   Bell, BarChart2, Mail, LayoutGrid, Zap, Droplet,
   ChevronLeft, ChevronRight, Menu,
-  ShoppingBag, Package, ClipboardCheck, Check, X, Calendar, CalendarDays, Moon, Sun
+  ShoppingBag, Package, ClipboardCheck, Check, X, Calendar, CalendarDays, Moon, Sun, Gavel
 } from 'lucide-react';
 import indiaMapData from '@svg-maps/india';
-import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
+import { Routes, Route, Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useCmsPage } from '../api/useCmsPage';
 import Roles from './pages/Roles';
 import Pricing from './pages/Pricing';
@@ -19,7 +19,6 @@ import { CatalogueDetail } from './pages/CatalogueDetail';
 import { HowItWorks } from './pages/HowItWorks';
 import { AboutUs } from './pages/AboutUs';
 import { HowItWorksSection } from './components/HowItWorksSection';
-import { WhyChooseSection } from './components/WhyChooseSection';
 import { IndustryInsightsSection } from './components/IndustryInsightsSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { AnnouncementsSection } from './components/AnnouncementsSection';
@@ -51,38 +50,11 @@ const KnowledgeCenter = lazy(() => import('./pages/KnowledgeCenter'));
 const MarketReports = lazy(() => import('./pages/MarketReports'));
 // The two legal documents carry a lot of content and their own stylesheet;
 // they are lazy for the same reason the pages above are.
-/* The two halves of the subscription funnel — only reached from a Subscribe
-   click, so they load on demand like the other secondary pages. */
-const Subscribe = lazy(() => import('./pages/Subscribe'));
-const Onboarding = lazy(() => import('./pages/Onboarding'));
+/* The membership enquiry page — reached from the "Request access" calls to
+   action, so it loads on demand like the other secondary pages. */
+const RequestAccess = lazy(() => import('./pages/RequestAccess'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const TermsAndConditions = lazy(() => import('./pages/TermsAndConditions'));
-
-const AnimatedNumber = ({ end, prefix = '', suffix = '', duration = 2000 }) => {
-  const [count, setCount] = useState(0);
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-20px" });
-
-  useEffect(() => {
-    if (!isInView) return;
-    let startTime = null;
-    let animationFrame;
-
-    const animate = (currentTime) => {
-      if (!startTime) startTime = currentTime;
-      const progress = Math.min((currentTime - startTime) / duration, 1);
-      const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-      setCount(Math.floor(easeProgress * end));
-      if (progress < 1) {
-        animationFrame = requestAnimationFrame(animate);
-      }
-    };
-    animationFrame = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animationFrame);
-  }, [end, duration, isInView]);
-
-  return <span ref={ref}>{prefix}{count.toLocaleString('en-IN')}{suffix}</span>;
-};
 
 const IndiaMapSvg = () => (
   <svg viewBox={indiaMapData.viewBox} xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>
@@ -166,8 +138,8 @@ const UpcomingAuctionCard = ({ item, i, now, onOpen }) => {
    It used to open this site's own marketing marketplace (#/home/marketplace).
    It now hands the visitor the buyer's actual marketplace (#/buyermarketplace)
    under the `guest_buyer` role: the same catalogue grid, filters, lot annexure
-   and inspection details a subscribed bidder sees, read only, with every
-   participating action behind the subscription prompt (src/components/GuestGate).
+   and inspection details a bidder sees, read only, with every
+   participating action behind the sign-in prompt (src/components/GuestGate).
 
    The destination lives in the manager app's router, not this one — guest1 runs
    an isolated <HashRouter basename="/home"> (see Guest1Gate.tsx), so its own
@@ -233,7 +205,6 @@ export const Navbar = ({ theme, toggleTheme }) => {
 
         <div className="nav-actions" style={{ alignItems: 'center' }}>
           <div className="nav-ip-widget" style={{ fontSize: '11px', color: 'var(--text-muted)', lineHeight: '1.4', marginRight: '16px', textAlign: 'right', display: 'flex', flexDirection: 'column', justifyContent: 'center', fontVariantNumeric: 'tabular-nums' }}>
-            <div>IP: 223.178.83.157</div>
             <div>{formatDateTime(currentTime)}</div>
           </div>
           {/* Calendar icon moved out of the navbar — kept here (not deleted)
@@ -292,7 +263,7 @@ export const Footer = () => {
                 <img src={asset('/headericon.png')} alt="FerroBid" loading="lazy" decoding="async" className="brand-logo brand-logo-light" style={{ height: '40px', marginLeft: '-8px' }} />
                 <img src={asset('/footericon.png')} alt="FerroBid" loading="lazy" decoding="async" className="brand-logo brand-logo-dark" style={{ height: '40px', marginLeft: '-8px' }} />
             </div>
-            <p className="footer-desc" style={{fontSize: '11px', marginTop: '8px', fontWeight: 600}}>India's Trusted Digital Metal Auction Platform</p>
+            <p className="footer-desc" style={{fontSize: '11px', marginTop: '8px', fontWeight: 600}}>Digital metal auctions, starting in Karnataka</p>
             {/* Legal pair closes out the brand column rather than taking a row
                 of its own below the grid. */}
             <div className="footer-legal-links">
@@ -311,7 +282,7 @@ export const Footer = () => {
             <ul>
                 <li><Link to="/marketplace">Browse All Auctions</Link></li>
                 <li><Link to="/calendar">Auction Calendar</Link></li>
-                <li><Link to="/pricing">Pricing &amp; Plans</Link></li>
+                <li><Link to="/pricing">Fees &amp; Access</Link></li>
             </ul>
           </div>
 
@@ -356,7 +327,6 @@ export const Footer = () => {
                 label went with them: it was set in white-on-white and had never
                 actually been visible. */}
             <div className="social-links">
-              <a href="mailto:contact@ferrobid.in" aria-label="Email"><Mail size={16} /></a>
               <a href="https://www.linkedin.com/company/ferrobid" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
               </a>
@@ -368,7 +338,6 @@ export const Footer = () => {
           identifiers; everything else lives up in the grid. */}
       <div className="footer-bottom">
           <span>© 2026 ferroBid Technologies Pvt Ltd.</span>
-          <span>GSTIN 27AAICF9021P1ZX · CIN U74999MH2024PTC431180</span>
       </div>
     </div>
     <AppComingSoonModal open={appModalOpen} onClose={() => setAppModalOpen(false)} />
@@ -468,21 +437,21 @@ function Home() {
             className="hero-content"
           >
             <h1 className="hero-title">
-              <span className="hero-lead">{cms.text('hero', 'headline_lead', 'India Trades Smarter.')}</span><br/>
-              <span>{cms.text('hero', 'headline_accent', 'Digital. Trusted.')}</span>
+              <span className="hero-lead">{cms.text('hero', 'headline_lead', 'Metal auctions, online.')}</span><br/>
+              <span>{cms.text('hero', 'headline_accent', 'Starting in Karnataka.')}</span>
             </h1>
             <p className="hero-subtitle">
               {cms.text('hero', 'subcopy',
-                'The most advanced digital auction platform for scrap, metals, and industrial materials.')}
+                'A digital auction platform for scrap, metals, and industrial materials.')}
             </p>
             <p className="hero-desc">
-              <span>Verified sellers</span>
+              <span>KYC-approved bidders</span>
               <span className="hero-desc-sep">•</span>
-              <span>Quality-inspected lots</span>
+              <span>Forward auctions</span>
               <span className="hero-desc-sep">•</span>
-              <span>Live bidding</span>
+              <span>Sealed tenders</span>
               <span className="hero-desc-sep">•</span>
-              <span>Secure settlements</span>
+              <span>EMD ledger</span>
             </p>
 
             <form className="search-bar-wrapper" onSubmit={(e) => { e.preventDefault(); navigate('/marketplace'); }}>
@@ -517,31 +486,31 @@ function Home() {
           className="stats-ribbon"
         >
           <div className="stat-item">
-            <div className="stat-icon"><LayoutGrid size={24} /></div>
+            <div className="stat-icon"><MapPin size={24} /></div>
             <div>
-              <div className="stat-val"><AnimatedNumber end={2400} suffix="+" /></div>
-              <div className="stat-label">Lots Auctioned</div>
-            </div>
-          </div>
-          <div className="stat-item">
-            <div className="stat-icon"><TrendingUp size={24} /></div>
-            <div>
-              <div className="stat-val"><AnimatedNumber end={96} prefix="₹" suffix=" Cr+" /></div>
-              <div className="stat-label">GMV Realised (FY 25-26)</div>
+              <div className="stat-val">Karnataka</div>
+              <div className="stat-label">Launch market</div>
             </div>
           </div>
           <div className="stat-item">
             <div className="stat-icon"><ShieldCheck size={24} /></div>
             <div>
-              <div className="stat-val"><AnimatedNumber end={6000} suffix="+" /></div>
-              <div className="stat-label">Verified Bidders</div>
+              <div className="stat-val">KYC</div>
+              <div className="stat-label">Approval before bidding</div>
             </div>
           </div>
           <div className="stat-item">
-            <div className="stat-icon"><Activity size={24} /></div>
+            <div className="stat-icon"><Gavel size={24} /></div>
             <div>
-              <div className="stat-val">99%</div>
-              <div className="stat-label">Fulfilment Rate</div>
+              <div className="stat-val">Auctions</div>
+              <div className="stat-label">Forward auctions &amp; sealed tenders</div>
+            </div>
+          </div>
+          <div className="stat-item">
+            <div className="stat-icon"><TrendingUp size={24} /></div>
+            <div>
+              <div className="stat-val">EMD</div>
+              <div className="stat-label">Recorded in a ledger</div>
             </div>
           </div>
         </MotionDiv>
@@ -669,7 +638,7 @@ function Home() {
       {/* How It Works Section */}
       <HowItWorksSection />
 
-      {/* Pricing Section */}
+      {/* Platform access — no price is published; access is by enquiry. */}
       <section style={{ backgroundColor: 'var(--bg-orange-alt)', padding: 'var(--space-section) 0', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: '-20%', right: '-10%', width: '50%', height: '140%', background: 'radial-gradient(circle, rgba(228, 87, 46,0.03) 0%, transparent 70%)', pointerEvents: 'none' }}></div>
 
@@ -682,13 +651,13 @@ function Home() {
           >
             <div className="sec-head" style={{ marginBottom: '28px' }}>
               <p className="sec-eyebrow">Platform Access</p>
-              <h2 className="sec-title">One Plan. One Year. ₹4,999.</h2>
+              <h2 className="sec-title">Request access to FerroBid.</h2>
               <p className="sec-lead">
-                No tiers, no per-auction fees, no transaction cut on your subscription. A single yearly membership opens every verified auction in Karnataka — and every person you refer takes ₹500 off your next year.
+                Tell us whether you want to buy or sell and our team will get back to you. Fees are agreed during onboarding — send an enquiry for current terms.
               </p>
             </div>
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-              <Link to="/subscribe" style={{ textDecoration: 'none' }}>
+              <Link to="/request-access" style={{ textDecoration: 'none' }}>
                 <MotionDiv whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} style={{ display: 'inline-block' }}>
                   <button className="btn" style={{
                     background: 'linear-gradient(135deg, var(--primary), var(--primary-hover))', color: 'white', border: 'none', borderRadius: '8px',
@@ -696,7 +665,7 @@ function Home() {
                     alignItems: 'center', gap: '8px', cursor: 'pointer',
                     boxShadow: '0 8px 20px -6px rgba(200, 68, 31, 0.45), inset 0 1px 0 rgba(255,255,255,0.18)'
                   }}>
-                    Subscribe for ₹4,999 <ArrowRight size={16} />
+                    Request access <ArrowRight size={16} />
                   </button>
                 </MotionDiv>
               </Link>
@@ -706,7 +675,7 @@ function Home() {
                     borderRadius: '8px', padding: '13px 26px', fontSize: '14px', fontWeight: 700,
                     display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer'
                   }}>
-                    See what's included
+                    How fees work
                   </button>
                 </MotionDiv>
               </Link>
@@ -731,19 +700,13 @@ function Home() {
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
             >
               <div style={{ position: 'absolute', top: 0, left: '50%', transform: 'translateX(-50%)', width: '60%', height: '4px', background: 'var(--primary)', borderBottomLeftRadius: '4px', borderBottomRightRadius: '4px' }}></div>
-              
-              <p style={{ color: 'var(--text-muted)', fontSize: '13px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 'var(--track-label)', marginBottom: '8px' }}>Annual membership · Karnataka</p>
-              <div style={{ display: 'flex', alignItems: 'baseline', marginBottom: '10px' }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: '56px', fontWeight: 700, color: 'var(--primary)', lineHeight: 1, letterSpacing: '-1.5px', textShadow: '0 2px 4px rgba(228, 87, 46,0.1)' }}>₹4,999</span>
-                <span style={{ color: 'var(--text-muted)', fontSize: '14px', marginLeft: '6px', fontWeight: 600 }}>/year</span>
-              </div>
-              <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginBottom: '24px' }}>Billed once — that is ≈ ₹417 a month.</p>
-              <div style={{ height: '1px', background: 'linear-gradient(90deg, rgba(228, 87, 46,0.2) 0%, transparent 100%)', marginBottom: '24px' }}></div>
+
+              <p style={{ color: 'var(--text-muted)', fontSize: '13px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 'var(--track-label)', marginBottom: '20px' }}>How access works · Karnataka</p>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 {[
-                  "Unlimited bidding on every Karnataka auction",
-                  "Verified sellers, lot photos & assay reports",
-                  "₹500 in coupons for every person you refer"
+                  "Send an enquiry — tell us if you want to buy or sell",
+                  "Bidders are approved by FerroBid staff after KYC before they can bid",
+                  "Buyers pay sellers directly; the platform charges commission"
                 ].map((item, i) => (
                   <motion.li
                     key={i}
@@ -753,7 +716,7 @@ function Home() {
                     transition={{ delay: 0.4 + i * 0.08 }}
                     style={{ display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--dark)', fontSize: '14px', fontWeight: 500 }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '24px', height: '24px', borderRadius: '50%', background: 'rgba(228, 87, 46,0.1)', color: 'var(--primary)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '24px', height: '24px', flexShrink: 0, borderRadius: '50%', background: 'rgba(228, 87, 46,0.1)', color: 'var(--primary)' }}>
                       <Check size={14} strokeWidth={3} />
                     </div>
                     {item}
@@ -765,16 +728,13 @@ function Home() {
         </div>
       </section>
 
-      {/* Why Choose FerroBid */}
-      <WhyChooseSection />
-
       {/* Trust Section */}
       <section className="trust-section">
         <div className="container">
           <div className="sec-head">
-            <p className="sec-eyebrow">Trusted By Thousands</p>
+            <p className="sec-eyebrow">How it works for you</p>
             <h2 className="sec-title">
-              Why thousands trust <span style={{ color: 'var(--primary)' }}>FerroBid</span>
+              What you can expect from <span style={{ color: 'var(--primary)' }}>FerroBid</span>
             </h2>
           </div>
 
@@ -786,11 +746,11 @@ function Home() {
             className="trust-badges-row"
           >
             {[
-              { icon: <ShieldCheck size={20} />, title: "100% Verified", desc: "KYC verified buyers & sellers" },
-              { icon: <FileCheck size={20} />, title: "Physically Inspected", desc: "Every lot inspected & documented" },
-              { icon: <Activity size={20} />, title: "Live & Transparent", desc: "Real-time bidding you can trust" },
-              { icon: <Lock size={20} />, title: "Secure Payments", desc: "Escrow, EMD & auto settlement" },
-              { icon: <Truck size={20} />, title: "Pan India Logistics", desc: "End-to-end logistics support" }
+              { icon: <ShieldCheck size={20} />, title: "KYC Approval", desc: "Bidders are approved by FerroBid staff first" },
+              { icon: <FileCheck size={20} />, title: "Lot Details", desc: "Inspection details shown with the lot where available" },
+              { icon: <Activity size={20} />, title: "Live Bidding", desc: "Forward auctions and sealed tenders" },
+              { icon: <Lock size={20} />, title: "EMD Ledger", desc: "Earnest money recorded in a ledger" },
+              { icon: <Truck size={20} />, title: "Direct Payment", desc: "Buyers pay sellers; the platform charges commission" }
             ].map((item, idx) => (
               <React.Fragment key={idx}>
                 <MotionDiv whileHover={{ y: -2 }} className="trust-item">
@@ -821,7 +781,7 @@ function Home() {
          <div className="cta-banner">
             <div className="cta-content">
               <h2>Ready to strike while it's hot?</h2>
-              <p>Join India's most trusted metal auction platform today.</p>
+              <p>Register your firm. Bidding opens once FerroBid staff approve your KYC.</p>
             </div>
             <div className="cta-actions">
                <MotionDiv whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.95 }}>
@@ -880,8 +840,10 @@ const App = () => {
         <Route path="/terms" element={<TermsAndConditions />} />
         <Route path="/roles" element={<Roles />} />
         <Route path="/pricing" element={<Pricing />} />
-        <Route path="/subscribe" element={<Subscribe />} />
-        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/request-access" element={<RequestAccess />} />
+        {/* The paid-subscription funnel is gone; old links land on the enquiry page. */}
+        <Route path="/subscribe" element={<Navigate to="/request-access" replace />} />
+        <Route path="/onboarding" element={<Navigate to="/auth?tab=register" replace />} />
         <Route path="/calendar" element={<AuctionCalendar />} />
         <Route path="/auth" element={<Auth />} />
         <Route path="/contact" element={<ContactUs />} />

@@ -47,7 +47,6 @@ export const Blog = () => {
   const reduceMotion = useReducedMotion();
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState('All');
-  const [subscribed, setSubscribed] = useState(false);
 
   const featured = getFeatured();
   const needle = query.trim().toLowerCase();
@@ -276,35 +275,6 @@ export const Blog = () => {
               <button type="button" className="faq-reset" onClick={reset}>Clear filters</button>
             </div>
           )}
-        </div>
-      </section>
-
-      {/* ─── Newsletter ─── */}
-      <section className="ent-section">
-        <div className="container">
-          <motion.div className="blg-news" {...reveal}>
-            <div className="sec-head is-center" style={{ marginBottom: '22px' }}>
-              <p className="sec-eyebrow">Stay informed</p>
-              <h2 className="sec-title">Market insights, once a month.</h2>
-              <p className="sec-lead">
-                Price movement, policy changes that affect scrap, and what the research desk is
-                watching. One email a month, and unsubscribing takes one click.
-              </p>
-            </div>
-
-            {subscribed ? (
-              <span className="blg-news-done">
-                <CheckCircle2 size={16} strokeWidth={2.25} aria-hidden="true" />
-                Subscribed. Check your inbox to confirm.
-              </span>
-            ) : (
-              <form className="blg-news-form" onSubmit={e => { e.preventDefault(); setSubscribed(true); }}>
-                <Mail size={16} style={{ alignSelf: 'center', flex: 'none', color: 'var(--text-muted)' }} aria-hidden="true" />
-                <input type="email" required placeholder="you@company.com" aria-label="Work email address" />
-                <button type="submit">Subscribe</button>
-              </form>
-            )}
-          </motion.div>
         </div>
       </section>
     </div>

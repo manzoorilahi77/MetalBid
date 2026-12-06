@@ -115,7 +115,7 @@ const CHECKLISTS = [
       'Proof of title or ownership of the material',
       'Yard address and site contact for the inspection visit',
       'Any applicable pollution-control or hazardous-material authorisation',
-      'Bank account for settlement — payouts go only to the verified account'
+      'Bank account details for your records'
     ]
   },
   {

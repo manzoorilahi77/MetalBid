@@ -21,9 +21,14 @@ import { LegalDoc } from '../components/LegalDoc';
 import { useCmsPage } from '../../api/useCmsPage';
 
 const buildSections = cms => {
-  /* The grievance officer is a statutory disclosure, so the name and the
-     address read from the CMS in both places this page states them. */
-  const officerEmail = cms.text('grievance_officer', 'officer_email', 'grievance@ferrobid.in');
+  /* The grievance officer is a statutory disclosure. No name or address is
+     hard-coded here: the page points at the Grievance page, which shows the
+     details an administrator has published, and any officer text a CMS editor
+     publishes still wins in both places this page states it. */
+  const officerEmail = cms.text('grievance_officer', 'officer_email', '');
+  const officerLine = name => (name
+    ? <>{name}{officerEmail ? <> — <a href={`mailto:${officerEmail}`}>{officerEmail}</a></> : null}</>
+    : <>The officer&rsquo;s details are published on the <Link to="/grievance">Grievance page</Link>.</>);
 
   return [
   {
@@ -38,8 +43,8 @@ const buildSections = cms => {
         type: 'kv',
         items: [
           { k: 'Data fiduciary', v: 'FerroBid — operator of the FerroBid auction platform.' },
-          { k: 'Grievance Officer', v: <>{cms.text('grievance_officer', 'officer_short', 'Ms. A. Iyer, Bengaluru')} — <a href={`mailto:${officerEmail}`}>{officerEmail}</a></> },
-          { k: 'Privacy queries', v: <a href="mailto:privacy@ferrobid.in">privacy@ferrobid.in</a> },
+          { k: 'Grievance Officer', v: officerLine(cms.text('grievance_officer', 'officer_short', '')) },
+          { k: 'Privacy queries', v: <>Send a message through the <Link to="/contact">Contact page</Link>.</> },
           { k: 'Scope', v: 'ferrobid.in, the FerroBid bidding application, and our support channels.' }
         ]
       },
@@ -90,7 +95,7 @@ const buildSections = cms => {
         type: 'list',
         items: [
           <><strong>Operating the platform</strong> — creating and securing your account, showing you relevant lots, accepting bids, and closing auctions.</>,
-          <><strong>Verification</strong> — checking KYC submissions so that every counterparty on the floor has cleared the same bar. Most submissions are reviewed within 24–48 business hours.</>,
+          <><strong>Verification</strong> — checking KYC submissions before bidding is opened.</>,
           <><strong>Settlement</strong> — clearing EMD, issuing invoices and sale confirmation letters, reconciling payments, and processing refunds.</>,
           <><strong>Communication</strong> — sending transactional notices about bids, auction lifecycle events, payments and account security.</>,
           <><strong>Integrity and safety</strong> — detecting collusive bidding, account takeover, and misuse of the platform.</>,
@@ -135,7 +140,7 @@ const buildSections = cms => {
         type: 'table',
         head: ['Recipient', 'What they receive', 'Why', 'Safeguard'],
         rows: [
-          ['Payment and escrow partners', 'Name, company, bank/UPI reference, transaction amount', 'To collect EMD, hold escrow on high-value lots, and settle payouts', 'Contractual; regulated payment intermediaries'],
+          ['Payment service providers', 'Name, company, bank/UPI reference, transaction amount', 'To process payments, including EMD, where a payment provider is involved', 'Contractual; regulated payment intermediaries'],
           ['Logistics partners', 'Delivery contact, lifting address, lot details', 'Only when you choose FerroBid-arranged transport', 'Shared per shipment, not in bulk'],
           ['Inspection and verification agencies', 'Seller and site details for the lot under inspection', 'To carry out physical verification before a lot is listed', 'Bound to purpose limitation'],
           ['Counterparty in a settled trade', 'Company name and the contact needed to complete handover', 'To lift material and raise correct tax documents', 'Disclosed only after settlement'],
@@ -152,20 +157,20 @@ const buildSections = cms => {
     id: 'retention',
     title: cms.text('clauses', 'retention_title', 'How long we keep it'),
     icon: Archive,
-    plain: cms.text('clauses', 'retention_plain', 'Financial and KYC records are kept for the statutory period because tax and audit law requires it. Everything else is kept only while it is useful, then deleted.'),
+    plain: cms.text('clauses', 'retention_plain', 'Retention periods for each class of record are being finalised and will be published here.'),
     blocks: [
       { type: 'p', text: <>Deleting your account does not delete records we are legally obliged to retain. Where a retention period is fixed by law, we keep the record for that period and no longer, and we restrict access to it in the meantime.</> },
       {
         type: 'table',
         head: ['Record', 'Retained for', 'Reason'],
         rows: [
-          ['Invoices, sale orders and settlement records', '8 years from the end of the financial year', 'Tax and company-law record-keeping obligations'],
-          ['Enterprise KYC documents', 'Account lifetime + 5 years', 'To evidence that verification was carried out at the time of trade'],
-          ['Auction and bid logs', '5 years', 'Audit trail for the conduct of each auction'],
-          ['Grievance and support records', '3 years from closure', 'To evidence redressal and handle any escalation'],
-          ['Marketing consent records', 'Until withdrawn + 2 years', 'To evidence that consent existed when a message was sent'],
-          ['Technical and security logs', '12 months', 'Incident investigation'],
-          ['Closed account profile data', 'Deleted within 90 days of closure', 'No longer required once obligations above are separated out']
+          ['Invoices, sale orders and settlement records', 'To be confirmed', 'Tax and company-law record-keeping obligations'],
+          ['Enterprise KYC documents', 'To be confirmed', 'To evidence that verification was carried out at the time of trade'],
+          ['Auction and bid logs', 'To be confirmed', 'Audit trail for the conduct of each auction'],
+          ['Grievance and support records', 'To be confirmed', 'To evidence redressal and handle any escalation'],
+          ['Marketing consent records', 'To be confirmed', 'To evidence that consent existed when a message was sent'],
+          ['Technical and security logs', 'To be confirmed', 'Incident investigation'],
+          ['Closed account profile data', 'To be confirmed', 'No longer required once obligations above are separated out']
         ]
       }
     ]
@@ -175,23 +180,23 @@ const buildSections = cms => {
     id: 'security',
     title: cms.text('clauses', 'security_title', 'How we protect it'),
     icon: Lock,
-    plain: cms.text('clauses', 'security_plain', 'Encryption in transit and at rest, least-privilege access, and separation of duties — no single role can both approve a lot and settle the money for it.'),
+    plain: cms.text('clauses', 'security_plain', 'Encrypted transport, role-based access, and separation of duties — the role that approves a lot is not the role that settles payment on it.'),
     blocks: [
       {
         type: 'list',
         items: [
-          <><strong>Encryption</strong> — traffic is served over TLS, and KYC documents and settlement records are encrypted at rest.</>,
+          <><strong>Encryption</strong> — traffic is served over TLS.</>,
           <><strong>Least privilege</strong> — access is granted by role. A Site Officer sees inspection records; a Finance Officer sees ledgers; neither sees the other's.</>,
           <><strong>Separation of duties</strong> — the role that approves a lot for publication is not the role that settles payment on it. This is the same control described in our governance model.</>,
           <><strong>Audit logging</strong> — administrative access to customer records is logged and reviewable.</>,
-          <><strong>Payment isolation</strong> — we do not store full card numbers. High-value settlement runs through escrow, never seller-to-buyer directly.</>
+          <><strong>Payment</strong> — we do not store full card numbers. Buyers pay sellers directly; the platform does not hold sale proceeds.</>
         ]
       },
       {
         type: 'callout',
         tone: 'warn',
         title: 'No system is perfect',
-        text: <>These measures reduce risk; they cannot eliminate it. If we become aware of a breach affecting your personal information, we will notify you and the relevant authority without undue delay. Report a suspected compromise to <a href="mailto:security@ferrobid.in">security@ferrobid.in</a>.</>
+        text: <>These measures reduce risk; they cannot eliminate it. If we become aware of a breach affecting your personal information, we will notify you and the relevant authority without undue delay. Report a suspected compromise through the <Link to="/contact">Contact page</Link>.</>
       }
     ]
   },
@@ -271,10 +276,8 @@ const buildSections = cms => {
       {
         type: 'kv',
         items: [
-          { k: 'Privacy queries & rights requests', v: <a href="mailto:privacy@ferrobid.in">privacy@ferrobid.in</a> },
-          { k: 'Security incidents', v: <a href="mailto:security@ferrobid.in">security@ferrobid.in</a> },
-          { k: 'Grievance Officer', v: <>{cms.text('grievance_officer', 'officer_full', 'Ms. A. Iyer, FerroBid, Bengaluru')} — <a href={`mailto:${officerEmail}`}>{officerEmail}</a></> },
-          { k: 'General support', v: <>Mon–Sat, 9 AM–8 PM IST — <a href="mailto:support@ferrobid.in">support@ferrobid.in</a></> }
+          { k: 'Privacy queries, rights requests, security incidents and general support', v: <>Send a message through the <Link to="/contact">Contact page</Link>.</> },
+          { k: 'Grievance Officer', v: officerLine(cms.text('grievance_officer', 'officer_full', '')) }
         ]
       },
       { type: 'p', text: <>Include your registered email and, where relevant, the lot or transaction ID so we can locate the records quickly. If you are dissatisfied with our handling of a privacy matter, you may escalate through <Link to="/grievance">Grievance Redressal</Link> or to the relevant data protection authority.</> }

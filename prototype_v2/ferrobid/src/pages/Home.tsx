@@ -400,31 +400,11 @@ export default function Home() {
       {/* ------------------------------ Trust band ---------------------------- */}
       {cms.on('trust_band') && (
         <section className="card p-8 sm:p-10 bg-surface">
-          <div className="grid sm:grid-cols-3 gap-8 text-center sm:text-left">
-            <div>
-              <div className="num font-display text-4xl sm:text-5xl font-bold text-ember">12,400+</div>
-              <div className="text-sm text-ink-muted mt-1">
-                {cms.text('trust_band', 'stat_lots_label', 'lots sold on ferroBid')}
-              </div>
-            </div>
-            <div>
-              <div className="num font-display text-4xl sm:text-5xl font-bold text-ember">240</div>
-              <div className="text-sm text-ink-muted mt-1">
-                {cms.text('trust_band', 'stat_yards_label', 'verified seller yards')}
-              </div>
-            </div>
-            <div>
-              <div className="num font-display text-4xl sm:text-5xl font-bold text-ember">3,800</div>
-              <div className="text-sm text-ink-muted mt-1">
-                {cms.text('trust_band', 'stat_buyers_label', 'registered buyers')}
-              </div>
-            </div>
-          </div>
           {cms.on('trust_footer') && (
-            <div className="mt-8 pt-6 border-t border-line flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 font-semibold">
                 <span className="size-9 rounded-xl bg-success-soft text-success grid place-items-center"><ShieldCheck size={18} /></span>
-                {cms.text('trust_footer', 'line', 'Every lot physically inspected & catalogued by our field team before it goes live.')}
+                {cms.text('trust_footer', 'line', 'Lots go through a site inspection and executive approval step before they go live.')}
               </div>
               <Button variant="secondary" onClick={() => nav(trustCta.to)}>{trustCta.label}</Button>
             </div>
