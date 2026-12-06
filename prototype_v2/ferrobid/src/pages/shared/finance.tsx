@@ -483,7 +483,7 @@ export function QueueStrip({ steps }: { steps: { label: string; count: number; t
           const cls = cx('group px-4 py-3.5 text-left transition-colors hover:bg-surface-2',
             s.urgent && s.count > 0 && 'bg-warning-soft/50 hover:bg-warning-soft',
             s.active && 'bg-ember-soft/50')
-          if (s.onClick) return <button key={s.label} type="button" onClick={s.onClick} className={cls}>{body}</button>
+          if (s.onClick) return <button key={s.label} type="button" aria-pressed={s.active} onClick={s.onClick} className={cls}>{body}</button>
           if (s.to) return <Link key={s.label} to={s.to} className={cls}>{body}</Link>
           return <div key={s.label} className={cx(cls, 'cursor-default hover:bg-transparent')}>{body}</div>
         })}

@@ -7,20 +7,11 @@ import { asset } from '../utils/asset';
 export const AuctionCard = ({ auction, isLive = false }) => {
   const navigate = useNavigate();
   const goToDetail = () => navigate(`/catalogue/${auction.catalogueId}`);
-  const onCardKeyDown = (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      goToDetail();
-    }
-  };
 
   return (
     <motion.div
       className="auction-card premium-small-card"
-      role="button"
-      tabIndex={0}
       onClick={goToDetail}
-      onKeyDown={onCardKeyDown}
       whileHover={{ y: -6, boxShadow: '0 16px 32px -8px rgba(228, 87, 46, 0.2)' }}
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -55,7 +46,14 @@ export const AuctionCard = ({ auction, isLive = false }) => {
           <span className="auction-qty">{auction.qty}</span>
         </div>
         
-        <h3 className="auction-title">{auction.material}</h3>
+        {/* The title is the keyboard and screen-reader way in. The whole card stays
+            clickable for the mouse, but a card that is itself a button cannot
+            also hold the links below it (nested interactive controls). */}
+        <h3 className="auction-title">
+          <Link to={`/catalogue/${auction.catalogueId}`} className="auction-title-link" onClick={(e) => e.stopPropagation()}>
+            {auction.material}
+          </Link>
+        </h3>
         
         <div className="auction-details-grid">
           <div className="detail-item">

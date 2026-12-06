@@ -25,6 +25,10 @@
 import { useSyncExternalStore } from 'react'
 import { useStore } from '../store/store'
 import { ApiError, apiPost } from './client'
+import {
+  backoffDelay, classifyError, diffSlice, isReadOnlyFor, rollbackSlices,
+  type QueuedOp, type Row,
+} from './persistCore'
 
 /* Store slice -> the entity name the server registry knows it by. Slices absent
    here are never persisted: `toasts`, `paused`, `now`, `theme` and the rest are
@@ -73,63 +77,32 @@ const ENTITY_OF_SLICE: Record<string, string> = {
   testimonials: 'testimonials',
 }
 
-/** Composite-keyed slices: rows have no `id`, so identity is these fields. */
-const COMPOSITE_KEYS: Record<string, string[]> = {
-  watchlist: ['buyerId', 'catalogueId'],
-  autoBids: ['buyerId', 'lotId'],
-  resultConfirmations: ['catalogueId'],
-  roleRegistry: ['key'],
-  masterCategories: ['key'],
-  masterUoms: ['code'],
-}
-
 /** Settings that are single documents rather than rows. */
 const SETTING_SLICES = ['financeConfig', 'withdrawalWindow', 'ceoDelegation'] as const
 
-type Row = Record<string, unknown>
 type Op = { entity: string; op: 'upsert' | 'delete'; row: Row }
-
-const identity = (slice: string, row: Row): string => {
-  const keys = COMPOSITE_KEYS[slice]
-  return keys ? keys.map((k) => String(row[k])).join('|') : String(row.id)
-}
-
-/** Rows that are new or whose object reference changed, plus rows that vanished. */
-function diffSlice(slice: string, before: Row[] | undefined, after: Row[] | undefined): Op[] {
-  if (before === after || !after) return []
-  const entity = ENTITY_OF_SLICE[slice]
-  if (!entity) return []
-
-  const ops: Op[] = []
-  const beforeById = new Map<string, Row>()
-  for (const row of before ?? []) beforeById.set(identity(slice, row), row)
-
-  const seen = new Set<string>()
-  for (const row of after) {
-    const id = identity(slice, row)
-    seen.add(id)
-    const prev = beforeById.get(id)
-    if (prev !== row) ops.push({ entity, op: 'upsert', row })
-  }
-  /* Gone from the array = deleted. Un-shortlisting a catalogue removes its
-     watchlist row, and without this it would come back on the next load. */
-  for (const [id, row] of beforeById) {
-    if (!seen.has(id)) ops.push({ entity, op: 'delete', row })
-  }
-  return ops
-}
 
 /* --------------------------- queue and flush ------------------------------ */
 
-let queue: Op[] = []
+type Queued<T> = { value: T; prev: T | undefined }
+
+let queue: QueuedOp[] = []
 let walletQueue = new Map<string, Row>()
-let selectionQueue = new Map<string, Row>()
-let settingQueue = new Map<string, unknown>()
+let selectionQueue = new Map<string, Queued<Row>>()
+let settingQueue = new Map<string, Queued<unknown>>()
 let timer: ReturnType<typeof setTimeout> | null = null
 let inFlight = false
+let attempt = 0
 
-type Status = { pending: number; failed: string | null; savedAt: string | null }
-let status: Status = { pending: 0, failed: null, savedAt: null }
+type Status = {
+  pending: number
+  /** Why the last attempt could not reach the server; the change is kept and retried. */
+  failed: string | null
+  /** The last change the server refused. It was undone and will not be retried. */
+  rejected: string | null
+  savedAt: string | null
+}
+let status: Status = { pending: 0, failed: null, rejected: null, savedAt: null }
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
@@ -138,6 +111,8 @@ const setStatus = (next: Partial<Status>) => {
   emit()
 }
 
+const pendingCount = () => queue.length + walletQueue.size + selectionQueue.size + settingQueue.size
+
 /* Through apiPost, not a bare fetch: every write needs the Authorization
    header, and a write that arrives without one is now a 401 rather than an
    anonymous mutation the server used to accept. apiPost also handles the
@@ -145,6 +120,19 @@ const setStatus = (next: Partial<Status>) => {
    expires is retried rather than lost. */
 async function post(path: string, body: unknown): Promise<void> {
   await apiPost<unknown>(path, body)
+}
+
+const wire = (ops: QueuedOp[]): Op[] => ops.map(({ entity, op, row }) => ({ entity, op, row }))
+
+/** Undo a refused change on screen so the page matches what the server holds,
+ *  and say so. The change is not retried: the server will say no again. */
+function reject(message: string, undo: () => void) {
+  undo()
+  setStatus({ rejected: message, pending: pendingCount() })
+  const toast = (useStore.getState() as unknown as {
+    pushToast?: (t: { kind: string; title: string; body?: string }) => void
+  }).pushToast
+  toast?.({ kind: 'danger', title: 'Your change was not saved', body: message })
 }
 
 async function flush(): Promise<void> {
@@ -162,32 +150,77 @@ async function flush(): Promise<void> {
   inFlight = true
   setStatus({ pending: ops.length + wallets.length + selections.length + settings.length })
 
+  /* Each group is settled on its own: a refusal in one must not discard or
+     re-send the others. */
+  let transient: string | null = null
+  const hold = (err: unknown) => {
+    transient = err instanceof ApiError ? err.message : 'Could not save changes'
+  }
+
   try {
-    if (ops.length) await post('/api/mutate', { ops })
-    for (const wallet of wallets) await post('/api/wallets', wallet)
-    for (const selection of selections) await post('/api/selections', selection)
-    for (const [key, value] of settings) await post(`/api/settings/${key}`, { value })
-    setStatus({ pending: 0, failed: null, savedAt: new Date().toISOString() })
-  } catch (err) {
-    /* Put the batch back so the next action retries it rather than losing it.
-       The upserts are idempotent, so replaying a partly-applied batch is safe. */
-    queue = [...ops, ...queue]
-    for (const w of wallets) walletQueue.set(String(w.userId), w)
-    for (const s of selections) selectionQueue.set(`${s.buyerId}|${s.catalogueId}`, s)
-    for (const [k, v] of settings) settingQueue.set(k, v)
-    setStatus({
-      pending: queue.length,
-      failed: err instanceof ApiError ? err.message : 'Could not save changes',
-    })
+    if (ops.length) {
+      try {
+        await post('/api/mutate', { ops: wire(ops) })
+      } catch (err) {
+        if (classifyError(err) === 'transient') { queue = [...ops, ...queue]; hold(err) }
+        else {
+          reject(err instanceof ApiError ? err.message : 'The server refused the change', () =>
+            hydrateStore(() => rollbackSlices(useStore.getState() as unknown as Record<string, unknown>, ops) as never))
+        }
+      }
+    }
+    for (const wallet of wallets) {
+      try { await post('/api/wallets', wallet) } catch (err) {
+        if (classifyError(err) === 'transient') { walletQueue.set(String(wallet.userId), wallet); hold(err) }
+        else reject(err instanceof ApiError ? err.message : 'The server refused the change', () => {})
+      }
+    }
+    for (const sel of selections) {
+      try { await post('/api/selections', sel.value) } catch (err) {
+        if (classifyError(err) === 'transient') { selectionQueue.set(`${sel.value.buyerId}|${sel.value.catalogueId}`, sel); hold(err) }
+        else {
+          reject(err instanceof ApiError ? err.message : 'The server refused the change', () =>
+            hydrateStore((st) => ({
+              selections: (st.selections as unknown as Row[]).flatMap((r) =>
+                r.buyerId === sel.value.buyerId && r.catalogueId === sel.value.catalogueId
+                  ? (sel.prev ? [sel.prev] : []) : [r]),
+            }) as never))
+        }
+      }
+    }
+    for (const [key, item] of settings) {
+      try { await post(`/api/settings/${key}`, { value: item.value }) } catch (err) {
+        if (classifyError(err) === 'transient') { settingQueue.set(key, item); hold(err) }
+        else {
+          reject(err instanceof ApiError ? err.message : 'The server refused the change', () =>
+            hydrateStore(() => ({ [key]: item.prev }) as never))
+        }
+      }
+    }
   } finally {
     inFlight = false
-    if (queue.length && !timer) schedule()
+    if (transient) {
+      /* Wait, with back-off, instead of hammering a server that is down or
+         rate-limiting: the next attempt is later, never sooner (FB-054). */
+      setStatus({ pending: pendingCount(), failed: transient })
+      attempt += 1
+      scheduleRetry()
+    } else {
+      attempt = 0
+      setStatus({ pending: pendingCount(), failed: null, savedAt: new Date().toISOString() })
+      if (pendingCount() && !timer) schedule()
+    }
   }
 }
 
 function schedule() {
   if (timer) clearTimeout(timer)
   timer = setTimeout(() => { timer = null; void flush() }, 120)
+}
+
+function scheduleRetry() {
+  if (timer) clearTimeout(timer)
+  timer = setTimeout(() => { timer = null; void flush() }, backoffDelay(attempt - 1))
 }
 
 /* ------------------------------ the wiring -------------------------------- */
@@ -207,27 +240,37 @@ export function startPersistence(): () => void {
        those would send every row straight back. `hydrating` is set around those
        updates by the api hooks. */
     if (!hydrating) {
+      const role = String(state.role ?? 'guest')
       for (const slice of Object.keys(ENTITY_OF_SLICE)) {
-        const ops = diffSlice(slice, previous[slice] as Row[], state[slice] as Row[])
+        if (isReadOnlyFor(slice, role)) continue
+        const ops = diffSlice(slice, ENTITY_OF_SLICE[slice], previous[slice] as Row[], state[slice] as Row[])
         if (ops.length) queue.push(...ops)
       }
-      /* Wallets and selections have shapes the row diff cannot express. */
-      const beforeWallets = (previous.wallets ?? []) as Row[]
-      for (const w of (state.wallets ?? []) as Row[]) {
-        if (!beforeWallets.includes(w)) walletQueue.set(String(w.userId), w)
-      }
-      const beforeSelections = (previous.selections ?? []) as Row[]
-      for (const s of (state.selections ?? []) as Row[]) {
-        if (!beforeSelections.includes(s)) {
-          selectionQueue.set(`${s.buyerId}|${s.catalogueId}`, s)
+      /* Wallets and selections have shapes the row diff cannot express. The
+         server owns every wallet except the Finance desk's own bookings. */
+      if (!isReadOnlyFor('wallets', role)) {
+        const beforeWallets = (previous.wallets ?? []) as Row[]
+        for (const w of (state.wallets ?? []) as Row[]) {
+          if (!beforeWallets.includes(w)) walletQueue.set(String(w.userId), w)
         }
       }
-      for (const key of SETTING_SLICES) {
-        if (previous[key] !== state[key] && state[key] !== undefined) {
-          settingQueue.set(key, state[key])
+      if (role !== 'guest' && role !== 'guest1' && role !== 'guest_buyer') {
+        const beforeSelections = (previous.selections ?? []) as Row[]
+        for (const sel of (state.selections ?? []) as Row[]) {
+          if (!beforeSelections.includes(sel)) {
+            const key = `${sel.buyerId}|${sel.catalogueId}`
+            const prev = selectionQueue.get(key)?.prev
+              ?? beforeSelections.find((b) => b.buyerId === sel.buyerId && b.catalogueId === sel.catalogueId)
+            selectionQueue.set(key, { value: sel, prev })
+          }
+        }
+        for (const key of SETTING_SLICES) {
+          if (previous[key] !== state[key] && state[key] !== undefined) {
+            settingQueue.set(key, { value: state[key], prev: settingQueue.get(key)?.prev ?? previous[key] })
+          }
         }
       }
-      if (queue.length || walletQueue.size || selectionQueue.size || settingQueue.size) schedule()
+      if (pendingCount()) schedule()
     }
     previous = state
   })
@@ -298,9 +341,11 @@ export function usePersistStatus(): Status {
    the three callers each spread a different server-shaped object into the store,
    and typing them properly means duplicating the server's DTOs here. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function postJson(path: string, body: unknown): Promise<{ ok: boolean; data: any }> {
+async function postJson(
+  path: string, body: unknown, headers?: Record<string, string>,
+): Promise<{ ok: boolean; data: any }> {
   try {
-    return { ok: true, data: await apiPost<unknown>(path, body) }
+    return { ok: true, data: await apiPost<unknown>(path, body, undefined, headers) }
   } catch (err) {
     /* A rejection here is usually the server disagreeing on the merits — a bid
        that lost a race, EMD over the balance — and the caller rolls the
@@ -322,7 +367,8 @@ export function installServerActions(): void {
   const localFundEmd = store.fundEmd as (
     catalogueId: string, lotIds: string[], method: string,
   ) => boolean
-  const toast = store.pushToast as (t: { tone?: string; label: string }) => void
+  const pushToast = store.pushToast as (t: { kind: string; title: string; body?: string }) => void
+  const refuse = (title: string, body?: string) => pushToast?.({ kind: 'danger', title, body })
 
   const placeBid = (lotId: string, rate: number, bidderId?: string, type = 'manual') => {
     const before = useStore.getState()
@@ -348,7 +394,7 @@ export function installServerActions(): void {
         bids: s.bids.filter((b) => priorBidIds.has(b.id)),
         lots: s.lots.map((l) => (l.id === lotId && priorLot ? priorLot : l)),
       }))
-      toast?.({ tone: 'danger', label: data.message ?? 'Your bid was not accepted' })
+      refuse('Your bid was not accepted', data.message)
     })
 
     return local
@@ -364,12 +410,20 @@ export function installServerActions(): void {
     const ok = localFundEmd(catalogueId, lotIds, method)
     if (!ok || !me) return ok
 
-    void postJson('/api/emd/fund', { buyerId: me, catalogueId, lotIds, method })
+    /* One key per user action: a retry of this request cannot lock the money twice. */
+    const key = `emd-${crypto.randomUUID()}`
+    void postJson('/api/emd/fund', { buyerId: me, catalogueId, lotIds, method }, { 'Idempotency-Key': key })
       .then(({ ok: accepted, data }) => {
         if (accepted) {
+          const held = new Set<string>([...(data.funded ?? []), ...(data.skipped ?? [])])
           hydrateStore((s) => ({
             wallets: s.wallets.map((w) =>
               w.userId === me ? { ...w, balance: data.wallet.balance, emdLocked: data.wallet.emdLocked } : w),
+            /* The server decides which lots are funded; mirror exactly that. */
+            selections: s.selections.map((sel) =>
+              sel.buyerId === me && sel.catalogueId === catalogueId
+                ? { ...sel, emdFundedLotIds: [...new Set([...sel.emdFundedLotIds.filter((id) => !lotIds.includes(id)), ...[...held].filter((id) => lotIds.includes(id))])] }
+                : sel),
           }))
           return
         }
@@ -379,7 +433,7 @@ export function installServerActions(): void {
             sel.buyerId === me && sel.catalogueId === catalogueId && priorSelection
               ? priorSelection : sel),
         }))
-        toast?.({ tone: 'danger', label: data.message ?? 'EMD could not be funded' })
+        refuse('EMD could not be funded', data.message)
       })
 
     return ok

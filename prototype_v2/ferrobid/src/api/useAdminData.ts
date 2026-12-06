@@ -21,6 +21,7 @@
 import { useEffect, useState } from 'react'
 import { apiGet, ApiError } from './client'
 import { hydrateStore } from './persist'
+import { extrasUpdate } from './hydrateExtras'
 import type { User } from '../types'
 
 export type AdminDataState = { loading: boolean; error: string | null; source: 'api' | 'seed' }
@@ -66,7 +67,7 @@ function usePlatformData(path: string, whatFailed: string): AdminDataState {
     const ac = new AbortController()
     apiGet<Record<string, unknown>>(path, ac.signal)
       .then((d) => {
-        hydrateStore((s) => applyCommon(d, s.users) as never)
+        hydrateStore((s) => ({ ...applyCommon(d, s.users), ...extrasUpdate(d as never, s) }) as never)
         setState({ loading: false, error: null, source: 'api' })
       })
       .catch((err: unknown) => {

@@ -18,9 +18,10 @@ import { useEffect, useState } from 'react'
 import { useStore } from '../store/store'
 import { apiGet, ApiError } from './client'
 import { hydrateStore } from './persist'
+import { extrasUpdate } from './hydrateExtras'
 import type {
   Bid, Catalogue, CommissionSettlement, CompanyBankAccount, FinanceConfig,
-  InspectionReport, Lot, User,
+  InspectionReport, Lot, User, Dispute, BankAccount, WithdrawalRequest, RefundRequest, Wallet,
 } from '../types'
 
 interface SellerPayload {
@@ -34,6 +35,11 @@ interface SellerPayload {
   companyBankAccounts: CompanyBankAccount[]
   financeConfig: FinanceConfig | null
   users: Partial<User>[]
+  disputes?: Dispute[]
+  bankAccounts?: BankAccount[]
+  withdrawalRequests?: WithdrawalRequest[]
+  refundRequests?: RefundRequest[]
+  wallets?: Wallet[]
 }
 
 function mergeById<T extends { id: string }>(seeded: T[], incoming: Partial<T>[]): T[] {
@@ -68,6 +74,14 @@ export function useSellerData(): SellerDataState {
           lots: replaceOwned(s.lots, d.lots, (l) => l.sellerId === sellerId),
           commissionSettlements: replaceOwned(
             s.commissionSettlements, d.commissionSettlements, (c) => c.sellerId === sellerId),
+
+          ...extrasUpdate(d as never, s),
+          /* the seller's own tickets, payout accounts, withdrawals, refunds and wallet (FB-044) */
+          ...(d.disputes ? { disputes: replaceOwned(s.disputes, d.disputes, (r) => r.userId === sellerId) } : {}),
+          ...(d.bankAccounts ? { bankAccounts: replaceOwned(s.bankAccounts, d.bankAccounts, (r) => r.userId === sellerId) } : {}),
+          ...(d.withdrawalRequests ? { withdrawalRequests: replaceOwned(s.withdrawalRequests, d.withdrawalRequests, (r) => r.userId === sellerId) } : {}),
+          ...(d.refundRequests ? { refundRequests: replaceOwned(s.refundRequests, d.refundRequests, (r) => r.userId === sellerId) } : {}),
+          ...(d.wallets ? { wallets: replaceOwned(s.wallets, d.wallets, (w) => w.userId === sellerId) } : {}),
 
           /* shared reference data */
           catalogues: mergeById(s.catalogues, d.catalogues),

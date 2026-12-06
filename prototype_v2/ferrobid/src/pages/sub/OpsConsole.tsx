@@ -276,6 +276,7 @@ export default function OpsConsole() {
                   </div>
                   <Select
                     className="w-44"
+                    aria-label={`Assign ${c.code} to a field executive`}
                     value={assigning[c.id] ?? ''}
                     onChange={(e) => setAssigning((prev) => ({ ...prev, [c.id]: e.target.value }))}>
                     <option value="">Assign to…</option>

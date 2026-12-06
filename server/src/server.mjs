@@ -25,6 +25,7 @@ import { formatIst } from './time.mjs'
 
 import { getHomeData } from './api/home.mjs'
 import { getBuyerData } from './api/buyer.mjs'
+import { loadMyNotifications, loadOwnMoneyAndSupport } from './api/platform.mjs'
 import { getSellerData } from './api/seller.mjs'
 import { getFieldData } from './api/field.mjs'
 import { getExecData } from './api/exec.mjs'
@@ -222,7 +223,7 @@ app.get('/api/buyer/:buyerId',
   route(async (req, res) => {
     const data = await getBuyerData(req.params.buyerId)
     if (!data) return res.status(404).json({ error: 'not_found', message: 'No such user' })
-    res.json(data)
+    res.json({ ...data, refundRequests: (await loadOwnMoneyAndSupport(req.params.buyerId)).refundRequests })
   }))
 
 app.get('/api/seller/:sellerId',
@@ -230,7 +231,11 @@ app.get('/api/seller/:sellerId',
   route(async (req, res) => {
     const data = await getSellerData(req.params.sellerId)
     if (!data) return res.status(404).json({ error: 'not_found', message: 'No such user' })
-    res.json(data)
+    res.json({
+      ...data,
+      notifications: await loadMyNotifications(req.params.sellerId),
+      ...(await loadOwnMoneyAndSupport(req.params.sellerId)),
+    })
   }))
 
 app.get('/api/field/:userId',
@@ -238,34 +243,37 @@ app.get('/api/field/:userId',
   route(async (req, res) => {
     const data = await getFieldData(req.params.userId)
     if (!data) return res.status(404).json({ error: 'not_found', message: 'No such user' })
-    res.json(data)
+    res.json({ ...data, notifications: await loadMyNotifications(req.params.userId) })
   }))
 
 /* No :userId — the Operation Manager's scope is the whole pipeline, not a
    subset keyed on who is asking. Which is exactly why the role check matters:
    there is no ownership to fall back on. */
-app.get('/api/exec', requireRole('exec_manager', ADMIN_ROLES), route(async (_req, res) => {
-  res.json(await getExecData())
+/* Every desk also receives the signed-in user's own notifications (FB-045). */
+const withMine = async (req, data) => ({ ...data, notifications: await loadMyNotifications(req.auth.userId) })
+
+app.get('/api/exec', requireRole('exec_manager', ADMIN_ROLES), route(async (req, res) => {
+  res.json(await withMine(req, await getExecData()))
 }))
 
-app.get('/api/auction', requireRole(AUCTION_CONTROL_ROLES), route(async (_req, res) => {
-  res.json(await getAuctionData())
+app.get('/api/auction', requireRole(AUCTION_CONTROL_ROLES), route(async (req, res) => {
+  res.json(await withMine(req, await getAuctionData()))
 }))
 
-app.get('/api/finance', requireRole('finance_admin', 'ceo', ADMIN_ROLES), route(async (_req, res) => {
-  res.json(await getFinanceData())
+app.get('/api/finance', requireRole('finance_admin', 'ceo', ADMIN_ROLES), route(async (req, res) => {
+  res.json(await withMine(req, await getFinanceData()))
 }))
 
-app.get('/api/sub', requireRole(ADMIN_ROLES), route(async (_req, res) => {
-  res.json(await getSubAdminData())
+app.get('/api/sub', requireRole(ADMIN_ROLES), route(async (req, res) => {
+  res.json(await withMine(req, await getSubAdminData()))
 }))
 
-app.get('/api/admin', requireRole('super_admin'), route(async (_req, res) => {
-  res.json(await getSuperAdminData())
+app.get('/api/admin', requireRole('super_admin'), route(async (req, res) => {
+  res.json(await withMine(req, await getSuperAdminData()))
 }))
 
-app.get('/api/ceo', requireRole(CEO_ROLES), route(async (_req, res) => {
-  res.json(await getCeoData())
+app.get('/api/ceo', requireRole(CEO_ROLES), route(async (req, res) => {
+  res.json(await withMine(req, await getCeoData()))
 }))
 
 /* ================================ writes ================================== */

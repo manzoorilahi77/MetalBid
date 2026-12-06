@@ -47,6 +47,7 @@ export default function AuctionDetail() {
   const inspectionSlots = useStore((s) => s.inspectionSlots)
   const announcements = useStore((s) => s.announcements)
   const guest = useGuestGate()
+  const serverStatus = useStore((s) => s.serverStatus)
 
   const [tab, setTab] = useState<TabKey>('lots')
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
@@ -75,7 +76,13 @@ export default function AuctionDetail() {
   }, [catLots, filters, summary.lotIds])
 
   if (!cat) {
-    return <Page><EmptyState title="Catalogue not found" body="It may have been removed in this demo session." action={<Link to={browseHref}><Button variant="secondary">Back to {browseLabel.toLowerCase()}</Button></Link>} /></Page>
+    if (serverStatus === 'checking') {
+      return <Page><div role="status" aria-busy="true"><EmptyState asHeading title="Loading catalogue…" body="Fetching the latest listing." /></div></Page>
+    }
+    if (serverStatus === 'offline') {
+      return <Page><EmptyState asHeading title="Can't reach the server" body="The catalogue could not be loaded. Check your connection; this page retries on its own." action={<Link to={browseHref}><Button variant="secondary">Back to {browseLabel.toLowerCase()}</Button></Link>} /></Page>
+    }
+    return <Page><EmptyState asHeading title="Catalogue not found" body="It may have been removed in this demo session." action={<Link to={browseHref}><Button variant="secondary">Back to {browseLabel.toLowerCase()}</Button></Link>} /></Page>
   }
 
   const totalEmd = catLots.reduce((sum, l) => sum + l.preBidEmd, 0)
@@ -183,7 +190,7 @@ export default function AuctionDetail() {
               </Button>
               {accepted
                 ? <Chip tone="success" className="h-10 px-4"><Check size={12} /> T&C accepted · {termsAccepted[cat.id]}</Chip>
-                : <Button variant="steel" size="md" onClick={() => { if (guest.block('terms')) return; setTermsOpen(true) }}><ScrollText size={14} /> Accept Terms & Conditions</Button>}
+                : (terms || guest.isGuest) && <Button variant="steel" size="md" onClick={() => { if (guest.block('terms')) return; setTermsOpen(true) }}><ScrollText size={14} /> Accept Terms & Conditions</Button>}
             </div>
           </div>
         </div>

@@ -147,7 +147,7 @@ export default function CreateLot() {
             <span className="block text-[13px] font-semibold mb-2">Photos <span className="text-ink-faint font-normal">(our inspector re-shoots officially)</span></span>
             <div className="grid grid-cols-4 gap-2 max-w-md">
               {photos.map((p, i) => (
-                <button key={i} onClick={() => setPhotos(photos.map((x, j) => (j === i ? true : x)))}
+                <button key={i} type="button" aria-label={p ? `Photo ${i + 1} added` : `Add photo ${i + 1}`} onClick={() => setPhotos(photos.map((x, j) => (j === i ? true : x)))}
                   className={cx('aspect-square rounded-xl border-2 border-dashed grid place-items-center transition-colors',
                     p ? 'border-success bg-success-soft text-success' : 'border-line-strong text-ink-faint hover:border-ember/50 hover:text-ember')}>
                   {p ? <Check size={20} /> : <Camera size={20} />}

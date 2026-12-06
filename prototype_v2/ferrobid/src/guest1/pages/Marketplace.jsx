@@ -226,7 +226,7 @@ export const Marketplace = () => {
           >
             <div className="filter-header">
               <h3>Filters</h3>
-              <button className="btn-text filter-reset" onClick={resetAll}>
+              <button className="btn-text filter-reset" onClick={resetAll} disabled={activeChips.length === 0 && sort === 'ending'}>
                 <RotateCcw size={13} /> Reset
               </button>
             </div>
@@ -256,7 +256,7 @@ export const Marketplace = () => {
 
             <div className="filter-section" style={{ marginBottom: 0 }}>
               <h4>Location</h4>
-              <select className="filter-select w-full" value={stateFilter} onChange={(e) => setStateFilter(e.target.value)}>
+              <select className="filter-select w-full" aria-label="Filter by state" value={stateFilter} onChange={(e) => setStateFilter(e.target.value)}>
                 {STATES.map((s) => (
                   <option key={s}>{s}</option>
                 ))}
@@ -265,7 +265,7 @@ export const Marketplace = () => {
           </motion.aside>
 
           {/* Main Content */}
-          <main className="marketplace-content">
+          <div className="marketplace-content">
             <div className="marketplace-top-controls">
               <div className="search-bar-expanded">
                 <Search size={18} className="search-icon" />
@@ -283,7 +283,7 @@ export const Marketplace = () => {
               </div>
               <div className="sort-control">
                 <span className="text-muted text-sm">Sort by:</span>
-                <select className="filter-select" value={sort} onChange={(e) => setSort(e.target.value)}>
+                <select className="filter-select" aria-label="Sort lots" value={sort} onChange={(e) => setSort(e.target.value)}>
                   <option value="ending">Ending Soonest</option>
                   <option value="recent">Recently Added</option>
                   <option value="priceLow">Price: Low to High</option>
@@ -378,6 +378,8 @@ export const Marketplace = () => {
                     <button
                       key={p}
                       className={`page-btn page-num ${p === currentPage ? 'active' : ''}`}
+                      aria-label={`Page ${p}`}
+                      aria-current={p === currentPage ? 'page' : undefined}
                       onClick={() => goPage(p)}
                     >
                       {p}
@@ -403,7 +405,7 @@ export const Marketplace = () => {
                 </button>
               </motion.div>
             )}
-          </main>
+          </div>
         </div>
       </div>
 

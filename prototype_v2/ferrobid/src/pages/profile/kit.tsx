@@ -15,7 +15,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, ChevronRight, Copy } from 'lucide-react'
-import { Avatar, cx } from '../../components/ui'
+import { Avatar, ToggleNameContext, cx } from '../../components/ui'
+import { copyText } from '../../lib/clipboard'
 import type { Role } from '../../types'
 
 /* --------------------------------- accent ---------------------------------- */
@@ -159,16 +160,17 @@ export function IdentityPlate({
   onJumpToGap: (id: string) => void
   clearance: { label: string; value: string; note: string; tone: 'success' | 'warning' | 'danger' }
 }) {
-  const [copied, setCopied] = useState(false)
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const copied = copyState === 'copied'
   const timer = useRef<number | undefined>(undefined)
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
-  const copy = () => {
-    navigator.clipboard?.writeText(idValue)
-    setCopied(true)
+  const copy = async () => {
+    const ok = await copyText(idValue)
+    setCopyState(ok ? 'copied' : 'failed')
     window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setCopied(false), 1600)
+    timer.current = window.setTimeout(() => setCopyState('idle'), 1600)
   }
 
   const clearanceTone = {
@@ -214,6 +216,9 @@ export function IdentityPlate({
               className={cx('size-8 shrink-0 rounded-lg grid place-items-center border border-line-strong bg-surface text-ink-muted hover:text-ink hover:border-ink/35 transition-colors', focusRing)}>
               {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
             </button>
+            <span role="status" className={cx('text-xs font-semibold', copyState === 'failed' ? 'text-danger' : 'text-success', copyState === 'idle' && 'sr-only')}>
+              {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Could not copy' : ''}
+            </span>
           </div>
           <p className="text-[13px] text-ink-muted mt-3 max-w-md leading-relaxed">{idNote}</p>
         </div>
@@ -392,7 +397,11 @@ export function Row({ icon, label, desc, control, onClick }: {
           {desc && <div className="text-[13px] text-ink-muted mt-0.5 leading-relaxed">{desc}</div>}
         </div>
       </div>
-      {control && <div className="shrink-0">{control}</div>}
+      {control && (
+        <div className="shrink-0">
+          <ToggleNameContext.Provider value={typeof label === 'string' ? label : undefined}>{control}</ToggleNameContext.Provider>
+        </div>
+      )}
     </>
   )
   const cls = 'flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-t border-line'

@@ -51,8 +51,23 @@ describe('guest CatalogueDetail with the public API payload shape', () => {
     expect(renderCatalogue(catId)).not.toContain('NaN')
   })
 
-  it('still shows a clear not-found message for an unknown id', () => {
-    expect(renderCatalogue('cat-nope')).toContain('Catalogue not found')
+  it('shows a loading state, not "not found", until the server has answered', () => {
+    useStore.getInitialState().serverStatus = 'checking'
+    const html = renderCatalogue('cat-nope')
+    expect(html).toContain('Loading catalogue')
+    expect(html).not.toContain('Catalogue not found')
+  })
+
+  it('says the server is unreachable when it is offline', () => {
+    useStore.getInitialState().serverStatus = 'offline'
+    expect(renderCatalogue('cat-nope')).toContain("Can&#x27;t reach the server")
+  })
+
+  it('shows a clear not-found message for an unknown id once data has loaded', () => {
+    useStore.getInitialState().serverStatus = 'connected'
+    const html = renderCatalogue('cat-nope')
+    expect(html).toContain('Catalogue not found')
+    expect(html).toContain('<h1')
   })
 })
 

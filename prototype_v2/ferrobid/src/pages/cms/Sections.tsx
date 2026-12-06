@@ -88,7 +88,7 @@ export default function CmsSections() {
         title="Portal sections"
         sub="Every section on every page, and whether it is switched on. Sections that carry another role's record stay visible; sections that carry ours can be turned off without a release."
         actions={
-          <button onClick={reload} className="text-sm font-semibold text-steel hover:underline inline-flex items-center gap-1.5">
+          <button onClick={reload} disabled={loading} className="text-sm font-semibold text-steel hover:underline inline-flex items-center gap-1.5 disabled:opacity-50 disabled:no-underline">
             <RefreshCw size={14} /> Refresh
           </button>
         }

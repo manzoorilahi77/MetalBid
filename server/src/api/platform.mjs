@@ -312,3 +312,84 @@ export async function loadSettings() {
     ceoDelegation: of('ceoDelegation'),
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Records every signed-in user owns, whatever their role (FB-044 / FB-045).
+
+   A seller raises disputes, registers payout accounts, requests withdrawals and
+   gets notifications exactly like a buyer, and a finance or auction user gets
+   notifications too. Before these were returned the screens showed an empty
+   list after every reload and the rows looked lost.
+--------------------------------------------------------------------------- */
+
+/** This user's notifications, plus the broadcasts addressed to everyone. */
+export async function loadMyNotifications(userId) {
+  const rows = await query(
+    `SELECT id, user_id, kind, title, body, at, is_read, href
+       FROM notifications WHERE user_id = ? OR user_id IS NULL ORDER BY at DESC LIMIT 300`, [userId])
+  return rows.map((n) => ({
+    id: n.id, userId: n.user_id, kind: n.kind, title: n.title, body: n.body,
+    at: iso(n.at), read: !!n.is_read, href: n.href ?? undefined,
+  }))
+}
+
+/** Tickets, payout accounts, withdrawals, refunds and wallet of one user. */
+export async function loadOwnMoneyAndSupport(userId) {
+  const disputes = await query(
+    `SELECT id, user_id, subject, category, lot_id, status, created_at, messages,
+            assigned_to_id, outcome, resolution, resolved_at, resolved_by_id, refund_id
+       FROM disputes WHERE user_id = ? ORDER BY created_at DESC`, [userId])
+  const bankAccounts = await query(
+    `SELECT id, user_id, bank_name, ifsc, account_holder_name, last4, account_number_masked,
+            status, rejection_reason, created_at FROM bank_accounts WHERE user_id = ?`, [userId])
+  const withdrawals = await query(
+    `SELECT id, user_id, amount, bank_account_id, ref, status, reason, requested_at,
+            decided_at, reviewed_by, reviewed_at, processed_by
+       FROM withdrawal_requests WHERE user_id = ? ORDER BY requested_at DESC`, [userId])
+  const refunds = await query(
+    `SELECT id, user_id, amount, source, reason, lot_id, catalogue_id, dispute_id, status,
+            raised_by, raised_at, decided_by, decided_at, decision_note, processed_by, processed_at
+       FROM refund_requests WHERE user_id = ? ORDER BY raised_at DESC`, [userId])
+  const [wallet] = await query('SELECT user_id, balance, emd_locked FROM wallets WHERE user_id = ?', [userId])
+  const ledger = wallet ? await query(
+    `SELECT id, at, type, amount, ref, lot_id, catalogue_id, note
+       FROM wallet_ledger WHERE user_id = ? ORDER BY at DESC`, [userId]) : []
+  return {
+    disputes: disputes.map((d) => ({
+      id: d.id, userId: d.user_id, subject: d.subject, category: d.category,
+      lotId: d.lot_id ?? undefined, status: d.status, createdAt: iso(d.created_at),
+      messages: d.messages ?? [], assignedToId: d.assigned_to_id ?? undefined,
+      outcome: d.outcome ?? undefined, resolution: d.resolution ?? undefined,
+      resolvedAt: iso(d.resolved_at) ?? undefined, resolvedById: d.resolved_by_id ?? undefined,
+      refundId: d.refund_id ?? undefined,
+    })),
+    bankAccounts: bankAccounts.map((a) => ({
+      id: a.id, userId: a.user_id, bankName: a.bank_name, ifsc: a.ifsc,
+      accountHolderName: a.account_holder_name, last4: a.last4,
+      accountNumberMasked: a.account_number_masked, status: a.status,
+      rejectionReason: a.rejection_reason ?? undefined, createdAt: iso(a.created_at),
+    })),
+    withdrawalRequests: withdrawals.map((w) => ({
+      id: w.id, userId: w.user_id, amount: num(w.amount), bankAccountId: w.bank_account_id,
+      ref: w.ref, status: w.status, reason: w.reason ?? undefined,
+      requestedAt: iso(w.requested_at), decidedAt: iso(w.decided_at) ?? undefined,
+      reviewedBy: w.reviewed_by ?? undefined, reviewedAt: iso(w.reviewed_at) ?? undefined,
+      processedBy: w.processed_by ?? undefined,
+    })),
+    refundRequests: refunds.map((r) => ({
+      id: r.id, userId: r.user_id, amount: num(r.amount), source: r.source, reason: r.reason,
+      lotId: r.lot_id ?? undefined, catalogueId: r.catalogue_id ?? undefined,
+      disputeId: r.dispute_id ?? undefined, status: r.status, raisedBy: r.raised_by,
+      raisedAt: iso(r.raised_at), decidedBy: r.decided_by ?? undefined,
+      decidedAt: iso(r.decided_at) ?? undefined, decisionNote: r.decision_note ?? undefined,
+      processedBy: r.processed_by ?? undefined, processedAt: iso(r.processed_at) ?? undefined,
+    })),
+    wallets: wallet ? [{
+      userId, balance: num(wallet.balance), emdLocked: num(wallet.emd_locked),
+      ledger: ledger.map((e) => ({
+        id: e.id, at: iso(e.at), type: e.type, amount: num(e.amount), ref: e.ref,
+        lotId: e.lot_id ?? undefined, catalogueId: e.catalogue_id ?? undefined, note: e.note,
+      })),
+    }] : [],
+  }
+}

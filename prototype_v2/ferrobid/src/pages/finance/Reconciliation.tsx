@@ -25,7 +25,7 @@ import { Button, Chip, EmptyState, Field, Input, Modal, PageHeader, Textarea, cx
 import { useStore } from '../../store/store'
 import { inr, inrCompact, num, fmtDateTime, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
-import { Ageing, MoneyStat, QueueStrip, ScopeNote, SectionTitle } from '../shared/finance'
+import { Ageing, MoneyStat, QueueStrip, ScopeNote, SectionTitle, useFinanceScope } from '../shared/finance'
 import type { BankStatementLine } from '../../types'
 
 type Tab = 'unmatched' | 'breaks' | 'matched'
@@ -43,6 +43,7 @@ function MatchModal({ line, onClose }: { line: BankStatementLine | null; onClose
   const catalogues = useStore((s) => s.catalogues)
   const matchBankLine = useStore((s) => s.matchBankLine)
   const pushToast = useStore((s) => s.pushToast)
+  const { canExecute } = useFinanceScope()
 
   const [picked, setPicked] = useState<{ id: string; kind: BankStatementLine['matchedKind']; label: string } | null>(null)
 
@@ -78,6 +79,7 @@ function MatchModal({ line, onClose }: { line: BankStatementLine | null; onClose
 
   const submit = () => {
     if (!picked) return
+    if (!canExecute) { pushToast({ kind: 'warning', title: 'Read-only', body: 'Only the Finance Administrator can match a statement line.' }); return }
     matchBankLine(line.id, picked.id, picked.kind)
     pushToast({ kind: 'success', title: 'Line matched', body: `${inr(line.amount)} tied to ${picked.label}.` })
     setPicked(null); onClose()
@@ -154,6 +156,8 @@ export default function Reconciliation() {
   const escalate = useStore((s) => s.escalateBankBreak)
   const unmatch = useStore((s) => s.unmatchBankLine)
   const pushToast = useStore((s) => s.pushToast)
+  const { canExecute } = useFinanceScope()
+  const refuse = (what: string) => pushToast({ kind: 'warning', title: 'Read-only', body: `Only the Finance Administrator can ${what}.` })
 
   const [tab, setTab] = useState<Tab>('unmatched')
   const [q, setQ] = useState('')
@@ -185,6 +189,7 @@ export default function Reconciliation() {
 
   const doFlag = () => {
     if (!flagging) return
+    if (!canExecute) { refuse('record a break'); return }
     flagBreak(flagging.id, note.trim())
     pushToast({ kind: 'info', title: 'Break recorded', body: 'It stays on the list with your explanation until it is resolved or escalated.' })
     setFlagging(null); setNote('')
@@ -292,11 +297,12 @@ export default function Reconciliation() {
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {l.status === 'matched' ? (
-                    <Button size="sm" variant="ghost" onClick={() => unmatch(l.id)} title="Reverse this match"><Undo2 size={13} /> Unmatch</Button>
+                    <Button size="sm" variant="ghost" onClick={() => { if (!canExecute) { refuse('reverse a match'); return } unmatch(l.id) }} title="Reverse this match"><Undo2 size={13} /> Unmatch</Button>
                   ) : (
                     <>
                       {l.status === 'break' && !l.escalated && (
                         <Button size="sm" variant="danger" onClick={() => {
+                          if (!canExecute) { refuse('escalate a break'); return }
                           escalate(l.id)
                           pushToast({ kind: 'warning', title: 'Break escalated', body: 'The Super Admin has been notified and it is on the audit trail at critical severity.' })
                         }}>

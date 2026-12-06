@@ -10,6 +10,7 @@
 import { useEffect, useState } from 'react'
 import { apiGet, ApiError } from './client'
 import { hydrateStore } from './persist'
+import { extrasUpdate } from './hydrateExtras'
 import type {
   AuditEvent, BankAccount, BankStatementLine, BuyerLotSelection, Catalogue,
   CeoApprovalRequest, CommissionSettlement, CompanyBankAccount, DeliveryOrder, DepositClaim,
@@ -59,6 +60,7 @@ export function useFinanceData(): FinanceDataState {
     apiGet<FinancePayload>('/api/finance', ac.signal)
       .then((d) => {
         hydrateStore((s) => ({
+          ...extrasUpdate(d as never, s),
           catalogues: d.catalogues,
           lots: d.lots,
           deliveryOrders: d.deliveryOrders,

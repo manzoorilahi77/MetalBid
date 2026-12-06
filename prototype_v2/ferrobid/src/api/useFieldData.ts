@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react'
 import { useStore } from '../store/store'
 import { apiGet, ApiError } from './client'
 import { hydrateStore } from './persist'
+import { extrasUpdate } from './hydrateExtras'
 import type { Catalogue, InspectionReport, Lot, User } from '../types'
 
 interface FieldPayload {
@@ -49,6 +50,7 @@ export function useFieldData(): FieldDataState {
     apiGet<FieldPayload>(`/api/field/${encodeURIComponent(userId)}`, ac.signal)
       .then((d) => {
         hydrateStore((s) => ({
+          ...extrasUpdate(d as never, s),
           catalogues: mergeById(s.catalogues, d.catalogues),
           lots: mergeById(s.lots, d.lots),
           inspectionReports: mergeById(s.inspectionReports, d.inspectionReports),

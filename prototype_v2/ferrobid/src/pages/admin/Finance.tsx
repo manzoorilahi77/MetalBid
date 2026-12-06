@@ -174,7 +174,7 @@ export default function Finance() {
                 <div className="text-sm font-semibold">Show 194Q TDS note on invoices</div>
                 <div className="text-xs text-ink-faint">buyer-side TDS declaration reminder</div>
               </div>
-              <Toggle checked={tdsNote} onChange={setTdsNote} />
+              <Toggle checked={tdsNote} onChange={setTdsNote} ariaLabel="Show 194Q TDS note on invoices" />
             </div>
           </div>
           <div className={groupCls}>

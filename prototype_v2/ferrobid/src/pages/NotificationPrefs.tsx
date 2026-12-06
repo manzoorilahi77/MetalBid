@@ -31,7 +31,7 @@ function PrefRow({ label, desc, checked, onChange }: {
         <div className="text-sm font-semibold text-ink">{label}</div>
         <div className="text-xs text-ink-muted mt-0.5">{desc}</div>
       </div>
-      <Toggle checked={checked} onChange={onChange} />
+      <Toggle checked={checked} onChange={onChange} ariaLabel={label} />
     </div>
   )
 }
@@ -111,7 +111,7 @@ export default function NotificationPrefs() {
                 </Field>
               )}
             </div>
-            <Toggle checked={prefs.closingSoon} onChange={setPref('closingSoon')} />
+            <Toggle checked={prefs.closingSoon} onChange={setPref('closingSoon')} ariaLabel="Closing-soon reminder" />
           </div>
           <PrefRow
             label="New catalogue in followed categories"

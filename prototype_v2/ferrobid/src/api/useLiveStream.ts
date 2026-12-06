@@ -39,10 +39,12 @@ interface BidPlacedEvent {
   type: 'bid.placed'
   lotId: string
   catalogueId: string
-  currentRate: number
-  bidCount: number
-  endsAt: string | null
-  extended: boolean
+  /* A sealed tender announces no rate or count: `sealed` stands in for them. */
+  currentRate?: number
+  bidCount?: number
+  endsAt?: string | null
+  extended?: boolean
+  sealed?: boolean
 }
 
 interface CatalogueEvent {
@@ -75,14 +77,11 @@ export function useLiveStream(catalogueId?: string): void {
       try { event = JSON.parse(raw.data) } catch { return }
 
       if (event.type === 'bid.placed') {
+        const { lotId, currentRate, bidCount, endsAt } = event
+        if (event.sealed || currentRate === undefined || bidCount === undefined) return
         hydrateStore((s: { lots: Lot[] }) => ({
-          lots: s.lots.map((l) => (l.id === event.lotId
-            ? {
-                ...l,
-                currentRate: event.currentRate,
-                bidCount: event.bidCount,
-                endsAt: event.endsAt ?? l.endsAt,
-              }
+          lots: s.lots.map((l) => (l.id === lotId
+            ? { ...l, currentRate, bidCount, endsAt: endsAt ?? l.endsAt }
             : l)),
         }))
         return

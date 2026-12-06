@@ -19,6 +19,7 @@
 import { useEffect, useState } from 'react'
 import { apiGet, ApiError } from './client'
 import { hydrateStore } from './persist'
+import { extrasUpdate } from './hydrateExtras'
 import type { Catalogue, DeliveryOrder, InspectionReport, Lot, TermsSet, User } from '../types'
 
 interface ExecPayload {
@@ -50,6 +51,7 @@ export function useExecData(): ExecDataState {
     apiGet<ExecPayload>('/api/exec', ac.signal)
       .then((d) => {
         hydrateStore((s) => ({
+          ...extrasUpdate(d as never, s),
           /* authoritative — the endpoint returns the complete set of each */
           catalogues: d.catalogues,
           lots: d.lots,

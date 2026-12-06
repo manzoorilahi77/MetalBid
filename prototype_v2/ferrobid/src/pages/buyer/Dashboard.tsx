@@ -155,7 +155,7 @@ function DashboardCalendar({ events }: { events: CalEvent[] }) {
                   const isSel = active.key === k && active.hour === h
                   return (
                     <button key={k} type="button" disabled={!has}
-                      aria-label={has ? `${list.length} on ${day.label} at ${h}` : undefined}
+                      aria-label={has ? `${list.length} on ${day.label} at ${h}` : `No auctions on ${day.label} at ${h}`}
                       onClick={() => setPicked({ key: k, label: day.label, weekday: day.weekday, hour: h })}
                       className={cx('h-[38px] flex items-center justify-center border-r border-r-line-strong border-b border-b-line-strong transition-colors',
                         has ? 'cursor-pointer hover:bg-ember-soft/60' : 'cursor-default',

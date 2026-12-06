@@ -326,6 +326,7 @@
   align-items: center;
   gap: 5px;
 }
+.filter-reset:disabled { opacity: 0.45; cursor: default; }
 .filter-select {
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -1592,3 +1593,7 @@
   .tstm-actions { flex-direction: column-reverse; align-items: stretch; }
   .tstm-btn { width: 100%; }
 }
+
+/* The card title is a real link (keyboard / screen reader); it must look like the heading it replaced. */
+.auction-title-link { color: inherit; text-decoration: none; }
+.auction-card:focus-within { outline: 2px solid var(--primary, #e4572e); outline-offset: 2px; }

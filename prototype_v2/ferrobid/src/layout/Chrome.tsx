@@ -73,7 +73,7 @@ function NotificationBell() {
   const unread = mine.filter((n) => !n.read).length
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen(!open)} aria-label={`Notifications${unread ? ` (${unread} unread)` : ''}`}
+      <button onClick={() => setOpen(!open)} aria-label={unread ? `${unread} unread notifications` : 'Notifications'}
         className="relative size-9 rounded-xl grid place-items-center text-ink-muted hover:bg-surface-2 hover:text-ink">
         <Bell size={18} />
         {unread > 0 && <span className="num absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-ember text-white text-[10px] font-bold grid place-items-center">{unread}</span>}
@@ -244,7 +244,7 @@ function TopNav() {
 
   return (
     <header className="sticky top-0 z-40 bg-canvas/90 backdrop-blur border-b border-line">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-2 sm:gap-3">
         <button className="lg:hidden p-2 -ml-2 text-ink-muted" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Menu">
           {mobileOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
@@ -256,19 +256,19 @@ function TopNav() {
         </nav>
         <form onSubmit={submitSearch} className="ml-auto hidden md:flex items-center relative">
           <Search size={15} className="absolute left-3 text-ink-faint pointer-events-none" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search catalogues…"
+          <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search catalogues" placeholder="Search catalogues…"
             className="h-9 w-40 xl:w-52 pl-9 pr-3 rounded-xl bg-surface-2 border border-line text-sm placeholder:text-ink-faint focus:outline-2 focus:outline-ember/50 focus:bg-surface" />
         </form>
         {showBidNow && (
-          <button onClick={openBidNow} title="Pick a live auction and go straight to its bidding room"
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-ember text-white text-[13px] font-bold hover:bg-ember-strong whitespace-nowrap shrink-0">
-            <Gavel size={15} /> Bid Now
+          <button onClick={openBidNow} title="Pick a live auction and go straight to its bidding room" aria-label="Bid Now"
+            className="inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:w-auto sm:px-3.5 rounded-xl bg-ember text-white text-[13px] font-bold hover:bg-ember-strong whitespace-nowrap shrink-0">
+            <Gavel size={15} /> <span className="hidden sm:inline">Bid Now</span>
           </button>
         )}
         {isGuest && (
-          <button onClick={() => openSubscribe('bid')} title="Subscribe to take part in a sale"
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-ember text-white text-[13px] font-bold hover:bg-ember-strong whitespace-nowrap shrink-0">
-            <Gavel size={15} /> Subscribe to bid
+          <button onClick={() => openSubscribe('bid')} title="Subscribe to take part in a sale" aria-label="Subscribe to bid"
+            className="inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:w-auto sm:px-3.5 rounded-xl bg-ember text-white text-[13px] font-bold hover:bg-ember-strong whitespace-nowrap shrink-0">
+            <Gavel size={15} /> <span className="hidden sm:inline">Subscribe to bid</span>
           </button>
         )}
         {/* A guest has no account, so the wallet reads as struck-out rather than
@@ -292,7 +292,7 @@ function TopNav() {
         <nav className="lg:hidden border-t border-line bg-surface px-4 py-3 space-y-1 animate-fade-up">
           <form onSubmit={submitSearch} className="relative mb-2">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search catalogues, lots…"
+            <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search catalogues and lots" placeholder="Search catalogues, lots…"
               className="h-10 w-full pl-9 pr-3 rounded-xl bg-surface-2 border border-line text-sm" />
           </form>
           {/* Mobile has no room for two rows of nav, so a category lists the

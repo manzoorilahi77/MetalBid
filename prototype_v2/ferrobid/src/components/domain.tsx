@@ -52,7 +52,7 @@ export function CatalogueCard({ cat, className, showBuyerActions }: { cat: Catal
       showBuyerActions && shortlisted && 'border-ember/40 bg-ember-soft/10 ring-1 ring-ember/15',
       className)}>
       <Link to={`/catalogue/${cat.id}`} className="p-4 flex flex-col gap-3 flex-1 focus-visible:outline-2 focus-visible:outline-ember">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <StatusChip status={ui} className="font-bold!" />
             {showBuyerActions && (cat.type === 'tender' ? <Chip tone="steel" className="font-bold!">Sealed tender</Chip> : <Chip tone="neutral" className="font-bold!">Forward</Chip>)}

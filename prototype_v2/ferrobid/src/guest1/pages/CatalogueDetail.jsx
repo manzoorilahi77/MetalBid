@@ -28,15 +28,37 @@ export const CatalogueDetail = () => {
   const termsSets = useStore((s) => s.termsSets);
   const announcements = useStore((s) => s.announcements);
   const pushToast = useStore((s) => s.pushToast);
+  const serverStatus = useStore((s) => s.serverStatus);
 
   const [tab, setTab] = useState('lots');
 
   const cat = catalogues.find((c) => c.id === id && c.status !== 'draft');
 
   if (!cat) {
+    /* A deep link renders before /api/home answers. "Not found" is only true once
+       the catalogues have actually loaded. */
+    if (serverStatus === 'checking') {
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8" role="status" aria-busy="true">
+          <EmptyState asHeading title="Loading catalogue…" body="Fetching the latest listing." />
+        </div>
+      );
+    }
+    if (serverStatus === 'offline') {
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+          <EmptyState asHeading
+            title="Can't reach the server"
+            body="The catalogue could not be loaded. Check your connection; this page retries on its own."
+            action={<Link to="/marketplace"><Button variant="secondary">Back to marketplace</Button></Link>}
+          />
+        </div>
+      );
+    }
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         <EmptyState
+          asHeading
           title="Catalogue not found"
           body="This listing may have closed or the link may be out of date."
           action={<Link to="/marketplace"><Button variant="secondary">Back to marketplace</Button></Link>}

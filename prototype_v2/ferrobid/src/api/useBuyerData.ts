@@ -31,7 +31,7 @@ import type {
   AppNotification, AutoBidSetting, BankAccount, Bid, BuyerLotSelection, Catalogue,
   CompanyBankAccount, DeliveryOrder, DepositClaim, Dispute, EmdExemptionRequest,
   FinanceConfig, InspectionSlot, Lot, TermsSet, User, Wallet, WatchlistEntry,
-  WithdrawalRequest, WithdrawalWindowConfig,
+  RefundRequest, WithdrawalRequest, WithdrawalWindowConfig,
 } from '../types'
 
 interface BuyerPayload {
@@ -49,6 +49,7 @@ interface BuyerPayload {
   lots: Lot[]
   users: Partial<User>[]
   notifications: AppNotification[]
+  refundRequests?: RefundRequest[]
   disputes: Dispute[]
   bankAccounts: BankAccount[]
   depositClaims: DepositClaim[]
@@ -118,6 +119,7 @@ export function useBuyerData(): BuyerDataState {
                "rows belonging to this buyer" would not describe the set. They
                merge by id instead. */
             notifications: mergeById(s.notifications, d.notifications),
+            ...(d.refundRequests ? { refundRequests: [...s.refundRequests.filter((r) => r.userId !== buyerId), ...d.refundRequests] } : {}),
             disputes: replaceOwned(s.disputes, d.disputes, (x) => x.userId === buyerId),
             bankAccounts: replaceOwned(s.bankAccounts, d.bankAccounts, (x) => x.userId === buyerId),
             depositClaims: replaceOwned(s.depositClaims, d.depositClaims, (x) => x.userId === buyerId),

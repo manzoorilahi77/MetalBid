@@ -16,6 +16,7 @@
 import { useEffect, useState } from 'react'
 import { apiGet, ApiError } from './client'
 import { hydrateStore } from './persist'
+import { extrasUpdate } from './hydrateExtras'
 import type {
   Announcement, Bid, BidVoidRequest, BuyerLotSelection, CancellationRequest, Catalogue,
   EmdExemptionRequest, Lot, ResultConfirmation, StaReferral, TermsSet, User, Wallet,
@@ -70,6 +71,7 @@ export function useAuctionData(): AuctionDataState {
     apiGet<AuctionPayload>('/api/auction', ac.signal)
       .then((d) => {
         hydrateStore((s) => ({
+          ...extrasUpdate(d as never, s),
           catalogues: d.catalogues,
           lots: d.lots,
           bids: d.bids,

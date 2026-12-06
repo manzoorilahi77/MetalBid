@@ -2,7 +2,7 @@
    Forge UI kit — every page composes these primitives so the theme stays
    cohesive. Flat surfaces, hairline borders, 16px radius, mono numerals.
 --------------------------------------------------------------------------- */
-import { useEffect, useMemo, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type ComponentProps } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type ComponentProps } from 'react'
 import { Link } from 'react-router-dom'
 import { X, Loader2, Lock, Inbox, CheckCircle2, Minus, Plus, Smartphone, Bell, ShieldCheck } from 'lucide-react'
 import { useStore } from '../store/store'
@@ -146,7 +146,7 @@ export function Segmented<T extends string>({ options, value, onChange, classNam
       stretch ? 'flex w-full' : 'inline-flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
       className)}>
       {options.map((o) => (
-        <button key={o.key} onClick={() => onChange(o.key)}
+        <button key={o.key} type="button" aria-pressed={value === o.key} onClick={() => onChange(o.key)}
           className={cx('h-8 rounded-lg text-[13px] font-semibold transition-colors whitespace-nowrap',
             stretch ? 'flex-1 px-2' : 'px-3.5',
             value === o.key ? 'bg-surface text-ink shadow-sm border border-line' : 'text-ink-muted hover:text-ink')}>
@@ -265,9 +265,18 @@ export function Textarea({ className, ...rest }: ComponentProps<'textarea'>) {
   return <textarea className={cx(fieldCls, !/(^|\s)w-\S/.test(className ?? '') && 'w-full', 'py-2.5 min-h-24', className)} {...rest} />
 }
 
-export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label?: ReactNode }) {
+/** A settings row that holds a Toggle publishes its own label here, so the
+ *  switch has an accessible name without every call site repeating the text. */
+export const ToggleNameContext = createContext<string | undefined>(undefined)
+
+export function Toggle({ checked, onChange, label, ariaLabel }: {
+  checked: boolean; onChange: (v: boolean) => void; label?: ReactNode; ariaLabel?: string
+}) {
+  const inherited = useContext(ToggleNameContext)
+  // A visible label already names the switch; only an unlabelled one needs help.
+  const name = label ? undefined : (ariaLabel ?? inherited)
   return (
-    <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
+    <button type="button" role="switch" aria-checked={checked} aria-label={name} onClick={() => onChange(!checked)}
       className="inline-flex items-center gap-2.5 select-none">
       <span className={cx('w-10 h-6 rounded-full p-0.5 transition-colors border', checked ? 'bg-ember border-ember' : 'bg-surface-2 border-line-strong')}>
         <span className={cx('block size-5 rounded-full bg-white shadow transition-transform', checked && 'translate-x-4')} />
@@ -310,11 +319,17 @@ export function Modal({ open, onClose, title, children, wide }: {
 }
 
 /* ------------------------------ EmptyState -------------------------------- */
-export function EmptyState({ icon, title, body, action }: { icon?: ReactNode; title: string; body?: string; action?: ReactNode }) {
+export function EmptyState({ icon, title, body, action, asHeading }: {
+  icon?: ReactNode; title: string; body?: string; action?: ReactNode
+  /** Render the title as this page's `h1`. Use it when the empty state IS the page
+   *  (not found, still loading) so the page does not end up with no heading at all. */
+  asHeading?: boolean
+}) {
+  const Title = asHeading ? 'h1' : 'div'
   return (
     <div className="card p-10 flex flex-col items-center text-center gap-2">
       <div className="text-ink-faint">{icon ?? <Inbox size={32} strokeWidth={1.5} />}</div>
-      <div className="font-bold text-ink">{title}</div>
+      <Title className="font-bold text-ink">{title}</Title>
       {body && <p className="text-sm text-ink-muted max-w-sm">{body}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>

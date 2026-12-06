@@ -1,0 +1,1321 @@
+[
+ {
+  "role": "guest",
+  "path": "/home",
+  "w": 375,
+  "overflowX": false,
+  "sw": 375,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": ".ticker-count"
+   },
+   {
+    "id": "heading-order",
+    "impact": "moderate",
+    "nodes": 4,
+    "sample": ".announcement-card:nth-child(1) > .announcement-card-title"
+   }
+  ]
+ },
+ {
+  "role": "guest",
+  "path": "/home",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": ".ticker-count"
+   },
+   {
+    "id": "heading-order",
+    "impact": "moderate",
+    "nodes": 4,
+    "sample": ".announcement-card:nth-child(1) > .announcement-card-title"
+   }
+  ]
+ },
+ {
+  "role": "guest",
+  "path": "/home",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": ".ticker-count"
+   },
+   {
+    "id": "heading-order",
+    "impact": "moderate",
+    "nodes": 5,
+    "sample": ".mt-\\[1\\.1cqw\\]"
+   }
+  ]
+ },
+ {
+  "role": "guest",
+  "path": "/home/marketplace",
+  "w": 375,
+  "overflowX": false,
+  "sw": 375,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": ".active.marketplace-tab > .marketplace-tab-label"
+   },
+   {
+    "id": "heading-order",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": "div:nth-child(1) > .auction-card.premium-small-card[role=\"button\"] > .auction-card-content"
+   },
+   {
+    "id": "landmark-main-is-top-level",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": ".marketplace-content"
+   },
+   {
+    "id": "landmark-no-duplicate-main",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": ".app-wrapper > main"
+   },
+   {
+    "id": "landmark-unique",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": ".app-wrapper > main"
+   },
+   {
+    "id": "nested-interactive",
+    "impact": "serious",
+    "nodes": 6,
+    "sample": "div:nth-child(1) > .auction-card.premium-small-card[role=\"button\"]"
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1,
+    "sample": ".sort-control > select"
+   }
+  ]
+ },
+ {
+  "role": "guest",
+  "path": "/home/marketplace",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 8,
+    "sample": ".active.marketplace-tab > .marketplace-tab-label"
+   },
+   {
+    "id": "heading-order",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": "div:nth-child(1) > .auction-card.premium-small-card[role=\"button\"] > .auction-card-content"
+   },
+   {
+    "id": "landmark-main-is-top-level",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": ".marketplace-content"
+   },
+   {
+    "id": "landmark-no-duplicate-main",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": ".app-wrapper > main"
+   },
+   {
+    "id": "landmark-unique",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": ".app-wrapper > main"
+   },
+   {
+    "id": "nested-interactive",
+    "impact": "serious",
+    "nodes": 6,
+    "sample": "div:nth-child(1) > .auction-card.premium-small-card[role=\"button\"]"
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1,
+    "sample": ".sort-control > select"
+   }
+  ]
+ },
+ {
+  "role": "guest",
+  "path": "/home/marketplace",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 9,
+    "sample": ".btn-text"
+   },
+   {
+    "id": "heading-order",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": ".filter-header > h3"
+   },
+   {
+    "id": "landmark-main-is-top-level",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": ".marketplace-content"
+   },
+   {
+    "id": "landmark-no-duplicate-main",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": ".app-wrapper > main"
+   },
+   {
+    "id": "landmark-unique",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": ".app-wrapper > main"
+   },
+   {
+    "id": "nested-interactive",
+    "impact": "serious",
+    "nodes": 6,
+    "sample": "div:nth-child(1) > .auction-card.premium-small-card[role=\"button\"]"
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2,
+    "sample": ".filter-section:nth-child(4) > select"
+   }
+  ]
+ },
+ {
+  "role": "guest",
+  "path": "/home/auth",
+  "w": 375,
+  "overflowX": false,
+  "sw": 375,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "sample": "label[for=\"login-email\"]"
+   }
+  ]
+ },
+ {
+  "role": "guest",
+  "path": "/home/auth",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2,
+    "sample": "label[for=\"login-email\"]"
+   }
+  ]
+ },
+ {
+  "role": "guest",
+  "path": "/home/auth",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": []
+ },
+ {
+  "role": "guest",
+  "path": "/home/catalogue/cat-5",
+  "w": 375,
+  "overflowX": false,
+  "sw": 375,
+  "h1": 0,
+  "main": true,
+  "violations": [
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": "html"
+   }
+  ]
+ },
+ {
+  "role": "guest",
+  "path": "/home/catalogue/cat-5",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 0,
+  "main": true,
+  "violations": [
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": "html"
+   }
+  ]
+ },
+ {
+  "role": "guest",
+  "path": "/home/catalogue/cat-5",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 0,
+  "main": true,
+  "violations": [
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": "html"
+   }
+  ]
+ },
+ {
+  "role": "buyer",
+  "path": "/buyer",
+  "w": 375,
+  "overflowX": true,
+  "sw": 442,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "button-name",
+    "impact": "critical",
+    "nodes": 26,
+    "sample": ".cursor-default.h-\\[38px\\].justify-center:nth-child(6)"
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 19,
+    "sample": ".hover\\:bg-ember-strong"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": "button[aria-label=\"Notifications (3 unread)\"]"
+   }
+  ]
+ },
+ {
+  "role": "buyer",
+  "path": "/buyer",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "button-name",
+    "impact": "critical",
+    "nodes": 66,
+    "sample": ".cursor-default.h-\\[38px\\].justify-center:nth-child(10)"
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 19,
+    "sample": ".hover\\:bg-ember-strong"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": "button[aria-label=\"Notifications (3 unread)\"]"
+   }
+  ]
+ },
+ {
+  "role": "buyer",
+  "path": "/buyer",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "button-name",
+    "impact": "critical",
+    "nodes": 66,
+    "sample": ".cursor-default.h-\\[38px\\].justify-center:nth-child(10)"
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 21,
+    "sample": ".bg-ember-soft\\/70"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": "button[aria-label=\"Notifications (3 unread)\"]"
+   }
+  ]
+ },
+ {
+  "role": "buyer",
+  "path": "/buyermarketplace",
+  "w": 375,
+  "overflowX": true,
+  "sw": 442,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 35,
+    "sample": ".hover\\:bg-ember-strong"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": "button[aria-label=\"Notifications (3 unread)\"]"
+   }
+  ]
+ },
+ {
+  "role": "buyer",
+  "path": "/buyermarketplace",
+  "w": 768,
+  "overflowX": true,
+  "sw": 774,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 35,
+    "sample": ".hover\\:bg-ember-strong"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": "button[aria-label=\"Notifications (3 unread)\"]"
+   }
+  ]
+ },
+ {
+  "role": "buyer",
+  "path": "/buyermarketplace",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 36,
+    "sample": ".hover\\:bg-ember-strong"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": "button[aria-label=\"Notifications (3 unread)\"]"
+   }
+  ]
+ },
+ {
+  "role": "buyer",
+  "path": "/buyer/wallet",
+  "w": 375,
+  "overflowX": true,
+  "sw": 442,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 21,
+    "sample": ".h-16 > .hover\\:bg-ember-strong.bg-ember.text-white"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": "button[aria-label=\"Notifications (3 unread)\"]"
+   }
+  ]
+ },
+ {
+  "role": "buyer",
+  "path": "/buyer/wallet",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 21,
+    "sample": ".h-16 > .hover\\:bg-ember-strong.bg-ember.text-white"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": "button[aria-label=\"Notifications (3 unread)\"]"
+   }
+  ]
+ },
+ {
+  "role": "buyer",
+  "path": "/buyer/wallet",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 22,
+    "sample": ".h-16 > .hover\\:bg-ember-strong.bg-ember.text-white"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": "button[aria-label=\"Notifications (3 unread)\"]"
+   }
+  ]
+ },
+ {
+  "role": "buyer",
+  "path": "/bidding/cat-5",
+  "w": 375,
+  "overflowX": true,
+  "sw": 442,
+  "h1": 0,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 6,
+    "sample": ".px-3\\.5"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": "button[aria-label=\"Notifications (3 unread)\"]"
+   },
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": "html"
+   }
+  ]
+ },
+ {
+  "role": "buyer",
+  "path": "/bidding/cat-5",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 0,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 6,
+    "sample": ".px-3\\.5"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": "button[aria-label=\"Notifications (4 unread)\"]"
+   },
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": "html"
+   }
+  ]
+ },
+ {
+  "role": "buyer",
+  "path": "/bidding/cat-5",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 0,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 7,
+    "sample": ".px-3\\.5"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": "button[aria-label=\"Notifications (4 unread)\"]"
+   },
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "nodes": 1,
+    "sample": "html"
+   }
+  ]
+ },
+ {
+  "role": "seller",
+  "path": "/seller",
+  "w": 375,
+  "overflowX": false,
+  "sw": 375,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 19,
+    "sample": ".h-10"
+   }
+  ]
+ },
+ {
+  "role": "seller",
+  "path": "/seller",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 19,
+    "sample": ".h-10"
+   }
+  ]
+ },
+ {
+  "role": "seller",
+  "path": "/seller",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 19,
+    "sample": ".h-10"
+   }
+  ]
+ },
+ {
+  "role": "seller",
+  "path": "/seller/create-lot",
+  "w": 375,
+  "overflowX": false,
+  "sw": 375,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "button-name",
+    "impact": "critical",
+    "nodes": 4,
+    "sample": ".aspect-square.border-2.border-dashed:nth-child(1)"
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 13,
+    "sample": ".p-6 > label > .mt-1.text-xs.text-ink-faint"
+   }
+  ]
+ },
+ {
+  "role": "seller",
+  "path": "/seller/create-lot",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "button-name",
+    "impact": "critical",
+    "nodes": 4,
+    "sample": ".aspect-square.border-2.border-dashed:nth-child(1)"
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 13,
+    "sample": ".p-6 > label > .mt-1.text-xs.text-ink-faint"
+   }
+  ]
+ },
+ {
+  "role": "seller",
+  "path": "/seller/create-lot",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "button-name",
+    "impact": "critical",
+    "nodes": 4,
+    "sample": ".aspect-square.border-2.border-dashed:nth-child(1)"
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 13,
+    "sample": ".p-6 > label > .mt-1.text-xs.text-ink-faint"
+   }
+  ]
+ },
+ {
+  "role": "seller",
+  "path": "/seller/lots",
+  "w": 375,
+  "overflowX": false,
+  "sw": 375,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 9,
+    "sample": "a[href$=\"#/home/privacy\"]"
+   }
+  ]
+ },
+ {
+  "role": "seller",
+  "path": "/seller/lots",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 9,
+    "sample": "a[href$=\"#/home/privacy\"]"
+   }
+  ]
+ },
+ {
+  "role": "seller",
+  "path": "/seller/lots",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 9,
+    "sample": "a[href$=\"#/home/privacy\"]"
+   }
+  ]
+ },
+ {
+  "role": "finance_admin",
+  "path": "/finance",
+  "w": 375,
+  "overflowX": false,
+  "sw": 375,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 42,
+    "sample": ".px-2\\.5"
+   }
+  ]
+ },
+ {
+  "role": "finance_admin",
+  "path": "/finance",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 42,
+    "sample": ".px-2\\.5"
+   }
+  ]
+ },
+ {
+  "role": "finance_admin",
+  "path": "/finance",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 44,
+    "sample": ".bg-ember-soft\\/70"
+   }
+  ]
+ },
+ {
+  "role": "finance_admin",
+  "path": "/finance/deposits",
+  "w": 375,
+  "overflowX": false,
+  "sw": 375,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 22,
+    "sample": ".bg-ember-soft\\/50 > .leading-tight.text-\\[11px\\].uppercase"
+   }
+  ]
+ },
+ {
+  "role": "finance_admin",
+  "path": "/finance/deposits",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 22,
+    "sample": ".bg-ember-soft\\/50 > .leading-tight.text-\\[11px\\].uppercase"
+   }
+  ]
+ },
+ {
+  "role": "finance_admin",
+  "path": "/finance/deposits",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 23,
+    "sample": ".bg-ember-soft\\/70"
+   }
+  ]
+ },
+ {
+  "role": "ceo",
+  "path": "/ceo",
+  "w": 375,
+  "overflowX": false,
+  "sw": 375,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 96,
+    "sample": ".min-h-\\[7\\.5rem\\].sm\\:p-5[href$=\"#/ceo/pnl\"]:nth-child(1) > .items-start.justify-between."
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": ".pr-2"
+   }
+  ]
+ },
+ {
+  "role": "ceo",
+  "path": "/ceo",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 96,
+    "sample": ".min-h-\\[7\\.5rem\\].sm\\:p-5[href$=\"#/ceo/pnl\"]:nth-child(1) > .items-start.justify-between."
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": ".pr-2"
+   }
+  ]
+ },
+ {
+  "role": "ceo",
+  "path": "/ceo",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 97,
+    "sample": ".bg-ember-soft\\/70"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": ".pr-2"
+   }
+  ]
+ },
+ {
+  "role": "ceo",
+  "path": "/ceo/approvals",
+  "w": 375,
+  "overflowX": false,
+  "sw": 375,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 50,
+    "sample": ".bg-warning-soft"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": ".p-1"
+   }
+  ]
+ },
+ {
+  "role": "ceo",
+  "path": "/ceo/approvals",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 50,
+    "sample": ".bg-warning-soft"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": ".p-1"
+   }
+  ]
+ },
+ {
+  "role": "ceo",
+  "path": "/ceo/approvals",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 51,
+    "sample": ".bg-ember-soft\\/70"
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "sample": ".p-1"
+   }
+  ]
+ },
+ {
+  "role": "auction_manager",
+  "path": "/auction",
+  "w": 375,
+  "overflowX": false,
+  "sw": 375,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 151,
+    "sample": ".max-w-full > .bg-ember-soft.border-ember\\/25.px-2\\.5"
+   }
+  ]
+ },
+ {
+  "role": "auction_manager",
+  "path": "/auction",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 151,
+    "sample": ".max-w-full > .bg-ember-soft.border-ember\\/25.px-2\\.5"
+   }
+  ]
+ },
+ {
+  "role": "auction_manager",
+  "path": "/auction",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 153,
+    "sample": ".bg-ember-soft\\/70"
+   }
+  ]
+ },
+ {
+  "role": "auction_manager",
+  "path": "/auction/schedule",
+  "w": 375,
+  "overflowX": true,
+  "sw": 452,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 89,
+    "sample": ".card.p-4:nth-child(1) > .tracking-wider.uppercase.text-xs"
+   }
+  ]
+ },
+ {
+  "role": "auction_manager",
+  "path": "/auction/schedule",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 90,
+    "sample": ".card.p-4:nth-child(1) > .tracking-wider.uppercase.text-xs"
+   }
+  ]
+ },
+ {
+  "role": "auction_manager",
+  "path": "/auction/schedule",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 91,
+    "sample": ".bg-ember-soft\\/70"
+   }
+  ]
+ },
+ {
+  "role": "exec_manager",
+  "path": "/exec",
+  "w": 375,
+  "overflowX": false,
+  "sw": 375,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 59,
+    "sample": ".mb-6.space-y-2 > .uppercase.tracking-wider.text-ink-faint"
+   }
+  ]
+ },
+ {
+  "role": "exec_manager",
+  "path": "/exec",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 51,
+    "sample": ".mb-6.space-y-2 > .uppercase.tracking-wider.text-ink-faint"
+   }
+  ]
+ },
+ {
+  "role": "exec_manager",
+  "path": "/exec",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 60,
+    "sample": ".bg-ember-soft\\/70"
+   }
+  ]
+ },
+ {
+  "role": "sub_admin",
+  "path": "/sub",
+  "w": 375,
+  "overflowX": false,
+  "sw": 375,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 97,
+    "sample": ".gap-2.flex > .bg-success-soft.text-success.border-success\\/25"
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 6,
+    "sample": ".py-3\\.5.gap-3.last\\:border-0:nth-child(1) > select"
+   }
+  ]
+ },
+ {
+  "role": "sub_admin",
+  "path": "/sub",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 99,
+    "sample": ".gap-2.flex > .bg-success-soft.text-success.border-success\\/25"
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 6,
+    "sample": ".py-3\\.5.gap-3.last\\:border-0:nth-child(1) > select"
+   }
+  ]
+ },
+ {
+  "role": "sub_admin",
+  "path": "/sub",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 100,
+    "sample": ".bg-ember-soft\\/70"
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 6,
+    "sample": ".py-3\\.5.gap-3.last\\:border-0:nth-child(1) > select"
+   }
+  ]
+ },
+ {
+  "role": "field_exec",
+  "path": "/field",
+  "w": 375,
+  "overflowX": false,
+  "sw": 375,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 22,
+    "sample": ".h-7"
+   }
+  ]
+ },
+ {
+  "role": "field_exec",
+  "path": "/field",
+  "w": 768,
+  "overflowX": false,
+  "sw": 768,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 22,
+    "sample": ".h-7"
+   }
+  ]
+ },
+ {
+  "role": "field_exec",
+  "path": "/field",
+  "w": 1280,
+  "overflowX": false,
+  "sw": 1280,
+  "h1": 1,
+  "main": true,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 23,
+    "sample": ".px-3"
+   }
+  ]
+ }
+]

@@ -370,7 +370,7 @@ export default function AuctionSchedule() {
       {/* ============================ the gate ============================ */}
       <div className="my-9 flex items-center gap-4" aria-hidden>
         <div className="h-px flex-1 bg-line" />
-        <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-faint whitespace-nowrap">
+        <div className="flex items-center justify-center gap-2 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-ink-faint sm:whitespace-nowrap">
           <EyeOff size={13} />
           Everything above is private · everything below is public
         </div>
