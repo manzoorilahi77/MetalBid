@@ -21,6 +21,8 @@ Branch `shafwan_prototype6`, 2026-12-07. Everything below was run on the isolate
 - **CEO:** sees the signature request, approves it; the Auction Manager can then publish that catalogue.
 - **Sub-Admin:** approves a pending applicant (KYC); document list and review panel.
 - **Finance:** verifies a deposit against a bank statement line (wallet credited, ledger entry written, statement line matched); records a buyer's payment on an order and the server issues the invoice (numbered `FB/INV/26/1002`, amounts from the order); confirms a seller's commission against the bank and the server issues the receipt (`FB/RCP/26/1001`).
+- **Buyer deposit claim with proof:** submitted from the Wallet screen; the claim is saved, the proof file is uploaded against it (after one expected retry while the claim is being saved), Finance sees the claim and downloads the proof.
+- **Mobile:** the bidding room, requirements and wallet pages fit a 390 px screen (no horizontal overflow; bidding room reviewed visually).
 - **Guest:** public pages without the removed claims; Request access form stores an enquiry and shows its reference.
 - **Cross-checks:** the Finance payments page totals match the database (₹19.64 L owed, ₹41.89 L collected, ₹9.82 L tax).
 - **Click-through of all nine roles and guest (about 190 page loads):** no failed API calls, no console errors, no NaN or undefined text, no page-level horizontal overflow at 390 px on a fresh load.
@@ -33,7 +35,6 @@ RFQ pages sat in the wrong role route group and redirected to the dashboard; "nu
 ## Not verified in a browser (covered by automated tests only, or not exercised)
 
 - Field Executive inspection (nothing was left pending inspection in an assigned catalogue; the queue shows "All caught up").
-- A buyer submitting a deposit claim with proof through the Wallet screen (the server side and the Finance proof button are tested; the Wallet form itself was not driven in this pass).
 - Withdrawals, refunds and EMD forfeiture screens (server rules are tested; the screens were only loaded, not driven through a decision).
 - Mobile layouts beyond the load-and-overflow check (no visual review of each screen).
 - A real e-mail provider (none exists; codes go to the server log in the demo).
