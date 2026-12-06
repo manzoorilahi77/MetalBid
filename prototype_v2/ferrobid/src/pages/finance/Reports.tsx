@@ -19,6 +19,8 @@ import { useStore } from '../../store/store'
 import { inr, num, fmtDate, fmtDateTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { PERIOD_LABEL, periodBounds, within, type PeriodKey } from '../../lib/money'
+import { downloadCsv } from '../../lib/csv'
+import { buildAuditPackRows } from '../../lib/auditPack'
 import { LedgerRow, MoneyStat, ScopeNote, SectionTitle, useBooks } from '../shared/finance'
 
 type Row = [string, string | number]
@@ -37,12 +39,7 @@ function Statement({ title, sub, rows, total, tone, filename }: {
   const download = () => {
     const csv: Row[] = [[title, ''], ...rows.map((r) => [r.label, r.amount] as Row)]
     if (total) csv.push([total.label, total.amount])
-    const url = URL.createObjectURL(new Blob([csv.map((r) => r.join(',')).join('\n')], { type: 'text/csv' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    a.click()
-    URL.revokeObjectURL(url)
+    downloadCsv(filename, csv)
   }
   return (
     <div className="card p-5">
@@ -102,65 +99,30 @@ export default function FinanceReports() {
   /* The audit pack — what an auditor asks for, produced in one file rather than
      assembled by hand from six screens. */
   const exportAuditPack = () => {
-    const line = (label: string, value: string | number) => `${label},${value}`
-    const parts: string[] = [
-      `ferroBid — audit pack`,
-      `Period,${PERIOD_LABEL[period]}`,
-      `Generated,${fmtDateTime(new Date(now).toISOString())}`,
-      '',
-      'PROFIT & LOSS',
-      line('Seller commission (confirmed)', books.commissionEarned),
-      line('Buyer premium', books.buyerPremium),
-      line('Listing fees', books.listingFees),
-      line('Total income', books.income),
-      ...books.costLines.map((c) => line(c.label, c.amount)),
-      line('Total costs', books.costs),
-      line('Net profit', books.netProfit),
-      '',
-      'POSITION AS AT PERIOD END',
-      line('EMD held (customer money)', books.emdHeld),
-      line('Wallet balances held', books.walletBalances),
-      line('Owed by buyers', books.outstandingBuyerPayments),
-      line('Commission owed', books.commissionOwed),
-      line('Withdrawals in transit', books.inTransit),
-      line('Refunds due', books.refundsDue),
-      '',
-      'FLOW',
-      line('Deposits credited', depositsIn.reduce((s, c) => s + c.amount, 0)),
-      line('Buyer payments received', paymentsIn.reduce((s, r) => s + r.d.paidAmount, 0)),
-      line('Withdrawals paid', withdrawalsOut.reduce((s, w) => s + w.amount, 0)),
-      line('Refunds paid', refundsOut.reduce((s, r) => s + r.amount, 0)),
-      line('EMD forfeited', forfeitedIn.reduce((s, f) => s + f.amount, 0)),
-      '',
-      'TAX',
-      line(`GST collected @ ${cfg.gstPct}%`, books.gstCollected),
-      line(`TCS collected @ ${cfg.tcsPct}%`, books.tcsCollected),
-      line('Documents issued', invoicesIn.length),
-      '',
-      'CONTROLS',
-      line('Statement lines unmatched', bankLines.filter((l) => l.status === 'unmatched').length),
-      line('Statement breaks open', bankLines.filter((l) => l.status === 'break').length),
-      line('Withdrawals reviewed and released by the same user', withdrawals.filter((w) => w.processedBy && w.processedBy === w.reviewedBy).length),
-      line('Deposits credited', depositClaims.filter((c) => c.status === 'approved').length),
-      line('Deposits rejected', depositClaims.filter((c) => c.status === 'rejected').length),
-      '',
-      'AUDIT EVENTS IN PERIOD',
-      'At,Actor,Action,Target,Severity,Detail',
-      ...auditEvents
-        .filter((e) => within(e.at, from, to))
-        .slice(0, 500)
-        .map((e) => [
-          fmtDateTime(e.at),
-          (users.find((u) => u.id === e.actorId)?.name ?? e.actorId).replace(/,/g, ' '),
-          e.action, e.target.replace(/,/g, ' '), e.severity, e.detail.replace(/,/g, ';'),
-        ].join(',')),
-    ]
-    const url = URL.createObjectURL(new Blob([parts.join('\n')], { type: 'text/csv' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `ferrobid-audit-pack-${period}.csv`
-    a.click()
-    URL.revokeObjectURL(url)
+    downloadCsv(`ferrobid-audit-pack-${period}.csv`, buildAuditPackRows({
+      periodLabel: PERIOD_LABEL[period],
+      generatedAt: fmtDateTime(new Date(now).toISOString()),
+      books,
+      gstPct: cfg.gstPct,
+      tcsPct: cfg.tcsPct,
+      flow: {
+        deposits: depositsIn.reduce((s, c) => s + c.amount, 0),
+        buyerPayments: paymentsIn.reduce((s, r) => s + r.d.paidAmount, 0),
+        withdrawals: withdrawalsOut.reduce((s, w) => s + w.amount, 0),
+        refunds: refundsOut.reduce((s, r) => s + r.amount, 0),
+        forfeited: forfeitedIn.reduce((s, f) => s + f.amount, 0),
+      },
+      documentsIssued: invoicesIn.length,
+      controls: {
+        unmatchedLines: bankLines.filter((l) => l.status === 'unmatched').length,
+        openBreaks: bankLines.filter((l) => l.status === 'break').length,
+        sameUserWithdrawals: withdrawals.filter((w) => w.processedBy && w.processedBy === w.reviewedBy).length,
+        depositsCredited: depositClaims.filter((c) => c.status === 'approved').length,
+        depositsRejected: depositClaims.filter((c) => c.status === 'rejected').length,
+      },
+      events: auditEvents.filter((e) => within(e.at, from, to)),
+      actorName: (id) => users.find((u) => u.id === id)?.name,
+    }))
     pushToast({ kind: 'success', title: 'Audit pack exported', body: 'P&L, position, flow, tax, controls and the audit trail for the period — in one file.' })
   }
 

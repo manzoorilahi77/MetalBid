@@ -15,6 +15,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Download, Info, TrendingUp } from 'lucide-react'
+import { downloadCsv } from '../../lib/csv'
 import { Page } from '../../layout/Chrome'
 import { Button, Chip, EmptyState, PageHeader, Segmented, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
@@ -153,13 +154,7 @@ export default function ProfitLoss() {
       ['Net profit', books.netProfit],
       ['Commission owed, not yet received', books.commissionOwed],
     ]
-    const csv = rows.map((r) => r.join(',')).join('\n')
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `ferrobid-pnl-${period}.csv`
-    a.click()
-    URL.revokeObjectURL(url)
+    downloadCsv(`ferrobid-pnl-${period}.csv`, rows)
   }
 
   const settledCount = commissionSettlements.filter((s) => s.status === 'confirmed').length

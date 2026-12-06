@@ -20,6 +20,7 @@ import { Link } from 'react-router-dom'
 import {
   ArrowRight, Ban, Download, FileText, Plus, Receipt, RefreshCw, Search,
 } from 'lucide-react'
+import { downloadCsv } from '../../lib/csv'
 import { Page } from '../../layout/Chrome'
 import {
   Avatar, Button, Chip, EmptyState, Field, Input, Modal, PageHeader, Select, Textarea, cx,
@@ -158,17 +159,12 @@ export default function Invoices() {
       ...invoices.map((i) => [
         i.number,
         i.kind === 'buyer_invoice' ? 'Buyer invoice' : 'Commission receipt',
-        (users.find((u) => u.id === i.partyId)?.firm ?? i.partyId).replace(/,/g, ' '),
+        users.find((u) => u.id === i.partyId)?.firm ?? i.partyId,
         catalogues.find((c) => c.id === i.catalogueId)?.code ?? '',
         fmtDate(i.issuedAt), i.taxable, i.gst, i.tcs, i.total, i.status,
       ]),
     ]
-    const url = URL.createObjectURL(new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'ferrobid-invoice-register.csv'
-    a.click()
-    URL.revokeObjectURL(url)
+    downloadCsv('ferrobid-invoice-register.csv', rows)
     pushToast({ kind: 'success', title: 'Register exported', body: `${num(invoices.length)} documents, ready for the auditor.` })
   }
 
