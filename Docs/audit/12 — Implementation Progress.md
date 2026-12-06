@@ -113,3 +113,12 @@ Local MySQL instances (user processes, not services): the integration-test insta
 4. Run `npm run build`, then a Playwright pass of Auction, Exec, Finance, CEO, Buyer and Seller screens against the local stack to verify FB-051, FB-052, FB-044, FB-045, FB-036, FB-054.
 5. Continue with P5 (identity, migration 015), then P6 (finance, migration 016), then P7 and P8, updating this tracker and docs 04, 08 and 10 after each phase.
 6. Ask the owner for decisions D1 to D10 again if still unanswered when the decision-dependent work is reached.
+
+## Resume log
+
+### 2026-12-06 — resumed by the owner
+
+- Local test MySQL restarted on 3306. Server integration suite: 163 passed, 0 failed.
+- `npx tsc -b`: clean. `npx vitest run`: 29 files; the only failures were the two timing/toast assertions in `tests/store/persist.test.ts`. Both were test-code faults (the toast dismisses itself after 4.2 s and the test checked after 60 s; the back-off jitter made the timing window random). Fixed by checking the toast immediately and pinning jitter. `persist.test.ts` now 12 of 12.
+- `npm run build`: passes.
+- Still unverified: the stopped subagent's UI and accessibility edits (review next), Playwright checks of FB-051/052/044/045/036/054.

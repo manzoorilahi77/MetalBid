@@ -112,7 +112,7 @@ describe('persistence queue', () => {
       }
     })
   })
-  afterEach(() => { vi.useRealTimers(); vi.doUnmock('../../src/api/client') })
+  afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); vi.doUnmock('../../src/api/client') })
 
   async function boot() {
     const { useStore } = await import('../../src/store/store')
@@ -132,15 +132,17 @@ describe('persistence queue', () => {
     useStore.setState({ announcements: [announce('x'), ...useStore.getState().announcements] } as never)
     await vi.advanceTimersByTimeAsync(200)
     expect(calls.filter((c) => c.path === '/api/mutate')).toHaveLength(1)
+    /* the toast is on screen right after the refusal (it dismisses itself later) */
+    expect(useStore.getState().toasts.some((t) => t.title === 'Your change was not saved')).toBe(true)
+    expect(useStore.getState().announcements).toHaveLength(before)
     await vi.advanceTimersByTimeAsync(60_000)
     expect(calls.filter((c) => c.path === '/api/mutate')).toHaveLength(1)
-    expect(useStore.getState().announcements).toHaveLength(before)
-    expect(useStore.getState().toasts.some((t) => t.title === 'Your change was not saved')).toBe(true)
     stop()
   })
 
   it('FB-036 — a server error (500) is retried with back-off, never faster than 1 s apart', async () => {
     respond = (_p, E) => new E('boom', 500)
+    vi.spyOn(Math, 'random').mockReturnValue(1) // jitter at its maximum: waits of 1 s, 2 s, 4 s
     const { useStore, stop } = await boot()
     useStore.setState({ announcements: [announce('y'), ...useStore.getState().announcements] } as never)
     await vi.advanceTimersByTimeAsync(130)
