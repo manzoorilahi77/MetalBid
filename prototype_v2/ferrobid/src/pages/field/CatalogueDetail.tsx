@@ -59,8 +59,8 @@ export default function FieldCatalogueDetail() {
           </div>
           <div>
             <div className="text-[11px] font-bold uppercase tracking-wider text-ink-faint">Inspection contact</div>
-            <div className="text-sm font-semibold mt-0.5">{cat.inspectionContact.name}</div>
-            <div className="text-xs text-ink-faint mt-0.5 flex items-center gap-1"><Phone size={11} /> {cat.inspectionContact.phone}</div>
+            <div className="text-sm font-semibold mt-0.5">{cat.inspectionContact?.name ?? '—'}</div>
+            <div className="text-xs text-ink-faint mt-0.5 flex items-center gap-1"><Phone size={11} /> {cat.inspectionContact?.phone ?? '—'}</div>
           </div>
           <div>
             <div className="text-[11px] font-bold uppercase tracking-wider text-ink-faint">Lots</div>

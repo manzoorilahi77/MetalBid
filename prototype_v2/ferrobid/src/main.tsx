@@ -6,6 +6,7 @@ import { useHomeData } from './api/useHomeData'
 import { bootstrapSession } from './api/auth'
 import { useStore } from './store/store'
 import Guest1Gate from './guest1/Guest1Gate'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import './index.css'
 
 /** The one fetch everything depends on: public catalogues, announcements and
@@ -86,8 +87,12 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Bootstrap />
     {/* Guest1Gate renders the isolated /home homepage, or <App /> otherwise. */}
-    <Guest1Gate>
-      <App />
-    </Guest1Gate>
+    {/* Last resort: anything that escapes the per-route boundaries (the header,
+        the router itself, a failed lazy chunk) still gets a message, not a white screen. */}
+    <ErrorBoundary variant="app" scope="root">
+      <Guest1Gate>
+        <App />
+      </Guest1Gate>
+    </ErrorBoundary>
   </StrictMode>,
 )

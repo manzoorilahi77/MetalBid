@@ -3,7 +3,7 @@
    (home, buyer, seller and all admin tiers). No left sidebars anywhere.
 --------------------------------------------------------------------------- */
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   Bell, ChevronDown, Gavel, Lock, LogOut, Mail, Menu, Moon, Search, Sun, User as UserIcon,
   Wallet as WalletIcon, X, LifeBuoy, FileText, SlidersHorizontal,
@@ -17,6 +17,7 @@ import { TimeTravelButton } from '../components/TimeTravelModal'
 import { useBidroomGate } from '../components/BidroomGate'
 import { GuestPreviewBanner, GuestWalletChip, useGuestGate } from '../components/GuestGate'
 import { ImpersonationBanner } from '../components/ImpersonationBanner'
+import { BoundedOutlet } from '../components/ErrorBoundary'
 
 /* The shipped menu now lives in ./nav, and the store seeds its page registry
    from it. Chrome renders the registry — which the Super Admin's Page manager
@@ -542,7 +543,7 @@ export default function Chrome() {
       {/* Renders nothing unless a Sub/Super Admin is signed in as this account. */}
       <ImpersonationBanner />
       <main className="flex-1">
-        <Outlet />
+        <BoundedOutlet />
       </main>
       <Footer />
     </div>

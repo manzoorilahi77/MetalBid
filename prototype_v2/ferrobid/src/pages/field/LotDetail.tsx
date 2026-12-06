@@ -72,7 +72,7 @@ export default function FieldLotDetail() {
           <div className="text-sm font-semibold flex items-center gap-1"><MapPin size={13} /> {cat.yardName}</div>
           <div className="text-xs text-ink-faint mt-0.5">{cat.yardAddress}</div>
           <div className="num text-sm mt-2">{fmtDate(cat.inspectionFrom)} – {fmtDate(cat.inspectionTo)} · {cat.inspectionHours}</div>
-          <div className="text-xs text-ink-faint mt-1 flex items-center gap-1"><Phone size={11} /> {cat.inspectionContact.name} · {cat.inspectionContact.phone}</div>
+          <div className="text-xs text-ink-faint mt-1 flex items-center gap-1"><Phone size={11} /> {cat.inspectionContact?.name ?? '—'} · {cat.inspectionContact?.phone ?? '—'}</div>
         </div>
       )}
 

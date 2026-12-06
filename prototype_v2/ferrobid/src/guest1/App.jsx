@@ -33,6 +33,7 @@ import { useNow } from '../lib/useTick';
 import { countdown, inr } from '../lib/format';
 import { forthcomingAuctions, liveActivityFeed } from './lib/marketplaceAdapter';
 import { asset } from './utils/asset';
+import { RouteBoundary } from '../components/ErrorBoundary';
 import './styles/auth.css';
 
 /* Master switch for the WhatsApp community modal. Off for now — the modal and
@@ -866,6 +867,8 @@ const App = () => {
     <div className="app-wrapper">
       {!isAuthPage && <Navbar theme={themeState.theme} toggleTheme={themeState.toggleTheme} />}
       <main>
+      {/* One failing page shows a message here; the navbar and footer stay put (FB-008). */}
+      <RouteBoundary homeHref="#/home" scope="guest-route">
       <Suspense fallback={<div className="route-loader" aria-busy="true"><span className="route-loader-spinner" /></div>}>
       <Routes>
         <Route path="/" element={<Home />} />
@@ -896,6 +899,7 @@ const App = () => {
         <Route path="*" element={<NotFound />} />
       </Routes>
       </Suspense>
+      </RouteBoundary>
       </main>
       {!isAuthPage && <Footer />}
     </div>

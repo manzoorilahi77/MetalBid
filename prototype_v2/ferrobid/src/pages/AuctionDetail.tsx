@@ -410,14 +410,16 @@ export default function AuctionDetail() {
               <div className="card p-5">
                 <h3 className="font-bold flex items-center gap-2"><Phone size={16} className="text-ember" /> Contact persons</h3>
                 <div className="mt-3 space-y-3 text-sm">
-                  <div className="flex justify-between gap-3 flex-wrap">
-                    <div>
-                      <div className="font-semibold">{cat.inspectionContact.name}</div>
-                      <div className="text-xs text-ink-muted">{cat.inspectionContact.role}</div>
+                  {cat.inspectionContact && (
+                    <div className="flex justify-between gap-3 flex-wrap">
+                      <div>
+                        <div className="font-semibold">{cat.inspectionContact.name}</div>
+                        <div className="text-xs text-ink-muted">{cat.inspectionContact.role}</div>
+                      </div>
+                      <a href={`tel:${cat.inspectionContact.phone}`} className="num text-steel font-semibold">{cat.inspectionContact.phone}</a>
                     </div>
-                    <a href={`tel:${cat.inspectionContact.phone}`} className="num text-steel font-semibold">{cat.inspectionContact.phone}</a>
-                  </div>
-                  <div className="flex justify-between gap-3 flex-wrap border-t border-line pt-3">
+                  )}
+                  <div className={cx('flex justify-between gap-3 flex-wrap', cat.inspectionContact && 'border-t border-line pt-3')}>
                     <div>
                       <div className="font-semibold">ferroBid buyer desk</div>
                       <div className="text-xs text-ink-muted">Payment, delivery order & confirmation</div>

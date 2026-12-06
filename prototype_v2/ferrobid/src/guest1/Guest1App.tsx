@@ -16,6 +16,7 @@
 --------------------------------------------------------------------------- */
 import { HashRouter } from 'react-router-dom'
 import { useTick } from '../lib/useTick'
+import { ErrorBoundary } from '../components/ErrorBoundary'
 
 /* fonts — relocated verbatim from the homepage's original main.jsx */
 import '@fontsource/outfit/400.css'
@@ -60,9 +61,13 @@ export default function Guest1App() {
      the public site is looking at the live sale, not a photograph of it. */
   useTick()
 
+  /* Root boundary for the public site (FB-008): a crash in the shell around the
+     routes, or in a lazily loaded chunk, shows a message instead of a white screen. */
   return (
-    <HashRouter basename="/home">
-      <HomepageApp />
-    </HashRouter>
+    <ErrorBoundary variant="app" homeHref="#/home" scope="guest-root">
+      <HashRouter basename="/home">
+        <HomepageApp />
+      </HashRouter>
+    </ErrorBoundary>
   )
 }

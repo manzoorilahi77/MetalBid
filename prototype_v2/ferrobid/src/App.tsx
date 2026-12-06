@@ -1,4 +1,5 @@
-import { HashRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BoundedOutlet } from './components/ErrorBoundary'
 import Chrome, { Page, SubNav } from './layout/Chrome'
 import ScrollToTop from './layout/ScrollToTop'
 import type { Role } from './types'
@@ -161,7 +162,7 @@ function SharedLayout() {
   return (
     <>
       {items.length > 0 && fromTopNav && <SubNav items={items} />}
-      <Outlet />
+      <BoundedOutlet />
     </>
   )
 }
@@ -178,7 +179,7 @@ function CatalogueDetailLayout() {
   return (
     <>
       {items.length > 0 && <SubNav items={items} />}
-      <Outlet />
+      <BoundedOutlet />
     </>
   )
 }
@@ -217,7 +218,7 @@ function WorkspaceChrome({ owner, notice }: { owner: Role; notice?: string | nul
     <>
       <SubNav items={useSubNavItems(theirs ? role : owner)} />
       {notice && <OfflineNotice message={notice} />}
-      <Outlet />
+      <BoundedOutlet />
     </>
   )
 }
@@ -255,7 +256,7 @@ function FieldLayout() {
   return (
     <>
       {error && <OfflineNotice message={error} />}
-      <Outlet />
+      <BoundedOutlet />
     </>
   )
 }
@@ -270,7 +271,7 @@ function FinanceLayout() {
           CEO views — but only Finance can move money. Saying so once here beats
           each page discovering it button by button. */}
       <ReadOnlyBanner />
-      <Outlet />
+      <BoundedOutlet />
     </>
   )
 }
@@ -281,7 +282,7 @@ function CeoLayout() {
     <>
       <SubNav items={useSubNavItems('ceo')} />
       {error && <OfflineNotice message={error} />}
-      <Outlet />
+      <BoundedOutlet />
     </>
   )
 }
@@ -326,7 +327,7 @@ function BuyerLayout() {
     <>
       <SubNav items={useSubNavItems(role === 'guest_buyer' ? 'guest_buyer' : 'buyer')} />
       {error && <OfflineNotice message={error} />}
-      <Outlet />
+      <BoundedOutlet />
     </>
   )
 }
@@ -340,7 +341,7 @@ function SellerLayout() {
     <>
       <SubNav items={useSubNavItems('seller')} />
       {error && <OfflineNotice message={error} />}
-      <Outlet />
+      <BoundedOutlet />
     </>
   )
 }

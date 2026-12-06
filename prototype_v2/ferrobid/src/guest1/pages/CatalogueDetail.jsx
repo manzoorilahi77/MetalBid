@@ -46,13 +46,16 @@ export const CatalogueDetail = () => {
   }
 
   const catLots = lots.filter((l) => l.catalogueId === cat.id);
+  /* The public catalogue payload carries no documents or inspection contact (FB-008). */
+  const documents = cat.documents ?? [];
+  const contact = cat.inspectionContact ?? null;
   const seller = users.find((u) => u.id === cat.sellerId);
   const ui = catalogueUiStatus(cat, now, catLots);
   const terms = termsSets.find((t) => t.id === cat.termsSetId);
   const catAnnouncements = announcements.filter((a) => a.catalogueId === cat.id);
   const canBid = ui === 'live' || ui === 'closing';
-  const emdFrom = catLots.length ? Math.min(...catLots.map((l) => l.preBidEmd)) : 0;
-  const emdTo = catLots.length ? Math.max(...catLots.map((l) => l.preBidEmd)) : 0;
+  const emdFrom = catLots.length ? Math.min(...catLots.map((l) => l.preBidEmd ?? 0)) : 0;
+  const emdTo = catLots.length ? Math.max(...catLots.map((l) => l.preBidEmd ?? 0)) : 0;
   const sortedLots = [...catLots].sort((a, b) => (a.lotNo < b.lotNo ? -1 : a.lotNo > b.lotNo ? 1 : 0));
 
   const factCls = 'py-3 px-4 border-l border-line first:border-l-0 min-w-40';
@@ -144,7 +147,7 @@ export const CatalogueDetail = () => {
           { key: 'lots', label: 'Lots (annexure)', count: catLots.length },
           { key: 'terms', label: 'Terms & Conditions' },
           { key: 'inspection', label: 'Inspection & Contacts' },
-          { key: 'documents', label: 'Documents', count: cat.documents.length },
+          { key: 'documents', label: 'Documents', count: documents.length },
         ]}
       />
 
@@ -211,7 +214,7 @@ export const CatalogueDetail = () => {
                       )}
                       <div>
                         <div className="text-[10px] font-bold uppercase tracking-wider text-ink-faint">Pre-bid EMD</div>
-                        <div className="num text-sm font-bold">{inr(lot.preBidEmd)}</div>
+                        <div className="num text-sm font-bold">{lot.preBidEmd == null ? '—' : inr(lot.preBidEmd)}</div>
                       </div>
                     </div>
                     {canBid && lot.status === 'live' && (
@@ -270,14 +273,16 @@ export const CatalogueDetail = () => {
             <div className="card p-5">
               <h3 className="font-bold flex items-center gap-2"><Phone size={16} className="text-ember" /> Contact persons</h3>
               <div className="mt-3 space-y-3 text-sm">
-                <div className="flex justify-between gap-3 flex-wrap">
-                  <div>
-                    <div className="font-semibold">{cat.inspectionContact.name}</div>
-                    <div className="text-xs text-ink-muted">{cat.inspectionContact.role}</div>
+                {contact && (
+                  <div className="flex justify-between gap-3 flex-wrap">
+                    <div>
+                      <div className="font-semibold">{contact.name}</div>
+                      <div className="text-xs text-ink-muted">{contact.role}</div>
+                    </div>
+                    <a href={`tel:${contact.phone}`} className="num text-steel font-semibold">{contact.phone}</a>
                   </div>
-                  <a href={`tel:${cat.inspectionContact.phone}`} className="num text-steel font-semibold">{cat.inspectionContact.phone}</a>
-                </div>
-                <div className="flex justify-between gap-3 flex-wrap border-t border-line pt-3">
+                )}
+                <div className={cx('flex justify-between gap-3 flex-wrap', contact && 'border-t border-line pt-3')}>
                   <div>
                     <div className="font-semibold">ferroBid support desk</div>
                     <div className="text-xs text-ink-muted">General queries about this catalogue</div>
@@ -307,7 +312,7 @@ export const CatalogueDetail = () => {
       {/* ---------------------------- documents tab ---------------------------- */}
       {tab === 'documents' && (
         <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-3 max-w-4xl">
-          {cat.documents.map((d) => (
+          {documents.map((d) => (
             <button key={d.id} className="card card-hover p-4 flex items-center gap-3 text-left"
               onClick={() => pushToast({ kind: 'info', title: 'Downloading', body: `${d.name} (demo)` })}>
               <span className="size-10 rounded-xl bg-steel-soft text-steel grid place-items-center shrink-0"><FileText size={18} /></span>
