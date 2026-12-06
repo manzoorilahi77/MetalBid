@@ -154,29 +154,7 @@ export const ROLE_ORDER: Role[] = [
   'guest', 'guest1', 'guest_buyer', 'buyer', 'seller', 'field_exec', 'exec_manager', 'auction_manager', 'finance_admin', 'sub_admin', 'super_admin', 'ceo',
 ]
 
-/** Demo sign-in credentials for the manager Login page: user ID → role.
- *  Every account uses DEMO_PASSWORD. */
-export const DEMO_LOGINS: Record<string, Exclude<Role, AnonymousRole>> = {
-  'buy@gmail.com': 'buyer',
-  'sell@gmail.com': 'seller',
-  'field@gmail.com': 'field_exec',
-  'executive@gmail.com': 'exec_manager',
-  'auction@gmail.com': 'auction_manager',
-  'finance@gmail.com': 'finance_admin',
-  'sub@gmail.com': 'sub_admin',
-  'ceo@gmail.com': 'ceo',
-}
-export const DEMO_PASSWORD = 'FerroBid@Dev2026'
-
-/** Break-glass developer account. Deliberately absent from DEMO_LOGINS, from the
- *  quick-access grid on the sign-in page and from every public page: nobody at
- *  ferroBid, and neither side of the market, is told this role exists. It is how
- *  we get back in when something has to be fixed in an emergency, so it is the
- *  one account with a real password check — the exact pair below, or the attempt
- *  fails as an unknown user ID and gives nothing away. Keep both values out of
- *  anything user-facing. */
-export const BREAK_GLASS_ID = 'super@gmail.com'
-export const BREAK_GLASS_PASSWORD = 'FamySys@123'
+/* Demo credentials live in ./demoAccess.ts, behind a build flag (FB-006). */
 
 /** Password enforcement in the OFFLINE `signIn` action below.
  *

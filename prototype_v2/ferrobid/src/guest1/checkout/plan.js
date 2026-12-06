@@ -31,6 +31,8 @@ export const MATERIALS = [
   'Aluminium', 'Brass', 'Stainless Steel', 'Lead', 'Zinc', 'E-scrap',
 ];
 
+import { gstinProblem, panProblem, ifscProblem, passwordProblem } from '../../lib/validators';
+
 /* --- validators ---------------------------------------------------------- */
 const RX = {
   email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
@@ -51,19 +53,12 @@ export const check = {
   },
   email: (v) => (!v ? 'Email is required' : RX.email.test(v) ? '' : 'Enter a valid email address'),
   phone: (v) => (!v ? 'Mobile number is required' : RX.phone.test(String(v).replace(/\s/g, '')) ? '' : 'Enter a valid 10-digit Indian mobile number'),
-  gstin: (v) => (!v ? 'GSTIN is required' : RX.gstin.test(v.toUpperCase()) ? '' : 'Enter a valid 15-character GSTIN'),
-  pan: (v) => (!v ? 'PAN is required' : RX.pan.test(v.toUpperCase()) ? '' : 'Enter a valid PAN (e.g. ABCDE1234F)'),
+  gstin: (v) => (!v ? 'GSTIN is required' : gstinProblem(v) ?? ''),
+  pan: (v) => (!v ? 'PAN is required' : panProblem(v) ?? ''),
   pincode: (v) => (!v ? 'PIN code is required' : RX.pincode.test(v) ? '' : 'Enter a valid 6-digit PIN code'),
-  ifsc: (v) => (!v ? 'IFSC is required' : RX.ifsc.test(v.toUpperCase()) ? '' : 'Enter a valid IFSC (e.g. HDFC0001234)'),
+  ifsc: (v) => (!v ? 'IFSC is required' : ifscProblem(v) ?? ''),
   account: (v) => (!v ? 'Account number is required' : RX.account.test(String(v).replace(/\s/g, '')) ? '' : 'Enter a valid account number'),
-  password: (v) => {
-    if (!v) return 'Password is required';
-    if (v.length < 8) return 'Password must be at least 8 characters';
-    if (!/[A-Z]/.test(v)) return 'Include at least one uppercase letter';
-    if (!/[0-9]/.test(v)) return 'Include at least one number';
-    if (!/[!@#$%^&*]/.test(v)) return 'Include at least one special character (!@#$%^&*)';
-    return '';
-  },
+  password: (v) => (!v ? 'Password is required' : passwordProblem(v) ?? ''),
   confirm: (v, pw) => (!v ? 'Confirm your password' : v !== pw ? 'Passwords do not match' : ''),
 };
 

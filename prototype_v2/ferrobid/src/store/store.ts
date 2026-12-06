@@ -60,11 +60,12 @@ import type {
 export {
   ANONYMOUS_ROLES, isAnonymousRole, ROLE_DEMO_USER, ROLE_LABEL, ROLE_HOME,
   SUB_ADMIN_ROLES, IMPERSONATION_BLOCKED_ROLES, CEO_REQUEST_HREF, canSignForCeo,
-  delegationActive, ROLE_ORDER, DEMO_LOGINS, DEMO_PASSWORD, ENFORCE_LOGIN_PASSWORD,
+  delegationActive, ROLE_ORDER, ENFORCE_LOGIN_PASSWORD,
   DEFAULT_WITHDRAWAL_WINDOW, DEFAULT_FINANCE_CONFIG, FINANCE_FIELD_LABEL, WEEKDAY_LABELS,
   selectionSummary, isCatalogueEmdLocked, fmtClock, withinWithdrawalWindow, nextWithdrawalWindowLabel,
 } from './constants'
 export type { AnonymousRole } from './constants'
+export { DEMO_ENABLED, DEMO_LOGINS, DEMO_PASSWORD } from './demoAccess'
 export type { Toast } from './types'
 
 const seed = loadSeed()

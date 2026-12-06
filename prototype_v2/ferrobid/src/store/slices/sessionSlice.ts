@@ -5,8 +5,9 @@ import {
 import { readImpersonatorSnapshot } from '../../api/client'
 import { withoutPersisting } from '../../api/persist'
 import { uid, genBidderId, genSellerId } from '../../lib/format'
+import { BREAK_GLASS_ID, BREAK_GLASS_PASSWORD, DEMO_LOGINS, DEMO_PASSWORD } from '../demoAccess'
 import {
-  BREAK_GLASS_ID, BREAK_GLASS_PASSWORD, DEMO_LOGINS, DEMO_PASSWORD, ENFORCE_LOGIN_PASSWORD,
+  ENFORCE_LOGIN_PASSWORD,
   ROLE_DEMO_USER, ROLE_LABEL, isAnonymousRole, rememberRole, userFromMe,
 } from '../constants'
 import type { StoreGet, StoreSet, InternalHelpers } from '../internal'
@@ -16,7 +17,7 @@ import type { Role, User } from '../../types'
 export const createSessionSlice = (
   set: StoreSet, get: StoreGet, helpers: InternalHelpers,
 ): Pick<State,
-  'toggleTheme' | 'switchRole' | 'signIn' | 'signInRemote' | 'adoptSession' | 'sessionResolved'
+  'toggleTheme' | 'switchRole' | 'signIn' | 'signInRemote' | 'adoptServerSession' | 'adoptSession' | 'sessionResolved'
   | 'impersonateUser' | 'endImpersonation' | 'login' | 'logout' | 'registerAccount'
 > => ({
   /* ------------------------------ session ----------------------------- */
@@ -43,6 +44,13 @@ export const createSessionSlice = (
     withoutPersisting(() => set({ role }))
   },
   signIn: (username, password) => {
+    /* Offline demo path: compiled out of a production build (FB-006). */
+    /* The condition is spelled out here (not read from DEMO_ENABLED) so the bundler
+       folds it per module and drops the rest of this action, with the demo
+       credentials it names, from a production build. */
+    if (!(import.meta.env.VITE_DEMO === '1' || import.meta.env.MODE === 'test')) {
+      return { ok: false, error: 'Offline sign-in is not available' }
+    }
     const id = username.trim().toLowerCase()
     /* Break-glass is checked first and always returns, so the hidden account
        never falls through to the ordinary lookup: a wrong password reads
@@ -125,14 +133,24 @@ export const createSessionSlice = (
     get().adoptSession(user)
     return { ok: true, role: user.role, mustChangePassword: !!me.user.mustChangePassword }
   },
-  impersonateUser: async (userId) => {
+  adoptServerSession: async () => {
+    /* A session the server just minted (registration verified, password
+       changed) is real; ask it who that is rather than trusting the response
+       that carried the token. */
+    const me = await fetchMe().catch(() => null)
+    if (!me) return { ok: false, error: 'Signed in, but your profile could not be loaded' }
+    const user = userFromMe(me)
+    get().adoptSession(user)
+    return { ok: true, role: user.role, mustChangePassword: !!me.user.mustChangePassword }
+  },
+  impersonateUser: async (userId, reason) => {
     if (!get().currentUser) return { ok: false, error: 'Sign in first' }
 
     /* remoteImpersonate stashes the admin's own session to sessionStorage
        before swapping — see stashCurrentAsImpersonator in client.ts — so by
        the time adoptSession runs below, readImpersonatorSnapshot() already
        finds it and sets `impersonatedBy` on its own. */
-    const result = await remoteImpersonate(userId)
+    const result = await remoteImpersonate(userId, reason)
     if (!result.ok || !result.role) return { ok: false, error: result.error }
 
     const me = await fetchMe().catch(() => null)

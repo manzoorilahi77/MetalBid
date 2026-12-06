@@ -61,6 +61,10 @@ function useRestoredSession() {
         accountStatus: (me.user.status ?? 'active') as never,
         lastActiveAt: me.user.lastLoginAt ?? undefined,
       })
+      /* FB-023: a flagged session may only change its password, so open that. */
+      if (me.user.mustChangePassword && !window.location.hash.includes('force=1')) {
+        window.location.hash = '#/home/auth?force=1'
+      }
     }).finally(() => {
       if (!cancelled) sessionResolved()
     })

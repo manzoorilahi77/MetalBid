@@ -36,11 +36,14 @@ import { pool } from '../db.mjs'
 import { ENTITIES, toColumns } from './entities.mjs'
 import { hasRole, isStaff, ADMIN_ROLES, ROLES, ANONYMOUS_ROLES } from '../auth/roles.mjs'
 import { readSetting, DEFAULT_FINANCE_CONFIG } from './settings.mjs'
+import { gstinProblem, panProblem, ifscProblem, gstinPanMismatch, normalizeId, panOfGstin } from './identifiers.mjs'
 
 const deny = (message, code = 'forbidden') =>
   Object.assign(new Error(message), { status: 403, code, expected: true })
 const locked = (message, code = 'record_locked') =>
   Object.assign(new Error(message), { status: 409, code, expected: true })
+const invalidField = (message, code) =>
+  Object.assign(new Error(message), { status: 400, code, expected: true })
 const invalidValue = (message) =>
   Object.assign(new Error(message), { status: 400, code: 'invalid_value', expected: true })
 
@@ -180,7 +183,10 @@ const MAX_FOREIGN_NOTIFICATIONS = 30
 const NOTIFICATION_KINDS = new Set(['system', 'bid', 'wallet', 'lifecycle', 'auction', 'dispute'])
 
 /* The self-service profile a customer may edit (FB-004 #7, FB-060). */
-const SELF_PROFILE_FIELDS = ['name', 'firm', 'phone', 'email', 'city', 'gstin', 'avatarHue']
+const SELF_PROFILE_FIELDS = ['name', 'firm', 'phone', 'email', 'city', 'gstin', 'pan', 'avatarHue']
+/* The documents a KYC submission must carry (FB-009). Each is an upload of
+   kind 'kyc' whose alt text names it. */
+export const KYC_DOCUMENTS = ['gst', 'pan', 'cheque']
 
 /**
  * Check and clean a batch of ops for one caller.
@@ -233,6 +239,11 @@ async function authorizeOne(ctx, original, i) {
     throw Object.assign(new Error(`op ${i}: row missing`), { status: 400, code: 'invalid_request', expected: true })
   }
   validateRow(entity, row)
+
+  if (entity === 'bankAccounts' && row.ifsc !== undefined) {
+    const issue = ifscProblem(row.ifsc)
+    if (issue) throw invalidField(issue, 'invalid_ifsc')
+  }
 
   if (auth.impersonatedBy && IMPERSONATION_BLOCKED_ENTITIES.has(entity)) {
     throw deny('This is not available while you are signed in as another account', 'impersonation_blocked')
@@ -601,6 +612,17 @@ function authorizeSelfProfile(ctx, op, prior, kind) {
   const allowed = onlyFields(row, ['id', ...SELF_PROFILE_FIELDS])
   /* KYC: a customer may submit (pending) from none or rejected; nothing else. */
   if (row.kycStatus === 'pending' && ['none', 'rejected'].includes(prior.kyc_status)) {
+    /* FB-009: a submission needs a well-formed GSTIN, the PAN inside it, and the
+       documents - not just a status flip. */
+    const gstin = normalizeId(row.gstin ?? prior.gstin)
+    const gstinIssue = gstinProblem(gstin)
+    if (gstinIssue) throw invalidField(gstinIssue, 'invalid_gstin')
+    const pan = normalizeId(row.pan ?? prior.pan ?? panOfGstin(gstin))
+    const panIssue = panProblem(pan) ?? gstinPanMismatch(gstin, pan)
+    if (panIssue) throw invalidField(panIssue, 'invalid_pan')
+    allowed.gstin = gstin
+    allowed.pan = pan
+    effects.checks.push({ type: 'kycDocuments', userId: auth.userId })
     allowed.kycStatus = 'pending'
     effects.audit.push({ actorId: auth.userId, action: 'kyc.submit', target: auth.userId,
       detail: 'KYC submitted for review', severity: 'info' })
@@ -650,6 +672,16 @@ export async function runChecks(conn, checks, effects) {
       if (!c.id) throw deny('Choose a verified payout account', 'bank_account_required')
       const [[acc]] = await conn.query('SELECT user_id FROM bank_accounts WHERE id = ?', [c.id])
       if (!acc || acc.user_id !== c.userId) throw deny('That payout account is not yours', 'bank_account_not_yours')
+    } else if (c.type === 'kycDocuments') {
+      const [docs] = await conn.query(
+        `SELECT DISTINCT alt_text FROM uploads
+          WHERE kind = 'kyc' AND entity_type = 'user' AND entity_id = ? AND uploaded_by = ? AND deleted_at IS NULL`,
+        [c.userId, c.userId])
+      const have = new Set(docs.map((d) => d.alt_text))
+      const missing = KYC_DOCUMENTS.filter((k) => !have.has(k))
+      if (missing.length) {
+        throw invalidField(`Upload your ${missing.join(', ')} document${missing.length > 1 ? 's' : ''} before submitting`, 'kyc_documents_missing')
+      }
     } else if (c.type === 'sellerVerified') {
       const [[u]] = await conn.query('SELECT seller_verified, status FROM users WHERE id = ?', [c.userId])
       if (!u || !u.seller_verified || u.status !== 'active') {

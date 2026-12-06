@@ -77,7 +77,7 @@ export const ENTITIES = {
     fields: {
       name: ['name'], firm: ['firm'], phone: ['phone'], email: ['email'], role: ['role'],
       kycStatus: ['kyc_status'], sellerVerified: ['seller_verified', B], standing: ['standing'],
-      city: ['city'], gstin: ['gstin'], avatarHue: ['avatar_hue'], bidderId: ['bidder_id'],
+      city: ['city'], gstin: ['gstin'], pan: ['pan'], avatarHue: ['avatar_hue'], bidderId: ['bidder_id'],
       accountStatus: ['status'], joinedAt: ['joined_at', D],
     },
   },

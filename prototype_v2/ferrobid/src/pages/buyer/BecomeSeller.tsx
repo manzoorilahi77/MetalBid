@@ -1,5 +1,7 @@
-/* Become a Seller — mock KYC wizard: business details, documents, bank. */
-import { useState } from 'react'
+/* Become a Seller — KYC wizard: business details, documents, bank.
+   FB-009: identifiers are validated as typed, the documents are really
+   uploaded (kind 'kyc'), and the bank account is registered for review. */
+import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   BadgeCheck, CheckCircle2, ClipboardCheck, Clock3, FileCheck2, Percent, Upload, UserRound,
@@ -8,6 +10,8 @@ import { Page } from '../../layout/Chrome'
 import { Button, Chip, EmptyState, Field, Input, PageHeader, Textarea, Toggle, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { useCmsPage } from '../../api/useCmsPage'
+import { apiUpload, ApiError } from '../../api/client'
+import { gstinProblem, panProblem, ifscProblem, gstinPanMismatch, normalizeId, panOfGstin } from '../../lib/validators'
 
 const DOCS = [
   { key: 'gst', label: 'GST registration certificate', hint: 'PDF or JPG, up to 5 MB' },
@@ -21,6 +25,7 @@ export default function BecomeSeller() {
   const me = useStore((s) => s.currentUser)
   const switchRole = useStore((s) => s.switchRole)
   const submitKyc = useStore((s) => s.submitKyc)
+  const registerBankAccount = useStore((s) => s.registerBankAccount)
   const pushToast = useStore((s) => s.pushToast)
   const cms = useCmsPage('/buyer/kyc')
   const navigate = useNavigate()
@@ -30,10 +35,16 @@ export default function BecomeSeller() {
   const [gstin, setGstin] = useState(me?.gstin ?? '')
   const [pan, setPan] = useState('')
   const [address, setAddress] = useState(me?.city ?? '')
-  const [attached, setAttached] = useState<Record<string, boolean>>({})
+  const [attached, setAttached] = useState<Record<string, string>>({})   // doc key -> file name
+  const [uploading, setUploading] = useState<string | null>(null)
+  const [uploadError, setUploadError] = useState<Record<string, string>>({})
+  const [bankName, setBankName] = useState('')
   const [account, setAccount] = useState('')
   const [ifsc, setIfsc] = useState('')
   const [declared, setDeclared] = useState(false)
+  const [touched, setTouched] = useState<Record<string, boolean>>({})
+  const fileInput = useRef<HTMLInputElement>(null)
+  const pendingDoc = useRef<string | null>(null)
 
   if (!me) {
     return (
@@ -48,9 +59,38 @@ export default function BecomeSeller() {
     )
   }
 
-  const step1Ok = firm.trim() && gstin.trim() && pan.trim() && address.trim()
+  const gstinError = gstinProblem(gstin)
+  const panError = panProblem(pan) ?? (!gstinError ? gstinPanMismatch(gstin, pan) : null)
+  const ifscError = ifscProblem(ifsc)
+  const accountError = /^\d{9,18}$/.test(account) ? null : 'Account number is 9 to 18 digits'
+  const touch = (k: string) => () => setTouched((t) => ({ ...t, [k]: true }))
+  const shown = (k: string, msg: string | null) => (touched[k] && msg ? msg : undefined)
+
+  const step1Ok = firm.trim() && !gstinError && !panError && address.trim()
   const step2Ok = DOCS.every((d) => attached[d.key])
-  const step3Ok = account.trim() && ifsc.trim() && declared
+  const step3Ok = bankName.trim() && !accountError && !ifscError && declared
+
+  const attach = async (key: string, file: File) => {
+    setUploading(key)
+    setUploadError((e) => ({ ...e, [key]: '' }))
+    try {
+      await apiUpload(file, { kind: 'kyc', entityType: 'user', entityId: me.id, altText: key })
+      setAttached((a) => ({ ...a, [key]: file.name }))
+    } catch (err) {
+      setUploadError((e) => ({ ...e, [key]: err instanceof ApiError ? err.message : 'Upload failed. Try again.' }))
+    } finally {
+      setUploading(null)
+    }
+  }
+  const submit = () => {
+    registerBankAccount(bankName.trim(), account, normalizeId(ifsc), firm.trim())
+    submitKyc({ gstin: normalizeId(gstin), pan: normalizeId(pan), firm: firm.trim() })
+    pushToast({
+      kind: 'success',
+      title: 'Seller KYC submitted',
+      body: 'Our team verifies your GSTIN, documents and bank details, usually within 1 business day.',
+    })
+  }
 
   return (
     <Page>
@@ -111,9 +151,6 @@ export default function BecomeSeller() {
           <p className="text-sm text-ink-muted mt-3">
             Our compliance team is verifying your GSTIN, PAN and bank details. You'll be notified within 1 business day.
           </p>
-          <p className="text-xs text-ink-faint mt-2">
-            Demo note: a Sub-Admin approves seller KYC from the Ops console — switch roles from the header to try it.
-          </p>
         </div>
       ) : (
         <div className="card max-w-2xl mx-auto overflow-hidden">
@@ -151,11 +188,19 @@ export default function BecomeSeller() {
                   <Input value={firm} onChange={(e) => setFirm(e.target.value)} placeholder="e.g. Mehta Metals & Alloys" />
                 </Field>
                 <div className="grid sm:grid-cols-2 gap-4">
-                  <Field label="GSTIN" hint="15-character GST identification number">
-                    <Input value={gstin} onChange={(e) => setGstin(e.target.value.toUpperCase())} placeholder="27AAACM1234F1Z5" className="num" maxLength={15} />
+                  <Field label="GSTIN" hint={shown('gstin', gstinError) ?? '15-character GST identification number'}>
+                    <Input value={gstin} aria-invalid={!!shown('gstin', gstinError)} onBlur={touch('gstin')}
+                      onChange={(e) => {
+                        const v = e.target.value.toUpperCase().replace(/\s/g, '')
+                        setGstin(v)
+                        /* The PAN is characters 3-12 of a GSTIN: offer it once the GSTIN is whole. */
+                        if (v.length === 15 && !gstinProblem(v) && !pan) setPan(panOfGstin(v))
+                      }}
+                      placeholder="27AAACM1234F1Z5" className="num" maxLength={15} />
                   </Field>
-                  <Field label="PAN (firm)">
-                    <Input value={pan} onChange={(e) => setPan(e.target.value.toUpperCase())} placeholder="AAACM1234F" className="num" maxLength={10} />
+                  <Field label="PAN (firm)" hint={shown('pan', panError) ?? 'Must match the PAN inside the GSTIN'}>
+                    <Input value={pan} aria-invalid={!!shown('pan', panError)} onBlur={touch('pan')}
+                      onChange={(e) => setPan(e.target.value.toUpperCase().replace(/\s/g, ''))} placeholder="AAACM1234F" className="num" maxLength={10} />
                   </Field>
                 </div>
                 <Field label="Registered address" hint="Material pickup yards can be added later per lot.">
@@ -167,15 +212,20 @@ export default function BecomeSeller() {
             {step === 1 && (
               <div className="space-y-3">
                 <p className="text-sm text-ink-muted">Attach the three documents below — our team cross-verifies them against the GST portal.</p>
+                <input ref={fileInput} type="file" accept="application/pdf,image/jpeg,image/png" className="sr-only" tabIndex={-1}
+                  aria-label="Choose a KYC document"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    const key = pendingDoc.current
+                    e.target.value = ''
+                    if (file && key) void attach(key, file)
+                  }} />
                 {DOCS.map((d) => {
                   const done = attached[d.key]
                   return (
-                    <button key={d.key} type="button"
-                      onClick={() => {
-                        if (done) return
-                        setAttached((a) => ({ ...a, [d.key]: true }))
-                        pushToast({ kind: 'success', title: `${d.label} attached`, body: 'Demo upload — no file leaves your browser.' })
-                      }}
+                    <div key={d.key}>
+                    <button type="button" disabled={uploading !== null}
+                      onClick={() => { pendingDoc.current = d.key; fileInput.current?.click() }}
                       className={cx('w-full rounded-xl border-2 border-dashed p-4 flex items-center gap-3 text-left transition-colors',
                         done ? 'border-success/50 bg-success-soft' : 'border-line-strong hover:border-ember/50 hover:bg-surface-2')}>
                       <span className={cx('size-10 rounded-xl flex items-center justify-center shrink-0',
@@ -186,9 +236,13 @@ export default function BecomeSeller() {
                         <span className={cx('block text-sm font-semibold', done && 'text-success')}>
                           {d.label}{done && ' — attached ✓'}
                         </span>
-                        <span className="block text-xs text-ink-faint mt-0.5">{done ? 'Ready for verification' : `${d.hint} · click to attach`}</span>
+                        <span className="block text-xs text-ink-faint mt-0.5">
+                          {uploading === d.key ? 'Uploading…' : done ? `${done} · click to replace` : `${d.hint} · click to choose a file`}
+                        </span>
                       </span>
                     </button>
+                    {uploadError[d.key] && <p role="alert" className="text-xs font-semibold text-danger mt-1.5 ml-1">{uploadError[d.key]}</p>}
+                    </div>
                   )
                 })}
               </div>
@@ -197,11 +251,16 @@ export default function BecomeSeller() {
             {step === 2 && (
               <div className="space-y-4">
                 <div className="grid sm:grid-cols-2 gap-4">
-                  <Field label="Bank account number" hint="Settlements are paid here within T+2.">
-                    <Input value={account} onChange={(e) => setAccount(e.target.value.replace(/\D/g, ''))} placeholder="50100223344556" className="num" />
+                  <Field label="Bank name">
+                    <Input value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="HDFC Bank" />
                   </Field>
-                  <Field label="IFSC">
-                    <Input value={ifsc} onChange={(e) => setIfsc(e.target.value.toUpperCase())} placeholder="HDFC0000060" className="num" maxLength={11} />
+                  <Field label="Bank account number" hint={shown('account', accountError) ?? 'Settlements are paid here within T+2.'}>
+                    <Input value={account} aria-invalid={!!shown('account', accountError)} onBlur={touch('account')}
+                      onChange={(e) => setAccount(e.target.value.replace(/\D/g, ''))} placeholder="50100223344556" className="num" maxLength={18} />
+                  </Field>
+                  <Field label="IFSC" hint={shown('ifsc', ifscError) ?? 'Bank branch code, 11 characters'}>
+                    <Input value={ifsc} aria-invalid={!!shown('ifsc', ifscError)} onBlur={touch('ifsc')}
+                      onChange={(e) => setIfsc(e.target.value.toUpperCase().replace(/\s/g, ''))} placeholder="HDFC0000060" className="num" maxLength={11} />
                   </Field>
                 </div>
                 <div className="card bg-surface-2 p-4">
@@ -234,15 +293,8 @@ export default function BecomeSeller() {
               ) : (
                 <Button
                   disabled={!step3Ok}
-                  title={!step3Ok ? 'Enter bank details and accept the declaration' : undefined}
-                  onClick={() => {
-                    submitKyc()
-                    pushToast({
-                      kind: 'success',
-                      title: 'Seller KYC submitted',
-                      body: 'We verify GSTIN and bank details within 1 business day (demo: approvable instantly from Sub-Admin).',
-                    })
-                  }}
+                  title={!step3Ok ? 'Enter valid bank details and accept the declaration' : undefined}
+                  onClick={submit}
                 >
                   Submit for verification
                 </Button>

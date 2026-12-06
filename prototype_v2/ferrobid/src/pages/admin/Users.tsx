@@ -93,11 +93,19 @@ export default function Users() {
    *  straight on their home screen. The server is the one enforcing who may
    *  be a target — see IMPERSONATION_BLOCKED_ROLES's comment in store.ts —
    *  this only decides whether to offer the button at all. */
-  const logInAs = async (u: User) => {
+  /* FB-031: the server wants a stated reason, written to the audit trail and
+     shown to the account holder, so the click opens a prompt first. */
+  const [asTarget, setAsTarget] = useState<User | null>(null)
+  const [asReason, setAsReason] = useState('')
+  const logInAs = (u: User) => { setAsReason(''); setAsTarget(u) }
+  const confirmLogInAs = async () => {
+    const u = asTarget
+    if (!u) return
+    setAsTarget(null)
     setSigningInAs(u.id)
     touch(u.id)
     try {
-      const res = await impersonateUser(u.id)
+      const res = await impersonateUser(u.id, asReason.trim())
       if (!res.ok) { pushToast({ kind: 'danger', title: 'Could not sign in as that account', body: res.error }); return }
       pushToast({ kind: 'success', title: `Viewing as ${u.name}`, body: 'Use "Back to my account" in the banner when you are done.' })
       nav(ROLE_HOME[u.role])
@@ -239,7 +247,7 @@ export default function Users() {
                     <div className="flex justify-end gap-1.5">
                       {!IMPERSONATION_BLOCKED_ROLES.includes(u.role) && st === 'active' && u.id !== currentUser?.id && (
                         <Button variant="ghost" size="sm" disabled={signingInAs === u.id} loading={signingInAs === u.id}
-                          onClick={() => void logInAs(u)} title={`Sign in as ${u.name} — no password needed`}>
+                          onClick={() => logInAs(u)} title={`Sign in as ${u.name} — no password needed`}>
                           <LogIn size={14} /> Log in as
                         </Button>
                       )}
@@ -401,6 +409,22 @@ export default function Users() {
             </div>
           </div>
         )}
+      </Modal>
+
+      <Modal open={!!asTarget} onClose={() => setAsTarget(null)} title={asTarget ? `Sign in as ${asTarget.name}` : ''}>
+        <div className="space-y-4">
+          <p className="text-sm text-ink-muted">
+            This is recorded in the audit trail and the account holder is told. You will not be able to move money or
+            change their password from that session.
+          </p>
+          <Field label="Why are you signing in as this account?" hint="At least 10 characters, e.g. the support ticket and what you need to check.">
+            <Textarea value={asReason} onChange={(e) => setAsReason(e.target.value)} placeholder="Support ticket 4411 — bidder cannot see their EMD" />
+          </Field>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setAsTarget(null)}>Cancel</Button>
+            <Button disabled={asReason.trim().length < 10} onClick={() => void confirmLogInAs()}>Sign in as this account</Button>
+          </div>
+        </div>
       </Modal>
 
       {/* --------------------------- password reveal --------------------------- */}

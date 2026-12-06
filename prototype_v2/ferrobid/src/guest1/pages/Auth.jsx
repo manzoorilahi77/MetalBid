@@ -8,6 +8,11 @@ import {
   Award, Users, Zap, ShoppingBag, Package, ClipboardCheck, BarChart3, IndianRupee
 } from 'lucide-react';
 import { useStore, ROLE_HOME, ROLE_LABEL, DEMO_LOGINS, DEMO_PASSWORD } from '../../store/store';
+import {
+  registerRemote, verifyOtpRemote, resendOtpRemote, forgotPasswordRemote, recoverPasswordRemote,
+} from '../../api/identity';
+import { changePassword as changePasswordRemote } from '../../api/auth';
+import { passwordProblem, normalizePhone, gstinProblem } from '../../lib/validators';
 import { asset } from '../utils/asset';
 
 /* Quick demo sign-in — one click fills + submits the matching demo account so
@@ -36,9 +41,13 @@ const QUICK_LOGIN_ROLES = [
   { role: 'ceo', icon: TrendingUp, tier: 'admin' },
   { role: 'sub_admin', icon: ShieldCheck, tier: 'admin' },
 ];
-const DEMO_EMAIL_BY_ROLE = Object.fromEntries(
-  Object.entries(DEMO_LOGINS).map(([email, role]) => [role, email])
-);
+/* Only a demo build has the one-click panel at all (FB-006): DEMO_ENABLED is a
+   build-time constant, so a production bundle carries neither the accounts nor
+   the shared password. */
+const SHOW_DEMO = import.meta.env.VITE_DEMO === '1';
+const DEMO_EMAIL_BY_ROLE = SHOW_DEMO
+  ? Object.fromEntries(Object.entries(DEMO_LOGINS).map(([email, role]) => [role, email]))
+  : {};
 
 /* ─── helpers ─── */
 const validate = {
@@ -47,14 +56,11 @@ const validate = {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Enter a valid email address';
     return '';
   },
-  password: (v) => {
-    if (!v) return 'Password is required';
-    if (v.length < 8) return 'Password must be at least 8 characters';
-    if (!/[A-Z]/.test(v)) return 'Include at least one uppercase letter';
-    if (!/[0-9]/.test(v)) return 'Include at least one number';
-    if (!/[!@#$%^&*]/.test(v)) return 'Include at least one special character (!@#$%^&*)';
-    return '';
-  },
+  /* Signing in only needs a password to have been typed; the strength rule
+     belongs to choosing one (below), and the server owns it. */
+  password: (v) => (v ? '' : 'Password is required'),
+  newPassword: (v, who) => passwordProblem(v, who) ?? '',
+  gstin: (v) => (v ? gstinProblem(v) ?? '' : ''),
   name: (v) => {
     if (!v) return 'Full name is required';
     if (v.trim().split(' ').length < 2) return 'Enter your full name (first & last)';
@@ -62,7 +68,7 @@ const validate = {
   },
   phone: (v) => {
     if (!v) return 'Phone number is required';
-    if (!/^[6-9]\d{9}$/.test(v.replace(/\s/g, ''))) return 'Enter a valid 10-digit Indian mobile number';
+    if (!normalizePhone(v)) return 'Enter a valid 10-digit Indian mobile number';
     return '';
   },
   company: (v) => {
@@ -78,11 +84,12 @@ const validate = {
 
 const passwordStrength = (pw) => {
   let score = 0;
-  if (pw.length >= 8) score++;
   if (pw.length >= 12) score++;
-  if (/[A-Z]/.test(pw)) score++;
+  if (pw.length >= 16) score++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
   if (/[0-9]/.test(pw)) score++;
-  if (/[!@#$%^&*]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  if (passwordProblem(pw)) score = Math.min(score, 1);
   if (score <= 1) return { label: 'Weak', color: '#c73030', pct: 20 };
   if (score <= 2) return { label: 'Fair', color: '#b45309', pct: 40 };
   if (score <= 3) return { label: 'Good', color: '#eab308', pct: 60 };
@@ -162,9 +169,12 @@ const PasswordStrengthBar = ({ password }) => {
 /* ─── main component ─── */
 export const Auth = () => {
   const [searchParams] = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'register' ? 'register' : 'login';
+  /* ?verify=<email> sends a visitor straight to the code entry for an account
+     they have just registered (the paid funnel hands off here). */
+  const verifyParam = searchParams.get('verify') ?? '';
+  const initialTab = searchParams.get('tab') === 'register' || verifyParam ? 'register' : 'login';
   const signInRemote = useStore((s) => s.signInRemote);
-  const registerAccount = useStore((s) => s.registerAccount);
+  const adoptServerSession = useStore((s) => s.adoptServerSession);
 
   const [tab, setTab] = useState(initialTab);
   const [forgotOpen, setForgotOpen] = useState(false);
@@ -184,9 +194,10 @@ export const Auth = () => {
   /* register form — which permanent ID this account gets (Bidder ID vs Seller ID)
      is decided by this choice, made once, at signup. */
   const [regRole, setRegRole] = useState('buyer');
-  const [regForm, setRegForm] = useState({ name: '', email: '', phone: '', company: '', password: '', confirmPassword: '' });
-  const [regTouched, setRegTouched] = useState({ name: false, email: false, phone: false, company: false, password: false, confirmPassword: false });
-  const [regErrors, setRegErrors] = useState({ name: '', email: '', phone: '', company: '', password: '', confirmPassword: '' });
+  const [regForm, setRegForm] = useState({ name: '', email: verifyParam, phone: '', company: '', gstin: '', password: '', confirmPassword: '' });
+  const [regTouched, setRegTouched] = useState({ name: false, email: false, phone: false, company: false, gstin: false, password: false, confirmPassword: false });
+  const [regErrors, setRegErrors] = useState({ name: '', email: '', phone: '', company: '', gstin: '', password: '', confirmPassword: '' });
+  const [regError, setRegError] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
 
   /* forgot password */
@@ -194,9 +205,25 @@ export const Auth = () => {
   const [forgotTouched, setForgotTouched] = useState(false);
   const [forgotError, setForgotError] = useState('');
   const [forgotSent, setForgotSent] = useState(false);
+  const [forgotCode, setForgotCode] = useState('');
+  const [forgotPw, setForgotPw] = useState('');
+
+  /* A session whose password must be changed before anything else (FB-023). */
+  const [force, setForce] = useState(null);
+  const [forcePw, setForcePw] = useState({ current: '', next: '', confirm: '' });
+  const [forceError, setForceError] = useState('');
+  /* Arriving with ?force=1 (a reload while flagged): no password was just typed,
+     so the form asks for the temporary one too. */
+  useEffect(() => {
+    if (searchParams.get('force') === '1') {
+      setForcePw({ current: '', next: '', confirm: '' });
+      setForce({ role: null });
+    }
+  }, [searchParams]);
 
   /* OTP Verification */
-  const [otpStep, setOtpStep] = useState(false);
+  const [otpStep, setOtpStep] = useState(Boolean(verifyParam));
+  const [otpError, setOtpError] = useState('');
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [otpTimer, setOtpTimer] = useState(30);
   const otpRefs = useRef([]);
@@ -260,6 +287,13 @@ export const Auth = () => {
       setLoginTouched((p) => ({ ...p, password: true }));
       return;
     }
+    if (res.mustChangePassword) {
+      // Support issued this password: it has to be replaced before anything else.
+      setForcePw({ current: loginForm.password, next: '', confirm: '' });
+      setForceError('');
+      setForce({ role: res.role });
+      return;
+    }
     setSuccess('Login successful! Redirecting to your portal...');
     // Leave the /home router and open the manager portal for this role.
     setTimeout(() => { window.location.hash = ROLE_HOME[res.role]; }, 600);
@@ -286,38 +320,91 @@ export const Auth = () => {
     setTimeout(() => { window.location.hash = ROLE_HOME[res.role]; }, 600);
   };
 
-  const handleRegSubmit = (e) => {
+  const handleRegSubmit = async (e) => {
     e.preventDefault();
+    const who = { email: regForm.email, name: regForm.name };
     const errors = {
       name: validate.name(regForm.name),
       email: validate.email(regForm.email),
       phone: validate.phone(regForm.phone),
       company: validate.company(regForm.company),
-      password: validate.password(regForm.password),
+      gstin: regRole === 'seller' ? validate.gstin(regForm.gstin) : '',
+      password: validate.newPassword(regForm.password, who),
       confirmPassword: validate.confirmPassword(regForm.confirmPassword, regForm.password),
     };
     setRegErrors(errors);
-    setRegTouched({ name: true, email: true, phone: true, company: true, password: true, confirmPassword: true });
+    setRegTouched({ name: true, email: true, phone: true, company: true, gstin: true, password: true, confirmPassword: true });
     if (Object.values(errors).some(Boolean) || !acceptTerms) return;
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setOtpStep(true);
-      setOtpTimer(30);
-    }, 1800);
+    setRegError('');
+    // A real account row is created on the server and a one-time code is
+    // e-mailed. Nothing is signed in until that code is entered (FB-007).
+    const res = await registerRemote({
+      role: regRole,
+      name: regForm.name.trim(),
+      firm: regForm.company.trim(),
+      email: regForm.email.trim().toLowerCase(),
+      phone: regForm.phone,
+      password: regForm.password,
+      gstin: regRole === 'seller' && regForm.gstin ? regForm.gstin : undefined,
+      acceptTerms: true,
+    });
+    setLoading(false);
+    if (!res.ok) { setRegError(res.error ?? 'Could not create the account'); return; }
+    setOtpError('');
+    setOtp(['', '', '', '', '', '']);
+    setOtpStep(true);
+    setOtpTimer(res.resendAfterSeconds ?? 30);
   };
 
-  const handleForgotSubmit = (e) => {
+  const handleForgotSubmit = async (e) => {
     e.preventDefault();
     setForgotTouched(true);
     const err = validate.email(forgotEmail);
     setForgotError(err);
     if (err) return;
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setForgotSent(true);
-    }, 1500);
+    const res = await forgotPasswordRemote(forgotEmail.trim().toLowerCase());
+    setLoading(false);
+    // The server answers the same whether or not the address has an account.
+    if (!res.ok) { setForgotError(res.error ?? 'Could not start the reset'); return; }
+    setForgotSent(true);
+  };
+
+  const handleRecoverSubmit = async (e) => {
+    e.preventDefault();
+    const pwErr = validate.newPassword(forgotPw, { email: forgotEmail });
+    if (!/^\d{6}$/.test(forgotCode.trim())) { setForgotError('Enter the 6-digit code from the email'); return; }
+    if (pwErr) { setForgotError(pwErr); return; }
+    setLoading(true);
+    const res = await recoverPasswordRemote(forgotEmail.trim().toLowerCase(), forgotCode.trim(), forgotPw);
+    setLoading(false);
+    if (!res.ok) { setForgotError(res.error ?? 'Could not reset the password'); return; }
+    closeForgot();
+    setLoginForm({ email: forgotEmail.trim().toLowerCase(), password: '' });
+    setSuccess('Password changed. Sign in with your new password.');
+    setTimeout(() => setSuccess(''), 6000);
+  };
+
+  const closeForgot = () => {
+    setForgotOpen(false); setForgotSent(false); setForgotEmail(''); setForgotTouched(false);
+    setForgotCode(''); setForgotPw(''); setForgotError('');
+  };
+
+  const handleForceChangeSubmit = async (e) => {
+    e.preventDefault();
+    const problem = validate.newPassword(forcePw.next, { email: loginForm.email });
+    if (problem) { setForceError(problem); return; }
+    if (forcePw.next !== forcePw.confirm) { setForceError('Passwords do not match'); return; }
+    setLoading(true);
+    const res = await changePasswordRemote(forcePw.current, forcePw.next);
+    setLoading(false);
+    if (!res.ok) { setForceError(res.error ?? 'Could not change the password'); return; }
+    const me = await adoptServerSession();
+    if (!me.ok || !me.role) { setForceError(me.error ?? 'Could not load your account'); return; }
+    setForce(null);
+    setSuccess('Password changed. Redirecting to your portal...');
+    setTimeout(() => { window.location.hash = ROLE_HOME[me.role]; }, 600);
   };
 
   const handleOtpChange = (idx, val) => {
@@ -331,30 +418,32 @@ export const Auth = () => {
   const handleOtpKeyDown = (idx, e) => {
     if (e.key === 'Backspace' && !otp[idx] && idx > 0) otpRefs.current[idx - 1]?.focus();
   };
-  const handleOtpSubmit = (e) => {
+  const handleOtpSubmit = async (e) => {
     e.preventDefault();
     if (otp.join('').length < 6) return;
     setLoading(true);
-    setTimeout(() => {
+    setOtpError('');
+    const res = await verifyOtpRemote(regForm.email.trim().toLowerCase(), otp.join(''));
+    if (!res.ok) {
       setLoading(false);
-      setOtpStep(false);
-      // This is the one moment a permanent Bidder ID / Seller ID is assigned —
-      // once, at account creation — never re-issued afterwards.
-      const user = registerAccount({
-        name: regForm.name,
-        email: regForm.email,
-        phone: regForm.phone,
-        firm: regForm.company,
-        role: regRole,
-      });
-      const idLabel = regRole === 'seller' ? `Seller ID ${user.sellerId}` : `Bidder ID ${user.bidderId}`;
-      setSuccess(`Account verified! Your ${idLabel}. Redirecting to your portal...`);
-      setTimeout(() => { window.location.hash = ROLE_HOME[regRole]; }, 1200);
-    }, 1500);
+      setOtpError(res.error ?? 'That code is not right');
+      setOtp(['', '', '', '', '', '']);
+      otpRefs.current[0]?.focus();
+      return;
+    }
+    const me = await adoptServerSession();
+    setLoading(false);
+    if (!me.ok || !me.role) { setOtpError(me.error ?? 'Verified, but your account could not be loaded'); return; }
+    setOtpStep(false);
+    setSuccess('Email verified. Your account is open; bidding and listing unlock once our team approves your KYC.');
+    setTimeout(() => { window.location.hash = ROLE_HOME[me.role]; }, 1400);
   };
 
-  const resendOtp = () => {
-    setOtpTimer(30);
+  const resendOtp = async () => {
+    setOtpError('');
+    const res = await resendOtpRemote(regForm.email.trim().toLowerCase());
+    if (!res.ok) { setOtpError(res.error ?? 'Could not send a new code'); return; }
+    setOtpTimer(res.resendAfterSeconds ?? 30);
     setOtp(['', '', '', '', '', '']);
   };
 
@@ -460,7 +549,55 @@ export const Auth = () => {
           </AnimatePresence>
 
           {/* OTP Verification */}
-          {otpStep ? (
+          {force ? (
+            /* FB-023: a password support issued has to be replaced first. */
+            <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} className="auth-forgot-section">
+              <div className="auth-otp-icon-wrap"><Lock size={24} /></div>
+              <h2 className="auth-form-title">Choose a new password</h2>
+              <p className="auth-form-subtitle">
+                You signed in with a password support issued. Set your own before you continue.
+              </p>
+              <form onSubmit={handleForceChangeSubmit} noValidate>
+                <FloatingInput
+                  id="force-current-password"
+                  label="Temporary password"
+                  type="password"
+                  icon={Lock}
+                  value={forcePw.current}
+                  onChange={(e) => { setForcePw((p) => ({ ...p, current: e.target.value })); setForceError(''); }}
+                  error=""
+                  touched={false}
+                  autoComplete="current-password"
+                />
+                <FloatingInput
+                  id="force-new-password"
+                  label="New password"
+                  type="password"
+                  icon={Lock}
+                  value={forcePw.next}
+                  onChange={(e) => { setForcePw((p) => ({ ...p, next: e.target.value })); setForceError(''); }}
+                  error=""
+                  touched={false}
+                  autoComplete="new-password"
+                />
+                <PasswordStrengthBar password={forcePw.next} />
+                <FloatingInput
+                  id="force-confirm-password"
+                  label="Confirm new password"
+                  type="password"
+                  icon={Lock}
+                  value={forcePw.confirm}
+                  onChange={(e) => { setForcePw((p) => ({ ...p, confirm: e.target.value })); setForceError(''); }}
+                  error={forceError}
+                  touched={Boolean(forceError)}
+                  autoComplete="new-password"
+                />
+                <button type="submit" className="auth-submit-btn" disabled={loading}>
+                  {loading ? <Loader2 size={18} className="auth-spin" /> : <>Save and continue <ArrowRight size={16} /></>}
+                </button>
+              </form>
+            </motion.div>
+          ) : otpStep ? (
             <motion.div
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
@@ -471,8 +608,13 @@ export const Auth = () => {
               </div>
               <h2 className="auth-form-title">Verify Your Email</h2>
               <p className="auth-form-subtitle">
-                We've sent a 6-digit OTP to <strong>{regForm.email}</strong>
+                We've sent a 6-digit code to <strong>{regForm.email}</strong>. It works for 10 minutes.
               </p>
+              {otpError && (
+                <div className="auth-field-error" role="alert" style={{ position: 'static', marginBottom: 12 }}>
+                  <AlertCircle size={10} /> {otpError}
+                </div>
+              )}
               <form onSubmit={handleOtpSubmit}>
                 <div className="auth-otp-inputs">
                   {otp.map((d, i) => (
@@ -502,7 +644,7 @@ export const Auth = () => {
                 {otpTimer > 0 ? (
                   <span className="auth-otp-timer">Resend OTP in <strong>{otpTimer}s</strong></span>
                 ) : (
-                  <button className="auth-link-btn" onClick={resendOtp}>Resend OTP</button>
+                  <button type="button" className="auth-link-btn" onClick={resendOtp}>Send a new code</button>
                 )}
               </div>
               <button className="auth-link-btn" style={{ marginTop: '12px' }} onClick={() => { setOtpStep(false); setOtp(['', '', '', '', '', '']); }}>
@@ -522,8 +664,8 @@ export const Auth = () => {
               <h2 className="auth-form-title">Reset Password</h2>
               <p className="auth-form-subtitle">
                 {forgotSent
-                  ? 'Check your inbox for a password reset link.'
-                  : 'Enter your registered email and we\'ll send you a reset link.'}
+                  ? 'If that address has an account, a 6-digit code is on its way. Enter it with a new password.'
+                  : 'Enter your registered email and we\'ll send you a 6-digit code.'}
               </p>
               {forgotSent ? (
                 <motion.div
@@ -531,17 +673,35 @@ export const Auth = () => {
                   animate={{ opacity: 1, scale: 1 }}
                   className="auth-forgot-done"
                 >
-                  <div className="auth-forgot-done-icon">
-                    <CheckCircle size={48} />
-                  </div>
-                  <p>A password reset link has been sent to <strong>{forgotEmail}</strong></p>
-                  <p className="auth-forgot-hint">Didn't receive it? Check your spam folder or try again.</p>
-                  <button
-                    className="auth-submit-btn"
-                    onClick={() => { setForgotOpen(false); setForgotSent(false); setForgotEmail(''); setForgotTouched(false); }}
-                  >
-                    Back to Login
-                  </button>
+                  <form onSubmit={handleRecoverSubmit} noValidate>
+                    <FloatingInput
+                      id="forgot-code"
+                      label="6-digit code"
+                      icon={ShieldCheck}
+                      value={forgotCode}
+                      onChange={(e) => { setForgotCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setForgotError(''); }}
+                      error={forgotError && /code/i.test(forgotError) ? forgotError : ''}
+                      touched
+                      inputMode="numeric"
+                      maxLength={6}
+                      autoComplete="one-time-code"
+                    />
+                    <FloatingInput
+                      id="forgot-new-password"
+                      label="New password"
+                      type="password"
+                      icon={Lock}
+                      value={forgotPw}
+                      onChange={(e) => { setForgotPw(e.target.value); setForgotError(''); }}
+                      error={forgotError && !/code/i.test(forgotError) ? forgotError : ''}
+                      touched
+                      autoComplete="new-password"
+                    />
+                    <PasswordStrengthBar password={forgotPw} />
+                    <button type="submit" className="auth-submit-btn" disabled={loading}>
+                      {loading ? <Loader2 size={18} className="auth-spin" /> : <>Set new password <ArrowRight size={16} /></>}
+                    </button>
+                  </form>
                 </motion.div>
               ) : (
                 <form onSubmit={handleForgotSubmit}>
@@ -558,11 +718,11 @@ export const Auth = () => {
                     autoComplete="email"
                   />
                   <button type="submit" className="auth-submit-btn" disabled={loading}>
-                    {loading ? <Loader2 size={18} className="auth-spin" /> : <>Send Reset Link <ArrowRight size={16} /></>}
+                    {loading ? <Loader2 size={18} className="auth-spin" /> : <>Send me a code <ArrowRight size={16} /></>}
                   </button>
                 </form>
               )}
-              <button className="auth-link-btn" style={{ marginTop: '16px' }} onClick={() => { setForgotOpen(false); setForgotSent(false); setForgotEmail(''); setForgotTouched(false); }}>
+              <button className="auth-link-btn" style={{ marginTop: '16px' }} onClick={closeForgot}>
                 <ArrowLeft size={14} /> Back to Login
               </button>
             </motion.div>
@@ -747,6 +907,19 @@ export const Auth = () => {
                         onBlur={handleRegBlur('company')}
                         autoComplete="organization"
                       />
+                      {regRole === 'seller' && (
+                        <FloatingInput
+                          id="reg-gstin"
+                          label="GSTIN (optional now, needed to be verified)"
+                          icon={Building2}
+                          value={regForm.gstin}
+                          onChange={(e) => handleRegChange('gstin')({ target: { value: e.target.value.toUpperCase().replace(/\s/g, '') } })}
+                          error={regErrors.gstin}
+                          touched={regTouched.gstin}
+                          onBlur={handleRegBlur('gstin')}
+                          maxLength={15}
+                        />
+                      )}
                       <div className="auth-form-row">
                         <div style={{ flex: 1 }}>
                           <FloatingInput
@@ -789,6 +962,11 @@ export const Auth = () => {
                         I agree to the <Link to="/terms" className="auth-inline-link">Terms & Conditions</Link> and <Link to="/privacy" className="auth-inline-link">Privacy Policy</Link>
                       </label>
 
+                      {regError && (
+                        <div className="auth-field-error" role="alert" style={{ position: 'static', marginBottom: 12 }}>
+                          <AlertCircle size={10} /> {regError}
+                        </div>
+                      )}
                       <button type="submit" className="auth-submit-btn" disabled={loading || !acceptTerms} id="auth-register-submit">
                         {loading ? <Loader2 size={18} className="auth-spin" /> : <>Create Account <ArrowRight size={16} /></>}
                       </button>
@@ -825,7 +1003,7 @@ export const Auth = () => {
           )}
 
           {/* Quick demo sign-in — one click opens any role's portal directly */}
-          {!otpStep && !forgotOpen && (
+          {SHOW_DEMO && !otpStep && !forgotOpen && !force && (
             <div className="auth-quickroles">
               <div className="auth-divider"><span>Quick demo access</span></div>
               <div className="auth-quickroles-grid">

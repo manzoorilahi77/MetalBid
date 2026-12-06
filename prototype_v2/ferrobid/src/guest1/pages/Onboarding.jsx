@@ -5,7 +5,8 @@ import {
   ArrowRight, ArrowLeft, CheckCircle2, ShieldCheck, Loader2, Lock, PartyPopper,
   Building2, Landmark, FileText, Package, ShoppingBag,
 } from 'lucide-react';
-import { useStore, ROLE_HOME } from '../../store/store';
+import { ROLE_HOME } from '../../store/store';
+import { registerRemote } from '../../api/identity';
 import {
   KARNATAKA_DISTRICTS, MATERIALS, check, inr, passwordStrength,
   readPendingSubscription, clearPendingSubscription, orderRef,
@@ -29,12 +30,12 @@ const VOLUMES = ['Under 50 MT', '50 – 200 MT', '200 – 500 MT', '500 – 1,00
 
 const Onboarding = () => {
   const navigate = useNavigate();
-  const registerAccount = useStore((s) => s.registerAccount);
 
   const [pending, setPending] = useState(() => readPendingSubscription());
   const [step, setStep] = useState(2);
   const [saving, setSaving] = useState(false);
   const [created, setCreated] = useState(null);
+  const [submitError, setSubmitError] = useState('');
   const [materials, setMaterials] = useState([]);
   const [matError, setMatError] = useState('');
   const [terms, setTerms] = useState(false);
@@ -81,7 +82,7 @@ const Onboarding = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const finish = (e) => {
+  const finish = async (e) => {
     e.preventDefault();
     const okPw = pw.validateAll({
       password: check.password,
@@ -91,24 +92,25 @@ const Onboarding = () => {
     if (!okPw || !terms) return;
 
     setSaving(true);
-    setTimeout(() => {
-      /* The one moment a permanent Bidder ID / Seller ID is assigned. The store
-         signs the new account in as part of this call, which is what makes the
-         portal button below open a real session rather than a preview. */
-      const user = registerAccount({
-        name: pending.name,
-        email: pending.email,
-        phone: pending.phone,
-        firm: pending.company,
-        role: pending.role,
-        city: b.values.district,
-        gstin: b.values.gstin,
-      });
-      clearPendingSubscription();
-      setSaving(false);
-      setCreated(user);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 1500);
+    setSubmitError('');
+    /* A real account row, created by the server; a code is e-mailed and the
+       account only opens once it is entered (FB-007). The permanent Bidder ID /
+       Seller ID is assigned there, not here. */
+    const res = await registerRemote({
+      role: pending.role,
+      name: pending.name,
+      firm: pending.company,
+      email: String(pending.email).trim().toLowerCase(),
+      phone: pending.phone,
+      password: pw.values.password,
+      gstin: b.values.gstin,
+      pan: b.values.pan,
+      acceptTerms: true,
+    });
+    setSaving(false);
+    if (!res.ok) { setSubmitError(res.error ?? 'Could not create the account'); return; }
+    clearPendingSubscription();
+    navigate(`/auth?verify=${encodeURIComponent(String(pending.email).trim().toLowerCase())}`, { replace: true });
   };
 
   if (!pending) return null;
@@ -301,6 +303,7 @@ const Onboarding = () => {
                     </span>
                   </label>
                   {termsError && <p className="ck-err ck-err-block">{termsError}</p>}
+                  {submitError && <p role="alert" className="ck-err ck-err-block">{submitError}</p>}
 
                   <div className="ck-actions">
                     <button type="button" className="ck-ghost" onClick={() => setStep(2)} disabled={saving}>

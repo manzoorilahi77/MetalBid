@@ -143,6 +143,10 @@ export interface State {
    *  resilience. */
   signInRemote: (identifier: string, password: string) =>
     Promise<{ ok: boolean; role?: Role; error?: string; mustChangePassword?: boolean }>
+  /** Adopt the session the server just issued (e.g. after a verified
+   *  registration): fetches /me and makes that account the signed-in one. */
+  adoptServerSession: () =>
+    Promise<{ ok: boolean; role?: Role; error?: string; mustChangePassword?: boolean }>
   /** Adopt a session the API confirmed — used at boot, from a stored refresh
    *  token, so a reload does not sign everybody out. */
   adoptSession: (user: User) => void
@@ -152,7 +156,7 @@ export interface State {
   /** Sub/Super Admin only — a real server session for `userId`, no password.
    *  See server/src/api/auth.mjs's `impersonate` for which roles may be a
    *  target; refused there reads back here as `error`. */
-  impersonateUser: (userId: string) => Promise<{ ok: boolean; error?: string }>
+  impersonateUser: (userId: string, reason: string) => Promise<{ ok: boolean; error?: string }>
   /** Hand the tab back to whoever was signed in before `impersonateUser`. */
   endImpersonation: () => Promise<{ ok: boolean }>
   login: (phone: string) => void
@@ -173,7 +177,7 @@ export interface State {
   topUpWallet: (amount: number, method: string) => void
   acceptTerms: (catalogueId: string) => void
   bookInspectionSlot: (catalogueId: string, date: string, window: string, persons: number) => void
-  submitKyc: () => void
+  submitKyc: (details?: { gstin?: string; pan?: string; firm?: string }) => void
   advanceDeliveryOrder: (doId: string) => void
   toggleLiftingChecklistItem: (doId: string, key: LiftingChecklistItem['key']) => void
   recordWeighment: (doId: string, qty: number) => void

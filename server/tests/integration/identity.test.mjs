@@ -582,3 +582,60 @@ test('FB-031 — ending the borrowed session signs it out immediately', async ()
   await auth.logout({ refreshToken: borrowed.refreshToken })
   assert.equal(await authenticateWith(borrowed.accessToken), null)
 })
+
+/* ============================ FB-009 KYC submission ============================ */
+
+async function addKycDocs(userId, docs = ['gst', 'pan', 'cheque']) {
+  for (const doc of docs) {
+    await pool.query(
+      `INSERT INTO uploads (id, kind, visibility, owner_id, entity_type, entity_id, filename, mime, bytes, sha256, storage_path, alt_text, uploaded_by, uploaded_at)
+       VALUES (?, 'kyc', 'staff', ?, 'user', ?, 'd.pdf', 'application/pdf', 10, ?, 'x', ?, ?, ?)`,
+      [`up-${userId}-${doc}`, userId, userId, 'a'.repeat(64), doc, userId, toDbDateTime(new Date())])
+  }
+}
+const submitKyc = (userId, role, patch = {}) =>
+  authorizeOps([{ entity: 'users', op: 'upsert', row: { id: userId, kycStatus: 'pending', ...patch } }], { userId, role })
+    .then(({ ops, effects }) => applyMutations(ops, effects))
+const kycOf = async (userId) => one('SELECT kyc_status, gstin, pan FROM users WHERE id = ?', [userId])
+
+test('FB-009 — KYC submission is refused without a GSTIN, or with a malformed one', async () => {
+  await pool.query("UPDATE users SET kyc_status = 'none', gstin = NULL WHERE id = ?", [ids.users.buyerPoor])
+  await addKycDocs(ids.users.buyerPoor)
+  for (const gstin of [undefined, '123', '27AAPFU0939F1ZX']) {
+    await assert.rejects(() => submitKyc(ids.users.buyerPoor, 'buyer', { gstin }), code('invalid_gstin', 400), String(gstin))
+  }
+  assert.equal((await kycOf(ids.users.buyerPoor)).kyc_status, 'none')
+})
+
+test('FB-009 — a PAN that does not belong to the GSTIN is refused', async () => {
+  await pool.query("UPDATE users SET kyc_status = 'none' WHERE id = ?", [ids.users.buyerPoor])
+  await addKycDocs(ids.users.buyerPoor)
+  await assert.rejects(
+    () => submitKyc(ids.users.buyerPoor, 'buyer', { gstin: '27AAPFU0939F1ZV', pan: 'ABCDE1234F' }), code('invalid_pan', 400))
+})
+
+test('FB-009 — all three documents are required, and only the submitter\'s own count', async () => {
+  await pool.query("UPDATE users SET kyc_status = 'none' WHERE id = ?", [ids.users.buyerPoor])
+  await addKycDocs(ids.users.buyerPoor, ['gst', 'pan'])
+  await addKycDocs(ids.users.buyerRich, ['cheque'])           // someone else's cheque must not help
+  await assert.rejects(
+    () => submitKyc(ids.users.buyerPoor, 'buyer', { gstin: '27AAPFU0939F1ZV' }), code('kyc_documents_missing', 400))
+  await addKycDocs(ids.users.buyerPoor, ['cheque'])
+  await submitKyc(ids.users.buyerPoor, 'buyer', { gstin: '27AAPFU0939F1ZV' })
+  const u = await kycOf(ids.users.buyerPoor)
+  assert.equal(u.kyc_status, 'pending')
+  assert.equal(u.gstin, '27AAPFU0939F1ZV')
+  assert.equal(u.pan, 'AAPFU0939F')
+})
+
+test('FB-009 — a payout account with a malformed IFSC is refused', async () => {
+  const row = (ifsc) => ({ id: 'ba-ifsc', bankName: 'HDFC', ifsc, accountHolderName: 'N', last4: '1234', accountNumberMasked: '****1234', createdAt: new Date().toISOString() })
+  for (const bad of ['QQQ', 'HDFC1234567', '']) {
+    await assert.rejects(
+      () => authorizeOps([{ entity: 'bankAccounts', op: 'upsert', row: row(bad) }], { userId: ids.users.buyerRich, role: 'buyer' }),
+      code('invalid_ifsc', 400), bad)
+  }
+  const { ops, effects } = await authorizeOps([{ entity: 'bankAccounts', op: 'upsert', row: row('HDFC0001234') }], { userId: ids.users.buyerRich, role: 'buyer' })
+  await applyMutations(ops, effects)
+  assert.equal((await one('SELECT ifsc FROM bank_accounts WHERE id = ?', ['ba-ifsc'])).ifsc, 'HDFC0001234')
+})

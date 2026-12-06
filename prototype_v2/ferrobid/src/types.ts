@@ -183,6 +183,8 @@ export interface User {
   standing: Standing
   city: string
   gstin: string
+  /** PAN, kept beside the GSTIN so the pair can be cross-checked (FB-009). */
+  pan?: string
   avatarHue: number
   joinedAt: string
   blacklistReason?: string

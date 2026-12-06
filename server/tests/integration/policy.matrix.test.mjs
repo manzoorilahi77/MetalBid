@@ -329,7 +329,14 @@ test('FB-025 — suspending a user from the UI persists and signs them out (toke
 
 test('FB-004 — a customer updates their own profile and submits KYC; nothing privileged moves', async () => {
   await pool.query("UPDATE users SET kyc_status = 'none' WHERE id = ?", [ids.users.buyerPoor])
-  await mutate(BUYER2, [up('users', { id: ids.users.buyerPoor, firm: 'New Firm', phone: '9999999999', city: 'Mysuru', kycStatus: 'pending', role: 'super_admin', standing: 'good', sellerVerified: true, bidderId: 'BID-1' })])
+  /* FB-009: submitting needs a valid GSTIN, its PAN, and the three documents. */
+  for (const doc of ['gst', 'pan', 'cheque']) {
+    await pool.query(
+      `INSERT INTO uploads (id, kind, visibility, owner_id, entity_type, entity_id, filename, mime, bytes, sha256, storage_path, alt_text, uploaded_by, uploaded_at)
+       VALUES (?, 'kyc', 'staff', ?, 'user', ?, 'd.pdf', 'application/pdf', 10, ?, 'x', ?, ?, ?)`,
+      [`up-${doc}`, ids.users.buyerPoor, ids.users.buyerPoor, 'a'.repeat(64), doc, ids.users.buyerPoor, now()])
+  }
+  await mutate(BUYER2, [up('users', { id: ids.users.buyerPoor, firm: 'New Firm', phone: '9999999999', city: 'Mysuru', gstin: '27AAPFU0939F1ZV', kycStatus: 'pending', role: 'super_admin', standing: 'good', sellerVerified: true, bidderId: 'BID-1' })])
   const u = await one('SELECT firm, phone, city, kyc_status, role, seller_verified, bidder_id FROM users WHERE id = ?', [ids.users.buyerPoor])
   assert.equal(u.firm, 'New Firm')
   assert.equal(u.city, 'Mysuru')

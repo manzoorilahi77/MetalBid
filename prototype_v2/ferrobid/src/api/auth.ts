@@ -84,9 +84,9 @@ export async function signIn(identifier: string, password: string): Promise<Auth
  * which roles may be a target; the server is the one enforcing it, this is
  * only where the current tab's session gets swapped.
  */
-export async function impersonate(userId: string): Promise<AuthResult> {
+export async function impersonate(userId: string, reason: string): Promise<AuthResult> {
   try {
-    const data = await apiPost<LoginResponse>('/api/auth/impersonate', { userId })
+    const data = await apiPost<LoginResponse>('/api/auth/impersonate', { userId, reason })
     /* Save the admin's own session before overwriting it — stashCurrentAsImpersonator
        reads whatever `getSession()` currently returns, so this has to run first. */
     stashCurrentAsImpersonator()

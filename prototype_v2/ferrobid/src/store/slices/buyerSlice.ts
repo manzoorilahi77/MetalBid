@@ -169,12 +169,15 @@ export const createBuyerSlice = (
     if (plan.fieldExecNotification) get().notify(plan.fieldExecNotification)
   },
 
-  submitKyc: () => {
-    const me = get().currentUser
-    if (!me) return
+  submitKyc: (details) => {
+    const found = get().currentUser
+    if (!found) return
+    /* The GSTIN and PAN typed on the form travel with the submission, so the
+       server can validate the same values the reviewer will read (FB-009). */
+    const me = { ...found, ...(details?.gstin ? { gstin: details.gstin } : {}), ...(details?.pan ? { pan: details.pan } : {}), ...(details?.firm ? { firm: details.firm } : {}) }
     const plan = planSubmitKyc({ actor: me })
     set((st) => ({
-      users: st.users.map((u) => (u.id === me.id ? { ...u, kycStatus: 'pending' as const } : u)),
+      users: st.users.map((u) => (u.id === me.id ? { ...u, ...me, kycStatus: 'pending' as const } : u)),
       currentUser: { ...me, kycStatus: 'pending' },
     }))
     get().audit(plan.audit.action, plan.audit.target, plan.audit.detail)

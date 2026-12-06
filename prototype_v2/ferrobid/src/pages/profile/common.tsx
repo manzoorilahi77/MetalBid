@@ -21,6 +21,8 @@ import { useStore } from '../../store/store'
 import { fmtDate } from '../../lib/format'
 import type { User } from '../../types'
 import { A, Granted, Label, Panel, Row, SaveBar, focusRing } from './kit'
+import { changePassword } from '../../api/auth'
+import { PASSWORD_MIN, passwordProblem } from '../../lib/validators'
 
 /* ------------------------------ the account form --------------------------- */
 
@@ -279,11 +281,12 @@ export function AccountSection({ me, variant, form, setF, dirty, reset }: {
 
 /* ----------------------------- change password ----------------------------- */
 
+/* The server's rule: length first (FB-038). The old list asked for a symbol and a
+   digit but only ten characters, and the server then refused what it passed. */
 const RULES = [
-  { label: 'At least 10 characters', test: (p: string) => p.length >= 10 },
-  { label: 'One uppercase and one lowercase letter', test: (p: string) => /[a-z]/.test(p) && /[A-Z]/.test(p) },
-  { label: 'One number', test: (p: string) => /\d/.test(p) },
-  { label: 'One symbol', test: (p: string) => /[^A-Za-z0-9]/.test(p) },
+  { label: `At least ${PASSWORD_MIN} characters`, test: (p: string) => p.length >= PASSWORD_MIN },
+  { label: 'Not a common password, and not your name or email', test: (p: string) => p.length > 0 && !/too common|name|email/i.test(passwordProblem(p) ?? '') },
+  { label: 'More than a few repeated characters', test: (p: string) => new Set(p).size >= 4 },
 ]
 
 export function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -292,18 +295,26 @@ export function ChangePasswordModal({ open, onClose }: { open: boolean; onClose:
   const [next, setNext] = useState('')
   const [confirm, setConfirm] = useState('')
   const [show, setShow] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const who = useStore((s) => s.currentUser)
 
   const passed = RULES.filter((r) => r.test(next)).length
-  const strong = passed === RULES.length
+  const strong = passed === RULES.length && !passwordProblem(next, { email: who?.email, name: who?.name })
   const mismatch = confirm.length > 0 && confirm !== next
   const ready = current.length > 0 && strong && !mismatch && confirm.length > 0
   const strengthLabel = next.length === 0 ? 'Not set' : ['Very weak', 'Weak', 'Fair', 'Good', 'Strong'][passed]
 
-  const reset = () => { setCurrent(''); setNext(''); setConfirm(''); setShow(false) }
-  const submit = () => {
+  const reset = () => { setCurrent(''); setNext(''); setConfirm(''); setShow(false); setError('') }
+  const submit = async () => {
+    setSaving(true)
+    setError('')
+    const res = await changePassword(current, next)
+    setSaving(false)
+    if (!res.ok) { setError(res.error ?? 'Could not change the password'); return }
     pushToast({
       kind: 'success', title: 'Password changed',
-      body: 'You stay signed in on this device; every other session was signed out (demo).',
+      body: 'You stay signed in on this device; every other session was signed out.',
     })
     reset()
     onClose()
@@ -357,6 +368,8 @@ export function ChangePasswordModal({ open, onClose }: { open: boolean; onClose:
             onChange={(e) => setConfirm(e.target.value)} placeholder="Re-enter the new password" />
         </Field>
 
+        {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
+
         <p className="text-xs text-ink-muted leading-relaxed">
           Changing your password signs you out of every other device. Nothing you have open — a live bid,
           a claimed queue item, an unsigned approval — is affected.
@@ -364,7 +377,7 @@ export function ChangePasswordModal({ open, onClose }: { open: boolean; onClose:
 
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="secondary" onClick={() => { reset(); onClose() }}>Cancel</Button>
-          <Button disabled={!ready} onClick={submit}>Update password</Button>
+          <Button disabled={!ready || saving} loading={saving} onClick={() => void submit()}>Update password</Button>
         </div>
       </div>
     </Modal>
