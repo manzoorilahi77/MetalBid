@@ -22,7 +22,7 @@ import { env } from '../env.mjs'
 import { toDbDateTime } from '../time.mjs'
 import { hashPassword, verifyPassword, needsRehash, passwordProblem, generateTempPassword } from '../auth/password.mjs'
 import { signAccessToken, accessTtlFor, newId } from '../auth/tokens.mjs'
-import { issueSession, rotateSession, revokeByToken, revokeAllForUser, listSessions } from '../auth/sessions.mjs'
+import { issueSession, rotateSession, revokeByToken, revokeAllForUser, listSessions, revokeSessionById } from '../auth/sessions.mjs'
 import { invalidateUser, invalidateSessions } from '../auth/middleware.mjs'
 import { notifyUser, writeAudit } from './records.mjs'
 import { isAnonymous, ADMIN_ROLES, hasRole } from '../auth/roles.mjs'
@@ -291,8 +291,16 @@ export async function me(auth) {
       mustChangePassword: !!u.must_change_password,
       passwordSetAt: u.password_set_at ? new Date(u.password_set_at).toISOString() : null,
     },
-    sessions: await listSessions(auth.userId),
+    sessions: (await listSessions(auth.userId)).map((s) => ({ ...s, current: s.familyId === auth.sessionFamily })),
   }
+}
+
+/** Sign one of your own devices out. Ending the session you are using is allowed. */
+export async function revokeSession({ auth, sessionId }) {
+  const ended = await revokeSessionById(auth.userId, idField(sessionId, 'sessionId'))
+  if (!ended) throw reject('No such session', 404, 'not_found')
+  invalidateSessions()
+  return { ok: true }
 }
 
 /* ---------------------------- change password ---------------------------- */

@@ -138,19 +138,30 @@ export async function revokeAllForUser(userId, reason = 'revoked') {
 /** What the account's own "signed-in devices" list shows. */
 export async function listSessions(userId) {
   const [rows] = await pool.execute(
-    `SELECT id, issued_at, last_used_at, expires_at, user_agent, ip
+    `SELECT id, family_id, issued_at, last_used_at, expires_at, user_agent, ip
        FROM sessions
       WHERE user_id = ? AND revoked_at IS NULL AND expires_at > ?
       ORDER BY issued_at DESC LIMIT 50`,
     [userId, toDbDateTime(new Date())])
   return rows.map((r) => ({
     id: r.id,
+    familyId: r.family_id,
     issuedAt: new Date(r.issued_at).toISOString(),
     lastUsedAt: r.last_used_at ? new Date(r.last_used_at).toISOString() : null,
     expiresAt: new Date(r.expires_at).toISOString(),
     userAgent: r.user_agent,
     ip: r.ip,
   }))
+}
+
+/** Sign out one of the user's own devices. The whole family goes, so the
+ *  device's access tokens stop working with its refresh token. */
+export async function revokeSessionById(userId, sessionId, reason = 'revoked_by_user') {
+  const [res] = await pool.execute(
+    `UPDATE sessions SET revoked_at = ?, revoked_reason = ?
+       WHERE revoked_at IS NULL AND family_id = (SELECT f FROM (SELECT family_id AS f FROM sessions WHERE id = ? AND user_id = ?) x)`,
+    [toDbDateTime(new Date()), reason, sessionId, userId])
+  return res.affectedRows
 }
 
 /** Housekeeping — expired and long-revoked rows are dead weight and a privacy

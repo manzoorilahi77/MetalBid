@@ -647,3 +647,26 @@ test('FB-009 — a GSTIN already pending or verified on another account is refus
   await assert.rejects(
     () => submitKyc(ids.users.buyerPoor, 'buyer', { gstin: '27AAPFU0939F1ZV' }), code('gstin_in_use', 400))
 })
+
+/* ============================== own sessions list ============================== */
+
+test('sessions — /me marks the current device; a user can sign out another device and only their own', async () => {
+  await giveLogin(ids.users.buyerRich, 'rich@example.com')
+  await giveLogin(ids.users.buyerPoor, 'poor@example.com')
+  const a = await signIn('rich@example.com')
+  const b = await signIn('rich@example.com')
+  const other = await signIn('poor@example.com')
+  const whoA = await authenticateWith(a.accessToken)
+  const me = await auth.me(whoA)
+  assert.equal(me.sessions.length, 2)
+  assert.equal(me.sessions.filter((s) => s.current).length, 1)
+  const theirs = me.sessions.find((s) => !s.current)
+
+  const poorSessionId = (await auth.me(await authenticateWith(other.accessToken))).sessions[0].id
+  await assert.rejects(() => auth.revokeSession({ auth: whoA, sessionId: poorSessionId }), code('not_found', 404))
+
+  await auth.revokeSession({ auth: whoA, sessionId: theirs.id })
+  assert.equal(await authenticateWith(b.accessToken), null, 'the other device\'s token stops at once')
+  assert.ok(await authenticateWith(a.accessToken))
+  assert.ok(await authenticateWith(other.accessToken), 'nobody else is affected')
+})

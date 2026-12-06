@@ -243,6 +243,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: '/sub/queue', label: 'Work queue', in: ['sub'], category: 'Ops desk' },
     { to: '/sub/approvals', label: 'Approvals', subLabel: 'Approvals — all roles', in: ['sub'], category: 'Ops desk' },
     { to: '/sub/seller-verification', label: 'Seller verification', in: ['sub'], category: 'Ops desk' },
+    { to: '/sub/inbox', label: 'Enquiries & grievances', in: ['sub'], category: 'Ops desk' },
     { to: '/sub/field-executives', label: 'Field executives', in: ['sub'], category: 'Ops desk' },
     { to: '/admin/users', label: 'User accounts', subLabel: 'User accounts · password reset', in: ['sub'], category: 'Ops desk' },
     /* — one lot's whole journey, in the Operation Manager's order and then the
@@ -288,6 +289,8 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
          the highest role the company knows, so it holds this outright rather
          than reading it locked, the way Finance reads it below. — */
     { to: '/admin/finance', label: 'Financial config', in: ['sub'], category: 'Settings & configuration' },
+    { to: '/admin/tax-rules', label: 'Tax rules', in: ['sub'], category: 'Settings & configuration' },
+    { to: '/admin/compliance', label: 'Compliance', in: ['sub'], category: 'Settings & configuration' },
     { to: '/admin/master-data', label: 'Master data', in: ['sub'], category: 'Settings & configuration' },
     { to: '/admin/pages', label: 'Page manager', in: ['sub'], category: 'Settings & configuration' },
     { to: '/admin/blacklist', label: 'Blacklist', subLabel: 'Blacklist & defaulters', in: ['sub'], category: 'Settings & configuration' },

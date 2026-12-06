@@ -41,7 +41,7 @@ export interface MeResponse {
     mustChangePassword: boolean; passwordSetAt: string | null
   }
   sessions: {
-    id: string; issuedAt: string; lastUsedAt: string | null; expiresAt: string
+    id: string; familyId?: string; current?: boolean; issuedAt: string; lastUsedAt: string | null; expiresAt: string
     userAgent: string | null; ip: string | null
   }[]
 }

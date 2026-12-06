@@ -22,6 +22,7 @@ export const SETTING_OWNERS = {
   financeConfig: ADMIN_ROLES,
   withdrawalWindow: ADMIN_ROLES,
   ceoDelegation: ['ceo', 'super_admin'],
+  publicContact: ADMIN_ROLES,
 }
 
 /** Server-side copy of the platform money rules, used to complete a partial
@@ -90,6 +91,36 @@ function validateWithdrawalWindow(value) {
   return Object.fromEntries(f.map((k) => [k, value[k]]))
 }
 
+/** Contact details shown on the public site (D10). Every field is optional and
+ *  starts empty: nothing here is invented, an administrator fills it in. */
+function validatePublicContact(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw invalid('publicContact must be an object')
+  const text = (v, field, max) => {
+    if (v === undefined || v === null || v === '') return null
+    if (typeof v !== 'string' || v.length > max) throw invalid(`${field} must be text of at most ${max} characters`)
+    return v.trim() || null
+  }
+  const mail = (v, field) => {
+    const t = text(v, field, 191)
+    if (t && !/^[^\s@]+@[^\s@.]+\.[^\s@]{2,}$/.test(t)) throw invalid(`${field} is not a valid email address`)
+    return t
+  }
+  let officer = null
+  if (value.grievanceOfficer) {
+    const o = value.grievanceOfficer
+    if (typeof o !== 'object' || Array.isArray(o)) throw invalid('grievanceOfficer must be an object')
+    officer = {
+      name: text(o.name, 'Officer name', 120), email: mail(o.email, 'Officer email'),
+      phone: text(o.phone, 'Officer phone', 32), address: text(o.address, 'Officer address', 500),
+    }
+    if (!officer.name || !officer.email) throw invalid('A grievance officer needs at least a name and an email address')
+  }
+  return {
+    grievanceOfficer: officer, supportEmail: mail(value.supportEmail, 'Support email'),
+    supportPhone: text(value.supportPhone, 'Support phone', 32), registeredAddress: text(value.registeredAddress, 'Registered address', 500),
+  }
+}
+
 async function validateCeoDelegation(value, auth) {
   if (value === null || value === undefined) return null
   if (typeof value !== 'object' || Array.isArray(value)) throw invalid('ceoDelegation must be an object or null')
@@ -121,6 +152,7 @@ export async function saveSettingChecked({ auth, key, value }) {
   let after
   if (key === 'financeConfig') after = validateFinanceConfig(value, before)
   else if (key === 'withdrawalWindow') after = validateWithdrawalWindow(value)
+  else if (key === 'publicContact') after = validatePublicContact(value)
   else after = await validateCeoDelegation(value, auth)
 
   const conn = await pool.getConnection()

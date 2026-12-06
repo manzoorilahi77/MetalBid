@@ -7,12 +7,12 @@
    demo state and owns itself, because the real mutation path for all of it is
    admin-side `updateUserDetails`.
 --------------------------------------------------------------------------- */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   AlertTriangle, BadgeCheck, Bell, Building2, Check, ChevronRight, Download,
-  Eye, EyeOff, FileText, Fingerprint, Globe, IdCard, KeyRound, Laptop, LifeBuoy,
-  Monitor, Moon, Network, ShieldCheck, Smartphone, Sun, Trash2, UserRound,
+  Eye, EyeOff, FileText, Globe, IdCard, KeyRound, LifeBuoy,
+  Monitor, Moon, ShieldCheck, Smartphone, Sun, Trash2, UserRound,
 } from 'lucide-react'
 import {
   Button, Chip, Field, Input, Modal, ProgressBar, Select, Textarea, Toggle, cx,
@@ -21,7 +21,8 @@ import { useStore } from '../../store/store'
 import { fmtDate } from '../../lib/format'
 import type { User } from '../../types'
 import { A, Granted, Label, Panel, Row, SaveBar, focusRing } from './kit'
-import { changePassword } from '../../api/auth'
+import { changePassword, fetchMe, signOut, type MeResponse } from '../../api/auth'
+import { apiGet, apiPost, apiDelete, apiDownload, ApiError } from '../../api/client'
 import { PASSWORD_MIN, passwordProblem } from '../../lib/validators'
 
 /* ------------------------------ the account form --------------------------- */
@@ -386,116 +387,108 @@ export function ChangePasswordModal({ open, onClose }: { open: boolean; onClose:
 
 /* ------------------------------ Security section --------------------------- */
 
-const SESSIONS = [
-  { device: 'Chrome · Windows 11', where: 'Mumbai, Maharashtra', when: 'Active now', current: true, icon: <Monitor size={15} /> },
-  { device: 'ferroBid app · Android', where: 'Mumbai, Maharashtra', when: 'Yesterday, 6:42 PM', current: false, icon: <Smartphone size={15} /> },
-  { device: 'Safari · macOS', where: 'Pune, Maharashtra', when: '12 Aug, 11:08 AM', current: false, icon: <Laptop size={15} /> },
-]
+/* Only controls that do something are here. The two-factor, sign-in alert,
+   network-lock, hardware-key and idle-timeout switches that used to sit in this
+   section changed local state and nothing else; they are gone until they are
+   built (FB-060). What remains is real: the password, the signed-in devices,
+   and the account's data. */
 
-/** `hardened` is for the three desks whose credential is worth stealing —
-    Finance, Super Admin and the CEO. Two-factor stops being a choice, the
-    session is short by policy, and sign-in is pinned to known networks. */
-export function SecuritySection({ me, hardened, canDeactivate = true }: {
+const deviceName = (ua: string | null) => {
+  if (!ua) return 'Unknown device'
+  const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser'
+  const os = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : ''
+  return os ? `${browser} · ${os}` : browser
+}
+
+export function SecuritySection({ me, canDeactivate = true }: {
   me: User; hardened?: boolean; canDeactivate?: boolean
 }) {
   const pushToast = useStore((s) => s.pushToast)
+  const logout = useStore((s) => s.logout)
+  const navigate = useNavigate()
   const [pwOpen, setPwOpen] = useState(false)
-  const [twoFactor, setTwoFactor] = useState(true)
-  const [loginAlerts, setLoginAlerts] = useState(true)
-  const [ipLock, setIpLock] = useState(hardened ?? false)
-  const [hardwareKey, setHardwareKey] = useState(false)
-  const [idleTimeout, setIdleTimeout] = useState(hardened ? '15' : '60')
+  const [profile, setProfile] = useState<MeResponse | null>(null)
+  const [requests, setRequests] = useState<{ id: string; kind: string; status: string; outcome: string | null }[]>([])
+  const [busy, setBusy] = useState(false)
 
-  const demo = (title: string, body: string) => () => pushToast({ kind: 'info', title, body })
+  const reload = () => {
+    fetchMe().then(setProfile).catch(() => setProfile(null))
+    apiGet<typeof requests>('/api/data-requests').then(setRequests).catch(() => setRequests([]))
+  }
+  useEffect(reload, [])
+
+  const fail = (title: string) => (err: unknown) =>
+    pushToast({ kind: 'danger', title, body: err instanceof ApiError ? err.message : undefined })
+
+  const revoke = (id: string, current: boolean) => {
+    apiDelete(`/api/auth/sessions/${encodeURIComponent(id)}`)
+      .then(() => {
+        pushToast({ kind: 'success', title: 'Signed out' })
+        if (current) { logout(); navigate('/') } else reload()
+      })
+      .catch(fail('Could not sign that device out'))
+  }
+  const everywhere = () => {
+    setBusy(true)
+    signOut(true).then(() => { logout(); navigate('/') }).finally(() => setBusy(false))
+  }
+  const download = () => {
+    apiDownload('/api/data-requests/export', 'my-ferrobid-data.json').catch(fail('Could not download your data'))
+  }
+  const askErasure = () => {
+    apiPost('/api/data-requests', { kind: 'erasure', reason: 'Requested from account settings' })
+      .then(() => { pushToast({ kind: 'success', title: 'Request sent', body: 'Our team reviews it. Records the law requires us to keep stay, and we tell you which.' }); reload() })
+      .catch(fail('Could not send the request'))
+  }
+  const openErasure = requests.find((r) => r.kind === 'erasure' && r.status === 'open')
+  const changed = profile?.user.passwordSetAt ? `Last changed ${fmtDate(profile.user.passwordSetAt)}.` : 'Set when the account was created.'
 
   return (
     <>
       <Panel icon={<KeyRound size={17} />} title="Sign-in"
-        desc="Your account is protected by a password plus an OTP to your registered mobile."
+        desc="You sign in with your e-mail address and password. A one-time code to your e-mail protects registration and password recovery."
         flush>
-        <Row icon={<KeyRound size={15} />} label="Password" desc="Last changed 3 months ago."
+        <Row icon={<KeyRound size={15} />} label="Password" desc={changed}
           control={<Button variant="secondary" size="sm" onClick={() => setPwOpen(true)}>Change password</Button>} />
-        <Row icon={<Smartphone size={15} />} label="Registered mobile"
-          desc={<span className="num">{me.phone}</span>}
-          control={<Button variant="secondary" size="sm"
-            onClick={demo('Change mobile number', 'An OTP would go to your current number to begin the change (demo).')}>
-            Change number
-          </Button>} />
-        <Row icon={<ShieldCheck size={15} />} label="Two-factor authentication"
-          desc={hardened
-            ? 'Required on this desk — an OTP on every sign-in, not just from a new device. It cannot be switched off.'
-            : 'Require an OTP on every sign-in, not just from a new device. Strongly recommended.'}
-          control={hardened
-            ? <Chip tone="success"><ShieldCheck size={12} /> Enforced</Chip>
-            : <Toggle checked={twoFactor} onChange={setTwoFactor} />} />
-        <Row icon={<Bell size={15} />} label="New sign-in alerts"
-          desc="Notify me whenever the account is opened from an unrecognised device."
-          control={<Toggle checked={loginAlerts} onChange={setLoginAlerts} />} />
+        <Row icon={<Smartphone size={15} />} label="E-mail on this account"
+          desc={<span className="num">{profile?.user.email ?? me.email}</span>}
+          control={<Chip tone="neutral">To change it, contact support</Chip>} />
       </Panel>
 
-      <Panel icon={<Fingerprint size={17} />} title="Session policy"
-        desc="How long a signed-in window stays usable, and from where."
+      <Panel wide icon={<Monitor size={17} />} title="Signed-in devices"
+        desc="Everywhere this account is signed in right now."
+        aside={<Button variant="secondary" size="sm" loading={busy} onClick={everywhere}>Sign out everywhere</Button>}
         flush>
-        <div className="px-5 sm:px-6 py-4 border-t border-line">
-          <Field label="Sign out after inactivity"
-            hint={hardened ? 'Capped at 30 minutes for this desk by platform policy.' : 'Applies to this browser only.'}>
-            <Select className="max-w-56" value={idleTimeout} onChange={(e) => setIdleTimeout(e.target.value)}>
-              <option value="15">15 minutes</option>
-              <option value="30">30 minutes</option>
-              {!hardened && <option value="60">1 hour</option>}
-              {!hardened && <option value="480">8 hours</option>}
-            </Select>
-          </Field>
-        </div>
-        <Row icon={<Network size={15} />} label="Restrict sign-in to known networks"
-          desc="Only the office and VPN ranges on record may open this account. A new network needs Super Admin approval."
-          control={<Toggle checked={ipLock} onChange={setIpLock} />} />
-        <Row icon={<Fingerprint size={15} />} label="Hardware security key"
-          desc="Register a FIDO2 key as the second factor in place of an SMS OTP."
-          control={<Button variant="secondary" size="sm"
-            onClick={() => { setHardwareKey(true); pushToast({ kind: 'info', title: 'Register a key', body: 'Your browser would prompt for the key here (demo).' }) }}>
-            {hardwareKey ? 'Registered' : 'Register key'}
-          </Button>} />
-      </Panel>
-
-      <Panel wide icon={<Monitor size={17} />} title="Active sessions"
-        desc="Everywhere your account is currently signed in."
-        aside={<Button variant="secondary" size="sm"
-          onClick={demo('Signed out everywhere', 'All other devices would be signed out (demo).')}>
-          Sign out everywhere
-        </Button>}
-        flush>
-        {SESSIONS.map((s) => (
-          <Row key={s.device} icon={s.icon}
-            label={<span className="flex items-center gap-2">{s.device}
+        {profile === null ? <div className="px-5 py-4 text-sm text-ink-muted">Loading…</div> : profile.sessions.map((s) => (
+          <Row key={s.id} icon={<Monitor size={15} />}
+            label={<span className="flex items-center gap-2">{deviceName(s.userAgent)}
               {s.current && <Chip tone="success" className="h-5 text-[10px]">This device</Chip>}</span>}
-            desc={`${s.where} · ${s.when}`}
-            control={s.current
-              ? <span className="text-xs text-ink-muted">Current</span>
-              : <Button variant="ghost" size="sm"
-                  onClick={demo('Session revoked', `${s.device} would be signed out (demo).`)}>Revoke</Button>} />
+            desc={`${s.ip ?? 'Unknown network'} · signed in ${fmtDate(s.issuedAt)}`}
+            control={<Button variant="ghost" size="sm" onClick={() => revoke(s.id, !!s.current)}>{s.current ? 'Sign out' : 'Revoke'}</Button>} />
         ))}
       </Panel>
 
-      <Panel wide icon={<AlertTriangle size={17} />} title="Account controls"
-        desc="High-impact actions. Anything that would close an account with open positions is reviewed first."
+      <Panel wide icon={<AlertTriangle size={17} />} title="Your data"
+        desc="Download what the platform holds about this account, or ask for it to be removed. Records the law requires us to keep (invoices, ledgers, bids) are kept, and we say so."
         flush>
         <Row icon={<Download size={15} />} label="Download my data"
-          desc="A ZIP of everything this account did on the platform, emailed within 24 hours."
-          control={<Button variant="secondary" size="sm"
-            onClick={demo('Export requested', 'Your data export would be emailed to you (demo).')}>Request export</Button>} />
+          desc="Your profile, bids, wallet and EMD entries, notifications and invoices, as a file."
+          control={<Button variant="secondary" size="sm" onClick={download}>Download</Button>} />
         {canDeactivate ? (
-          <Row icon={<Trash2 size={15} />} label="Deactivate account"
-            desc="Blocked while you hold live bids, locked EMD or an open delivery. Records are retained for statutory audit."
-            control={<Button variant="secondary" size="sm" className="text-danger border-danger/40 hover:border-danger"
-              onClick={demo('Deactivation requested', 'Compliance would review your open positions before closing the account (demo).')}>
-              Deactivate
-            </Button>} />
+          <Row icon={<Trash2 size={15} />} label="Ask to remove my data and close the account"
+            desc={openErasure ? 'Your request is with our team.' : 'Reviewed by our team. Blocked while you hold live bids, locked EMD or an open delivery.'}
+            control={openErasure
+              ? <Chip tone="warning">Requested</Chip>
+              : <Button variant="secondary" size="sm" className="text-danger border-danger/40 hover:border-danger" onClick={askErasure}>Request</Button>} />
         ) : (
           <Row icon={<Trash2 size={15} />} label="Close this staff account"
             desc="Staff accounts are never deleted — the Super Admin suspends or bans them so the record behind every decision stays readable."
             control={<Chip tone="neutral">Super Admin only</Chip>} />
         )}
+        {requests.filter((r) => r.status !== 'open').map((r) => (
+          <Row key={r.id} icon={<ShieldCheck size={15} />} label={`${r.kind === 'erasure' ? 'Removal' : 'Export'} request — ${r.status}`}
+            desc={r.outcome ?? ''} control={null} />
+        ))}
       </Panel>
 
       <ChangePasswordModal open={pwOpen} onClose={() => setPwOpen(false)} />

@@ -45,6 +45,9 @@ import BuyerBids from './pages/buyer/Bids'
 import AuctionStatus from './pages/buyer/AuctionStatus'
 import Wallet from './pages/buyer/Wallet'
 import BecomeSeller from './pages/buyer/BecomeSeller'
+import Inbox from './pages/sub/Inbox'
+import Compliance from './pages/admin/Compliance'
+import TaxRules from './pages/admin/TaxRules'
 
 /* seller */
 import SellerWorkspace from './pages/seller/Workspace'
@@ -622,6 +625,9 @@ export default function App() {
           <Route element={<RequireRole allow={ADMIN_ROLES} />}>
             <Route element={<SubAdminLayout />}>
               <Route path="/sub/seller-verification" element={<SellerVerification />} />
+              <Route path="/sub/inbox" element={<Inbox />} />
+              <Route path="/admin/compliance" element={<Compliance />} />
+              <Route path="/admin/tax-rules" element={<TaxRules />} />
               <Route path="/sub/field-executives" element={<FieldExecutives />} />
               <Route path="/sub/disputes" element={<SubDisputes />} />
             </Route>
