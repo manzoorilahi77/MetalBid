@@ -1,0 +1,20 @@
+import {req,login} from './lib.mjs'
+const T={};for(const [k,e] of Object.entries({buyer:'buy',seller:'sell',finance:'finance',ceo:'ceo',field:'field',sub:'sub'}))T[k]=(await login(e+'@gmail.com')).accessToken
+const bid=(who,rate,lot='lot-QAAUDIT-001',extra={})=>req('POST','/api/bids',{tok:T[who],body:{lotId:lot,rate,...extra}}).then(r=>`${who} ${JSON.stringify(rate)} -> ${r.status} ${JSON.stringify(r.json).slice(0,160)}`)
+const out=[]
+out.push('B1 buyer(no EMD) first bid 1000: '+await bid('buyer',1000))
+out.push('B2 seller bids on own lot 1100: '+await bid('seller',1100))
+out.push('B3 finance_admin bids 1150: '+await bid('finance',1150))
+out.push('B3b ceo bids 1200: '+await bid('ceo',1200))
+out.push('B3c field_exec bids 1250: '+await bid('field',1250))
+out.push('B4a below min: '+await bid('buyer',1000))
+out.push('B4b off-increment 1263.37: '+await bid('buyer',1263.37))
+out.push('B4c string "1400abc": '+await bid('buyer','1400abc'))
+out.push('B4d negative: '+await bid('buyer',-5))
+out.push('B4e 1e15: '+await bid('buyer',1e15))
+out.push('B4f null rate: '+await bid('buyer',null))
+out.push('B4g bidderId spoof in body: '+await bid('buyer',1e15+0,'lot-QAAUDIT-001',{bidderId:'u-buyer-1'}))
+out.push('B5 nonexistent lot: '+await bid('buyer',2000,'lot-NOPE'))
+out.push('B6 sql-ish lotId: '+await bid('buyer',2000,"x' OR 1=1 --"))
+console.log(out.join('\n'))
+const g=await req('GET','/api/home'); console.log(JSON.stringify(g.json.lots.find(l=>l.id==='lot-QAAUDIT-001')))

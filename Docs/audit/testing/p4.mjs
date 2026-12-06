@@ -1,0 +1,10 @@
+import {launch,newCtx,H} from './harness.mjs'
+const b=await launch();const ctx=await newCtx(b);const p=await ctx.newPage()
+const net=[];p.on('response',async r=>{if(r.url().includes('/api/mutate')||r.url().includes('/api/uploads')){net.push(r.request().method()+' '+r.url().replace(H,'')+' '+r.status()+' '+(await r.text().catch(()=>'')).slice(0,120))}})
+await p.goto(H+'/#/home/auth',{waitUntil:'networkidle'});await p.waitForTimeout(800)
+await p.getByRole('button',{name:'Seller',exact:true}).click();await p.waitForTimeout(3500)
+await p.goto(H+'/#/seller/create-lot');await p.waitForTimeout(2500)
+await p.screenshot({path:'createlot.png'})
+console.log((await p.locator('input,select,textarea,button').evaluateAll(els=>els.map(e=>e.tagName+'|'+(e.type||'')+'|'+(e.name||e.id||'')+'|'+(e.placeholder||'')+'|'+(e.innerText||'').trim().slice(0,30)))).join('\n'))
+console.log(await p.evaluate(()=>document.body.innerText.slice(0,1200)))
+await b.close()

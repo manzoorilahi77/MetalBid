@@ -1,0 +1,23 @@
+import {launch,newCtx,H} from './harness.mjs'
+const b=await launch();const ctx=await newCtx(b);const p=await ctx.newPage()
+const net=[];p.on('response',async r=>{const u=r.url();if(u.includes('/api/')&&r.request().method()!=='GET'&&!u.includes('auth/login'))net.push(r.request().method()+' '+u.replace(H,'')+' '+r.status()+' '+(await r.text().catch(()=>'')).slice(0,160))})
+await p.goto(H+'/#/home/auth',{waitUntil:'networkidle'});await p.waitForTimeout(800)
+await p.getByRole('button',{name:'Seller',exact:true}).click();await p.waitForTimeout(3500)
+await p.goto(H+'/#/seller/verification');await p.waitForTimeout(2000)
+await p.getByPlaceholder('e.g. Mehta Metals & Alloys').fill('QA-AUDIT Metals Pvt Ltd')
+await p.getByPlaceholder('27AAACM1234F1Z5',{exact:true}).fill('123');await p.getByPlaceholder('AAACM1234F',{exact:true}).fill('ABC')
+await p.getByPlaceholder('Plot, street, city, state, PIN').fill('QA-AUDIT Plot 1 Peenya Bengaluru 560058')
+await p.getByRole('button',{name:'Continue'}).click();await p.waitForTimeout(800)
+for(const n of [/GST registration/,/PAN card/,/Cancelled cheque/]){await p.getByRole('button',{name:n}).click();await p.waitForTimeout(200)}
+await p.getByRole('button',{name:'Continue'}).click();await p.waitForTimeout(800)
+const inputs=p.locator('input')
+console.log(await inputs.evaluateAll(e=>e.map(x=>x.type+'|'+x.placeholder+'|'+x.maxLength)))
+const n=await inputs.count()
+await inputs.nth(1).fill('123456789012');await inputs.nth(2).fill('QQQQ0000000')
+await p.getByText(/I declare/).click()
+const sub=p.getByRole('button',{name:'Submit for verification'});console.log('submit disabled',await sub.isDisabled())
+if(!(await sub.isDisabled())){await sub.click();await p.waitForTimeout(3500)}
+console.log('NET',net)
+console.log((await p.evaluate(()=>document.body.innerText)).split('\n').slice(8,30).join(' / '))
+await p.screenshot({path:'verif5.png'})
+await b.close()

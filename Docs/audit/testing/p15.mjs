@@ -1,0 +1,13 @@
+import {launch,newCtx,H} from './harness.mjs'
+const b=await launch();const ctx=await newCtx(b);const p=await ctx.newPage()
+const net=[];p.on('request',r=>{if(r.url().includes('/api/mutate'))net.push('REQ '+JSON.stringify(JSON.parse(r.postData()).ops.map(o=>[o.entity,o.op,o.row.userId||o.row.actorId||'-',o.row.role||''])))});p.on('response',async r=>{const u=r.url();if(u.includes('/api/')&&r.request().method()!=='GET'&&!u.includes('login'))net.push(r.request().method()+' '+u.replace(H,'')+' '+r.status()+' '+(await r.text().catch(()=>'')).slice(0,150))})
+await p.goto(H+'/#/home/auth',{waitUntil:'networkidle'});await p.waitForTimeout(800)
+await p.getByRole('button',{name:'Buyer',exact:true}).click();await p.waitForTimeout(3500)
+await p.goto(H+'/#/buyer/wallet');await p.waitForTimeout(2500)
+await p.locator('input[type=number]').fill('100000');await p.getByPlaceholder('e.g. UTR2026071912345').fill('QA-AUDIT-UTR-0001')
+await p.locator('input[type=date]').fill('2026-12-06')
+await p.getByRole('button',{name:'Submit claim'}).click();await p.waitForTimeout(1000);await p.getByRole('button',{name:'Confirm & submit'}).click();await p.waitForTimeout(4500)
+console.log('NET',net)
+console.log((await p.evaluate(()=>document.body.innerText)).split('\n').filter(l=>/claim|UTR|pending|error|fail|submitted/i.test(l)).slice(0,8))
+await p.screenshot({path:'wallet2.png',fullPage:true})
+await b.close()
