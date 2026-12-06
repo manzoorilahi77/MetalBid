@@ -206,3 +206,60 @@ Each entry has the full set of fields requested.
 ## Part 3 — Verified working (regression list, nothing here may break)
 
 Concurrent bid serialization and minimum-next-bid rule (409 with the exact minimum); anti-snipe extension; automatic scheduler close (sold at or above reserve, subject-to-approval below reserve, unsold when no bid); delivery order creation on sale; CEO sign-off request, decision and persistence; role-based denial on `/api/mutate` entities (buyer cannot write lots); token rotation and login limiter; upload validation; Super Admin screens render without console errors (15 routes, 25 controls). Server-side rate limit blocks request storms (and, through FB-054, hits legitimate users, which is what must be fixed, not the limiter).
+
+## Part 4 — Defects found by the independent second pass (Appendix D) — FB-068 to FB-073
+
+The file name keeps the original range; this part extends it to FB-073. Evidence is in `appendices/D — Second Pass Verification.md` (local stack only; all test records were removed and side effects reverted).
+
+### FB-068 — CEO approvals can be forged by Finance, Auction Manager, Operation Manager and Sub-Admin
+
+- Priority P0. Classification: security vulnerability. [L] second pass.
+- Reproduction: `POST /api/mutate` with entity `ceoApprovals`, `status: 'approved'`, `decidedBy: <CEO id>` returned 200 for Finance and for the Auction Manager. This defeats every CEO threshold (catalogue publish at ₹50,00,000, refunds from ₹2,50,000, forfeitures from ₹1,50,000, fee changes, bans).
+- Root cause: `ceoApprovals.writableBy` in `server/src/api/entities.mjs` (~line 213) includes the requesting roles, and `server/src/api/policy.mjs` has no rule on the `status`, `decided_by` or `decided_at` fields.
+- Fix: requesters may INSERT only with `status='pending'` and `requested_by = session user`; only `ceo` (or a valid active delegate, see FB-050) and `super_admin` may update `status`, `decided_by`, `decided_at`, `decision_note`; the server sets `decided_by` and `decided_at` itself and writes the audit row; reject `decided_by` supplied by the client; enforce `decided_by != requested_by`. Consumers of an approval (publish, refund, forfeiture) must check the approval row on the server, not only in the client.
+- Dependencies: FB-028 (maker-checker), FB-050, FB-051.
+- Security/financial: bypasses the main internal control on money and publishing.
+- Acceptance: Finance, Auction Manager, Exec Manager and Sub-Admin cannot set `status` to anything but `pending`; a forged `decidedBy` is ignored; the CEO and a valid delegate can approve; threshold-gated actions fail without a genuine approval.
+- Tests: integration role × field matrix on `ceoApprovals`; E2E publish with forged approval refused.
+
+### FB-069 — A buyer can rewrite the financial fields of their own delivery order
+
+- Priority P1 (P0 once payment is real). Classification: security vulnerability. [L] second pass; extends FB-022.
+- Reproduction: a buyer upserted their own delivery order with `h1Rate: 1`, `materialValue: 1`, `gstAmount: 0` and `liftingBy` 400 days ahead; 200 and persisted (stage and paid amount are stripped).
+- Root cause: `STAFF_ONLY_FIELDS.deliveryOrders` in `policy.mjs` lists only `stage`, `paid_amount`, `dd_id` and the weighment fields. Rate, quantity, value, tax and the lifting deadline are customer-writable on an existing row.
+- Fix: customers may write only the lifting checklist and their own weighment confirmation requests; every other column is read-only for customers; order rows are created only by the scheduler. Covered by phase P3 item 3 of doc 08.
+- Acceptance: the same request leaves the order unchanged; the lifting checklist still saves.
+
+### FB-070 — Staff can forge bids and the leading bidder directly through the generic write path
+
+- Priority P1. Classification: security vulnerability. [L] second pass.
+- Reproduction: an Auction Manager inserted a `bids` row and set `currentRate`, `leadingBidderId` and `bidCount` on a lot through `POST /api/mutate`, bypassing `placeBid`.
+- Root cause: `bids` and `lots` are in the generic writable set for staff with no server recompute; `bids` is append-only for updates but not for inserts.
+- Fix: `bids` insert through `/api/mutate` is refused for everyone (`/api/bids` is the only writer, and void is a status update by staff only through the approved void workflow); `lots.current_rate`, `leading_bidder_id`, `bid_count`, `result_h1_rate` are server-owned columns (STAFF_ONLY is not enough: no role may write them through mutate). This is consistent with the approved `placeBid` scope.
+- Acceptance: mutate with those columns or a bid insert returns 403 for every role; R1 bidding tests unchanged.
+
+### FB-071 — A seller can reassign their own lot to another seller
+
+- Priority P1. Classification: security vulnerability. [L] second pass.
+- Reproduction: owner update with `sellerId` set to a different seller returned 200.
+- Root cause: ownership is checked against the stored row, but the owner column itself is not pinned on update (`policy.mjs`, update branch of step 3).
+- Fix: on update by a customer, the ownership column in the payload must equal the stored owner or be dropped; reassignments by staff are explicit, audited actions.
+- Acceptance: the same request leaves `seller_id` unchanged for every customer-owned entity (apply to all entries in `OWNERSHIP`).
+
+### FB-072 — Field Executive can list KYC upload metadata
+
+- Priority P3. [L] second pass. `listUploads` in `server/src/api/uploads.mjs` uses `isStaff` rather than a back-office check; file reads are correctly 404. Fix: restrict KYC listing to back-office roles. Acceptance: field_exec gets an empty list for `entityType=user`.
+
+### FB-073 — Login timing reveals which accounts exist
+
+- Priority P3. [L] second pass: about 110 ms for an existing user versus 50 ms for a missing one. Fix: always run one hash verification (dummy hash for unknown users) and equalise the locked-account path (see FB-033). Acceptance: the timing difference between known and unknown identifiers is below measurement noise over 200 samples.
+
+## Corrections from the second pass
+
+- FB-003: the free-EMD route is `POST /api/selections` with `emdFundedLotIds`; `/api/wallets` and `/api/wallet/credit` correctly return 403 for a buyer. The money minting happens in the scheduler: a lot marked `emd_funded=1` for free, when closed unsold, gets an `emd_release` ledger row and a wallet credit with no matching lock (wallet 1,650,000 became 1,700,000). The fix in doc 08 phase P4 (holds table, release only against a held amount) covers it.
+- FB-001: delivery orders were created for the seller, finance, CEO and unfunded-buyer winners (four orders at ₹11,000 plus ₹1,980 GST in the test); a `bidderId` in the body is ignored because the token wins.
+- FB-012: upload sniffing checks only the first three bytes (an HTML body with a JPEG prefix is accepted; it is served as an attachment with a sandbox CSP and `nosniff`, so the browser risk is mitigated). Strengthen the sniffing when ownership is fixed.
+- FB-052: Finance and CEO endpoints return `reserveRate` for 0 of 1,297 lots; `/api/exec` returns it for all (so Operations sees reserve, which is intended).
+- FB-055: the server also accepts a string or `null` for `financeConfig`.
+- FB-029: the outbid event reaches only the outbid user's open stream; no persisted row.
+- FB-066: `/api/sub` is 3.8 MB, `/api/exec` 2.6 MB.

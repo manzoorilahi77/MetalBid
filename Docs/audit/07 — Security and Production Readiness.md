@@ -14,6 +14,8 @@ Second version, 2026-12-06. Non-destructive checks ran against the live demo; in
 | Privilege escalation | A Sub-Admin can set any user, himself included, to `super_admin` (reproduced locally) | FB-027 |
 | Object-level authorization | `/api/buyer/:id`, `/api/seller/:id` refuse non-owners. Customer ownership is enforced on insert and update, but customers can delete their own financial records, edit financial fields after review, and attach uploads to other sellers' lots | FB-021, FB-022, FB-012 |
 | Mass assignment | `lots`, `catalogues` fields not locked by status; `emdFundedLotIds` and wallet balances accepted from clients | FB-002, FB-003 |
+| Approvals | CEO approvals can be forged by Finance, Auction, Operations and Sub-Admin (second pass) | FB-068 |
+| Staff forgery | Staff can insert bids and set the lot leader through mutate; a seller can reassign their lot; a buyer can rewrite own order amounts | FB-070, FB-071, FB-069 |
 | Audit trail | Any role can write `auditEvents` with any actor (forgery reproduced locally) | FB-016 |
 | Money | `POST /api/wallet/credit` has no idempotency key or cap; wallet writes are absolute and non-atomic | FB-035, FB-003 |
 | Maker-checker | Not enforced on the server | FB-028 |

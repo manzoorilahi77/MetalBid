@@ -1,6 +1,6 @@
 # 01 — Executive Summary
 
-FerroBid audit, second version, 2026-12-06. Evidence-based. No application source was modified. The independent second-pass verification is still running; this summary will be updated when Appendix D is merged.
+FerroBid audit, second version, 2026-12-06. Evidence-based. No application source was modified. The independent second pass (Appendix D) is merged: all eleven claims re-tested, nine confirmed outright and two partly (FB-003, FB-055), and six new defects found, including forged CEO approvals (FB-068).
 
 ## Overall condition
 
@@ -18,11 +18,11 @@ The weak points sit around that core:
 
 | Measure | Count |
 |---|---|
-| Defects recorded | 67 (FB-001 to FB-067) |
-| P0 (security, financial integrity, auction correctness, crash) | 9 |
-| P1 | 32 |
+| Defects recorded | 73 (FB-001 to FB-073) |
+| P0 (security, financial integrity, auction correctness, crash) | 10 |
+| P1 | 35 |
 | P2 | 21 |
-| P3 | 5 |
+| P3 | 7 |
 | Recorded test cases (doc 03) | 124: 66 pass, 55 fail, 3 blocked |
 | Roles exercised | 9 plus guest |
 | Routes / route probes | 121 / 1,089 |

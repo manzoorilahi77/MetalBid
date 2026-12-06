@@ -1,6 +1,6 @@
 # 10 — Audit Progress
 
-Last updated: 2026-12-06 (session 2). Status: first pass and local second-session pass complete; independent second-pass verification in progress (appendix D when finished). The audit is not declared complete until that appendix is merged and the open items below are closed.
+Last updated: 2026-12-06 (session 2). Status: first pass and local second-session pass complete; independent second pass complete (Appendix D merged: 9 claims confirmed, 2 partial, 6 new defects FB-068 to FB-073). Remaining open items are listed below.
 
 ## Environment and constraints
 
@@ -25,7 +25,7 @@ Last updated: 2026-12-06 (session 2). Status: first pass and local second-sessio
 | Performance probes | home, buyer, finance, auction endpoints (`testing/perf.mjs`) |
 | Dependency audit | server 3, frontend 4 findings (`testing/results/npm-audit-*.txt`) |
 | Existing tests run | frontend vitest 413 passed / 2 failed / 8 skipped; server integration suite not run (needs MySQL on 3306 test user) |
-| Defects | 67 (FB-001 to FB-067); P0: 9 |
+| Defects | 73 (FB-001 to FB-073); P0: 10 |
 | Compliance items researched | Appendix C (needs CA and counsel confirmation) |
 
 ## Completed in session 2
@@ -35,11 +35,11 @@ Last updated: 2026-12-06 (session 2). Status: first pass and local second-sessio
 - Backend and frontend source audits (Appendices A, B) with fix specs for FB-001, 002, 003, 004, 006, 007, 008, 011, 012, 018.
 - Intrusive security tests (local): forged audit, role escalation, wallet credit, SSE exhaustion, login lockout, settings overwrite.
 - UI click-through for all roles; workflows A to G through the real store actions with SQL verification; KPI verification; responsive, accessibility, performance, npm audit.
-- New defects FB-020 to FB-067 written (Appendix E); master plan rewritten (doc 08); docs 01, 04, 06, 07 updated.
+- New defects FB-020 to FB-073 written (Appendix E); master plan rewritten (doc 08); docs 01, 04, 06, 07 updated.
 
 ## Open items
 
-1. Independent second pass (agent) — merge result as Appendix D and update verdicts in doc 04 and Appendix E.
+1. Independent second pass: done. Later re-verification of fixes belongs to phase P8 of doc 08.
 2. Review the 214 rows in `testing/results/ui-no-effect-buttons.txt`; some are false positives (already-active tabs). Needs a manual yes or no per row in the fix phase (FB-060).
 3. Server integration suite and a concurrency regression run on a local MySQL on port 3306 (phase P0 of doc 08).
 4. Reverse the unverified compliance rows in Appendix C with a CA or lawyer.

@@ -279,4 +279,13 @@ Corrections made after local re-verification: (a) FB-016 (forged audit events) i
 
 FB-017 (tax) is extended: TCS on scrap is 2% from 1 April 2026 (Income-tax Act 2025), GST depends on HSN and category, reverse charge applies to unregistered metal-scrap suppliers; a CA must confirm (Appendix C).
 
-Totals: 67 defects. P0: FB-001, 002, 003, 004, 027, 035, 036, 037, 054. The report in this file is the narrative for FB-001 to FB-019; Appendix E carries the rest.
+| FB-068 | CEO approvals can be forged by four other roles | P0 |
+| FB-069 | Buyer can rewrite financial fields of own delivery order | P1 |
+| FB-070 | Staff can forge bids and the leading bidder through mutate | P1 |
+| FB-071 | Seller can reassign own lot to another seller | P1 |
+| FB-072 | Field Executive lists KYC upload metadata | P3 |
+| FB-073 | Login timing enumerates accounts | P3 |
+
+FB-068 to FB-073 come from the independent second pass (Appendix D); details in Appendix E part 4.
+
+Totals: 73 defects. P0: FB-001, 002, 003, 004, 027, 035, 036, 037, 054, 068. The report in this file is the narrative for FB-001 to FB-019; Appendix E carries the rest.
