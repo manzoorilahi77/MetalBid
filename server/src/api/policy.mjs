@@ -213,6 +213,13 @@ export async function authorizeOps(ops, auth) {
   return { ops: out, effects: ctx.effects }
 }
 
+/* FB-031: a session borrowed by staff (impersonation) cannot move money or touch
+   credentials, whatever the account itself could do. */
+const IMPERSONATION_BLOCKED_ENTITIES = new Set([
+  'depositClaims', 'withdrawalRequests', 'refundRequests', 'bankAccounts', 'emdExemptionRequests',
+  'passwordResets', 'users',
+])
+
 async function authorizeOne(ctx, original, i) {
   const { auth, staff, admin, existing, effects } = ctx
   const { entity, op: kind = 'upsert', row } = original ?? {}
@@ -226,6 +233,10 @@ async function authorizeOne(ctx, original, i) {
     throw Object.assign(new Error(`op ${i}: row missing`), { status: 400, code: 'invalid_request', expected: true })
   }
   validateRow(entity, row)
+
+  if (auth.impersonatedBy && IMPERSONATION_BLOCKED_ENTITIES.has(entity)) {
+    throw deny('This is not available while you are signed in as another account', 'impersonation_blocked')
+  }
 
   const key = rowKey(entity, row)
   const prior = key ? existing.get(`${entity}:${key}`) ?? null : null
@@ -333,6 +344,12 @@ function customerRules(ctx, op, prior, entity) {
     const changed = changedColumns(entity, row, prior,
       ['bank_name', 'ifsc', 'account_holder_name', 'last4', 'account_number_masked'])
     if (changed.length) row = { ...row, status: 'pending', rejectionReason: null }
+  }
+
+  /* 6d2. Only a verified seller lists lots (FB-007): a freshly registered seller
+     has an account, not yet a licence to list. */
+  if (entity === 'lots' && !prior && auth.role === 'seller') {
+    ctx.effects.checks.push({ type: 'sellerVerified', userId: auth.userId })
   }
 
   /* 6e. Withdrawals must pay out to the caller's own account. */
@@ -633,6 +650,11 @@ export async function runChecks(conn, checks, effects) {
       if (!c.id) throw deny('Choose a verified payout account', 'bank_account_required')
       const [[acc]] = await conn.query('SELECT user_id FROM bank_accounts WHERE id = ?', [c.id])
       if (!acc || acc.user_id !== c.userId) throw deny('That payout account is not yours', 'bank_account_not_yours')
+    } else if (c.type === 'sellerVerified') {
+      const [[u]] = await conn.query('SELECT seller_verified, status FROM users WHERE id = ?', [c.userId])
+      if (!u || !u.seller_verified || u.status !== 'active') {
+        throw deny('Your seller account has not been verified yet, so you cannot list lots', 'seller_not_verified')
+      }
     } else if (c.type === 'signer') {
       if (c.role !== 'ceo' && c.role !== 'super_admin') {
         const delegation = await readSetting('ceoDelegation', conn)

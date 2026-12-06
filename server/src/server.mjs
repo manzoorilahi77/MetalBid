@@ -38,12 +38,14 @@ import { describeError } from './api/errors.mjs'
 import { creditWallet, fundEmd, placeBid } from './api/bidding.mjs'
 
 import * as auth from './api/auth.mjs'
+import * as registration from './api/registration.mjs'
 import * as cms from './api/cms.mjs'
 import * as uploads from './api/uploads.mjs'
 import { authorizeOps } from './api/policy.mjs'
 
 import {
-  authenticate, requireAuth, requireRole, requireSelfOrRole, requireGoodStanding,
+  authenticate, enforcePasswordChange, refuseWhenImpersonated,
+  requireAuth, requireRole, requireSelfOrRole, requireGoodStanding,
 } from './auth/middleware.mjs'
 import {
   BACK_OFFICE_ROLES, ADMIN_ROLES, AUCTION_CONTROL_ROLES, CEO_ROLES, hasRole,
@@ -96,6 +98,7 @@ app.use(express.json({ limit: '5mb' }))
 app.use(requireJsonBody)
 
 app.use(authenticate)
+app.use(enforcePasswordChange)
 app.use(requestLog())
 
 /* A floor under everything, so one client cannot exhaust the 8-connection pool
@@ -171,7 +174,45 @@ app.get('/api/auth/me', requireAuth, route(async (req, res) => {
   res.json(await auth.me(req.auth))
 }))
 
-app.post('/api/auth/password', requireAuth,
+/* ---- registration and recovery (FB-007, FB-038). Public, so tightly limited. ---- */
+
+app.post('/api/auth/register', public_,
+  rateLimit({ name: 'register', limit: PRODUCTION ? 10 : 200, windowMs: 60 * 60_000, key: clientIp }),
+  route(async (req, res) => {
+    res.status(201).json(await registration.register({
+      ...(req.body ?? {}), ip: clientIp(req), userAgent: req.headers['user-agent'],
+    }))
+  }))
+
+app.post('/api/auth/verify-otp', public_,
+  rateLimit({ name: 'verify-otp', limit: PRODUCTION ? 30 : 500, windowMs: 15 * 60_000, key: clientIp }),
+  route(async (req, res) => {
+    res.json(await registration.verifyRegistration({
+      email: req.body?.email, code: req.body?.code, ip: clientIp(req), userAgent: req.headers['user-agent'],
+    }))
+  }))
+
+app.post('/api/auth/resend-otp', public_,
+  rateLimit({ name: 'resend-otp', limit: PRODUCTION ? 10 : 200, windowMs: 60 * 60_000, key: clientIp }),
+  route(async (req, res) => {
+    res.json(await registration.resendRegistrationCode({ email: req.body?.email, ip: clientIp(req) }))
+  }))
+
+app.post('/api/auth/forgot', public_,
+  rateLimit({ name: 'forgot', limit: PRODUCTION ? 5 : 200, windowMs: 60 * 60_000, key: clientIp }),
+  route(async (req, res) => {
+    res.json(await registration.forgotPassword({ identifier: req.body?.identifier ?? req.body?.email, ip: clientIp(req) }))
+  }))
+
+app.post('/api/auth/recover', public_,
+  rateLimit({ name: 'recover', limit: PRODUCTION ? 10 : 200, windowMs: 15 * 60_000, key: clientIp }),
+  route(async (req, res) => {
+    res.json(await registration.recoverPassword({
+      identifier: req.body?.identifier ?? req.body?.email, code: req.body?.code, newPassword: req.body?.newPassword,
+    }))
+  }))
+
+app.post('/api/auth/password', requireAuth, refuseWhenImpersonated,
   rateLimit({ name: 'password', limit: 5, windowMs: 60 * 60_000, key: byUserOrIp }),
   route(async (req, res) => {
     res.json(await auth.changePassword({
@@ -182,7 +223,7 @@ app.post('/api/auth/password', requireAuth,
     }))
   }))
 
-app.post('/api/auth/reset', requireRole(ADMIN_ROLES), route(async (req, res) => {
+app.post('/api/auth/reset', requireRole(ADMIN_ROLES), refuseWhenImpersonated, route(async (req, res) => {
   res.json(await auth.issueTemporaryPassword({
     auth: req.auth, userId: req.body?.userId, password: req.body?.password ?? null,
   }))
@@ -190,7 +231,8 @@ app.post('/api/auth/reset', requireRole(ADMIN_ROLES), route(async (req, res) => 
 
 app.post('/api/auth/impersonate', requireRole(ADMIN_ROLES), route(async (req, res) => {
   res.json(await auth.impersonate({
-    auth: req.auth, userId: req.body?.userId, ip: clientIp(req), userAgent: req.headers['user-agent'],
+    auth: req.auth, userId: req.body?.userId, reason: req.body?.reason,
+    ip: clientIp(req), userAgent: req.headers['user-agent'],
   }))
 }))
 
@@ -284,13 +326,13 @@ app.get('/api/ceo', requireRole(CEO_ROLES), route(async (req, res) => {
    `requireGoodStanding` is the addition: a defaulting account may read its
    history but may not bid or move money. And `bidderId` now comes from the
    token, never from the body — otherwise anybody could bid as anybody. */
-app.post('/api/bids', requireAuth, requireGoodStanding,
+app.post('/api/bids', requireAuth, refuseWhenImpersonated, requireGoodStanding,
   rateLimit({ name: 'bid', limit: 120, windowMs: 60_000, key: byUserOrIp }),
   route(async (req, res) => {
     res.json(await placeBid({ ...req.body, bidderId: req.auth.userId }))
   }))
 
-app.post('/api/emd/fund', requireAuth, requireGoodStanding, route(async (req, res) => {
+app.post('/api/emd/fund', requireAuth, refuseWhenImpersonated, requireGoodStanding, route(async (req, res) => {
   res.json(await fundEmd({
     ...req.body, buyerId: req.auth.userId,
     idempotencyKey: req.get('idempotency-key') ?? req.body?.idempotencyKey ?? null,
@@ -300,7 +342,7 @@ app.post('/api/emd/fund', requireAuth, requireGoodStanding, route(async (req, re
 /* Crediting a wallet is Finance's act, not the account holder's: a buyer who
    could call this could type themselves a balance. A deposit CLAIM is what a
    buyer files, and it goes through /api/mutate for Finance to verify. */
-app.post('/api/wallet/credit', requireRole('finance_admin', ADMIN_ROLES), route(async (req, res) => {
+app.post('/api/wallet/credit', requireRole('finance_admin', ADMIN_ROLES), refuseWhenImpersonated, route(async (req, res) => {
   res.json(await creditWallet({
     ...(req.body ?? {}), actorId: req.auth.userId,
     idempotencyKey: req.get('idempotency-key') ?? req.body?.idempotencyKey ?? null,
@@ -321,18 +363,18 @@ app.post('/api/mutate', requireAuth,
     res.json(await applyMutations(clean, effects))
   }))
 
-app.post('/api/wallets', requireRole('finance_admin', ADMIN_ROLES), route(async (req, res) => {
+app.post('/api/wallets', requireRole('finance_admin', ADMIN_ROLES), refuseWhenImpersonated, route(async (req, res) => {
   res.json(await saveWallet(req.body ?? {}))
 }))
 
 /* A selection is a buyer's own shortlist, so the buyer on it is the caller. */
-app.post('/api/selections', requireAuth, route(async (req, res) => {
+app.post('/api/selections', requireAuth, refuseWhenImpersonated, route(async (req, res) => {
   res.json(await saveSelection({ ...req.body, buyerId: req.auth.userId }))
 }))
 
 /* Platform settings — rates, windows, delegation. The company's top role holds
    these; see the roles decision in the Content Atlas. */
-app.post('/api/settings/:key', requireAuth, route(async (req, res) => {
+app.post('/api/settings/:key', requireAuth, refuseWhenImpersonated, route(async (req, res) => {
   res.json(await saveSettingChecked({ auth: req.auth, key: req.params.key, value: req.body?.value }))
 }))
 

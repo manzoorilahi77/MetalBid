@@ -15,6 +15,7 @@
 --------------------------------------------------------------------------- */
 import { pool } from '../db.mjs'
 import { verifyAccessToken } from './tokens.mjs'
+import { familyStatus } from './sessions.mjs'
 import { hasRole } from './roles.mjs'
 
 const fail = (status, error, message) =>
@@ -28,6 +29,20 @@ const cache = new Map()
 
 export function invalidateUser(userId) { cache.delete(userId) }
 export function invalidateAllUsers() { cache.clear() }
+
+/* Whether a device's session is still live. Short on purpose: a sign-out must
+   bite within seconds. Anything that ends sessions calls invalidateSessions(). */
+const FAMILY_TTL_MS = 2_000
+const families = new Map()
+export function invalidateSessions() { families.clear() }
+
+async function loadFamily(familyId) {
+  const hit = families.get(familyId)
+  if (hit && hit.until > Date.now()) return hit.status
+  const status = await familyStatus(familyId)
+  families.set(familyId, { status, until: Date.now() + FAMILY_TTL_MS })
+  return status
+}
 
 async function loadUser(userId) {
   const hit = cache.get(userId)
@@ -65,6 +80,12 @@ export async function authenticate(req, _res, next) {
     if (user.status !== 'active') return next()
     if (Number(user.token_version) !== Number(claims.tv)) return next()
 
+    /* FB-018: the token is only good while its session is. A token with no
+       session claim predates this check and is not accepted; the client
+       refreshes and gets one that has it. */
+    const family = await loadFamily(claims.fid)
+    if (!family.live) return next()
+
     req.auth = {
       userId: user.id,
       role: user.role,
@@ -76,12 +97,37 @@ export async function authenticate(req, _res, next) {
       sellerVerified: !!user.seller_verified,
       bidderId: user.bidder_id,
       mustChangePassword: !!user.must_change_password,
+      sessionFamily: claims.fid,
+      impersonatedBy: family.impersonatedBy,
       tokenExpiresAt: claims.exp,
     }
     next()
   } catch (err) {
     next(err)
   }
+}
+
+/* FB-023: a session flagged must_change_password can reach only the endpoints
+   that let it change the password, read who it is, or sign out. Everything else
+   answers 403 'password_change_required' until the password is rotated. */
+const ALLOWED_WHILE_MUST_CHANGE = new Set([
+  '/api/auth/password', '/api/auth/me', '/api/auth/logout', '/api/auth/refresh',
+])
+export function enforcePasswordChange(req, _res, next) {
+  if (req.auth?.mustChangePassword && !ALLOWED_WHILE_MUST_CHANGE.has(req.path)) {
+    return next(fail(403, 'password_change_required', 'Choose a new password before you continue'))
+  }
+  next()
+}
+
+/** Routes that move money or change an account's credentials cannot be driven
+ *  from a borrowed (impersonated) session (FB-031). */
+export function refuseWhenImpersonated(req, _res, next) {
+  if (req.auth?.impersonatedBy) {
+    return next(fail(403, 'impersonation_blocked',
+      'This action is not available while you are signed in as another account'))
+  }
+  next()
 }
 
 /** Any signed-in account. */

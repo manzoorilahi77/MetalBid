@@ -20,6 +20,20 @@ import { pool } from '../db.mjs'
 import { toDbDateTime } from '../time.mjs'
 import { hashRefreshToken, newRefreshToken, newId, REFRESH_TTL_SECONDS } from './tokens.mjs'
 
+/** Is any session in this family still live? An access token carries its
+ *  family id; once sign-out (or a password change, or reuse detection) revokes
+ *  the family, the token stops working at once instead of at expiry. Rotation
+ *  keeps the family alive, so a refresh never strands a request in flight.
+ *  Returns the impersonator's id when the family was started by staff. */
+export async function familyStatus(familyId) {
+  if (!familyId) return { live: false, impersonatedBy: null }
+  const [rows] = await pool.execute(
+    `SELECT impersonated_by FROM sessions
+      WHERE family_id = ? AND revoked_at IS NULL AND expires_at > ? LIMIT 1`,
+    [familyId, toDbDateTime(new Date())])
+  return { live: rows.length > 0, impersonatedBy: rows[0]?.impersonated_by ?? null }
+}
+
 /** Create a session and return the plaintext refresh token — the only moment
  *  it exists outside the caller's response. */
 export async function issueSession({ userId, ip, userAgent, familyId = null, impersonatedBy = null }) {
@@ -53,7 +67,7 @@ export async function rotateSession({ token, ip, userAgent }) {
     /* FOR UPDATE so two tabs refreshing at once cannot both rotate the same row
        and have the second one look like a replay. */
     const [[row]] = await conn.query(
-      `SELECT id, user_id, family_id, expires_at, revoked_at
+      `SELECT id, user_id, family_id, expires_at, revoked_at, impersonated_by
          FROM sessions WHERE token_hash = ? FOR UPDATE`, [hash])
 
     if (!row) { await conn.rollback(); return { ok: false, reason: 'unknown' } }
@@ -86,10 +100,10 @@ export async function rotateSession({ token, ip, userAgent }) {
       [toDbDateTime(now), toDbDateTime(now), row.id])
 
     await conn.execute(
-      `INSERT INTO sessions (id, user_id, token_hash, family_id, rotated_from,
+      `INSERT INTO sessions (id, user_id, impersonated_by, token_hash, family_id, rotated_from,
                              issued_at, expires_at, user_agent, ip)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [nextId, row.user_id, hashRefreshToken(next), row.family_id, row.id,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [nextId, row.user_id, row.impersonated_by ?? null, hashRefreshToken(next), row.family_id, row.id,
        toDbDateTime(now), toDbDateTime(expires), clip(userAgent, 255), clip(ip, 64)])
 
     await conn.commit()

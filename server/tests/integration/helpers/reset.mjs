@@ -75,6 +75,7 @@ export const ids = {
 
 const TABLES_IN_FK_ORDER = [
   // children first
+  'otp_challenges', 'terms_acceptances', 'sessions', 'login_attempts', 'password_resets',
   'emd_holds', 'wallet_ledger', 'selection_lots', 'emd_exemption_requests', 'bids',
   'delivery_orders', 'notifications', 'audit_events', 'ceo_approvals', 'deposit_claims',
   'withdrawal_requests', 'bank_accounts', 'disputes', 'emd_exemption_requests', 'invoices',
@@ -114,8 +115,8 @@ async function seedUsers(now) {
   for (const u of users) {
     const kyc = u.kyc ?? (u.role === 'buyer' || u.role === 'seller' ? 'verified' : 'none')
     await pool.query(
-      `INSERT INTO users (id, name, role, status, standing, kyc_status, joined_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [u.id, u.name, u.role, u.status ?? 'active', u.standing ?? 'good', kyc, toDbDateTime(now)])
+      `INSERT INTO users (id, name, role, status, standing, kyc_status, seller_verified, joined_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [u.id, u.name, u.role, u.status ?? 'active', u.standing ?? 'good', kyc, u.role === 'seller' ? 1 : 0, toDbDateTime(now)])
   }
   await pool.query('INSERT INTO wallets (user_id, balance, emd_locked) VALUES (?, 100000.00, 0.00)', [ids.users.buyerRich])
   await pool.query('INSERT INTO wallets (user_id, balance, emd_locked) VALUES (?, 1000.00, 0.00)', [ids.users.buyerPoor])

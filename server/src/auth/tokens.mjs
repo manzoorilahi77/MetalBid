@@ -35,6 +35,12 @@ if (!SECRET || SECRET.length < 32) {
 const KEY = Buffer.from(SECRET, 'utf8')
 
 export const ACCESS_TTL_SECONDS = Number(env.ACCESS_TTL_SECONDS ?? 900)          // 15 min
+/* Staff tokens are shorter: they can move money and change other people's
+   accounts, so a stolen one should be worth less (FB-018). Revocation also
+   takes effect at once through the session check in middleware.mjs. */
+export const STAFF_ACCESS_TTL_SECONDS = Number(env.STAFF_ACCESS_TTL_SECONDS ?? 300)  // 5 min
+const STAFF = new Set(['field_exec', 'exec_manager', 'auction_manager', 'finance_admin', 'sub_admin', 'super_admin', 'ceo'])
+export const accessTtlFor = (role) => (STAFF.has(role) ? STAFF_ACCESS_TTL_SECONDS : ACCESS_TTL_SECONDS)
 export const REFRESH_TTL_SECONDS = Number(env.REFRESH_TTL_SECONDS ?? 2_592_000)  // 30 days
 
 const b64url = (buf) => Buffer.from(buf).toString('base64url')
@@ -45,13 +51,14 @@ const fromB64url = (s) => Buffer.from(s, 'base64url')
 /** Sign an access token. `claims` is small on purpose — an access token is
  *  presented on every request and read by the client, so it carries identity
  *  and nothing sensitive. */
-export function signAccessToken({ userId, role, tokenVersion, ttl = ACCESS_TTL_SECONDS }) {
+export function signAccessToken({ userId, role, tokenVersion, familyId = null, ttl = accessTtlFor(role) }) {
   const now = Math.floor(Date.now() / 1000)
   const header = b64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
   const payload = b64url(JSON.stringify({
     sub: userId,
     role,
     tv: tokenVersion,       // bumped on password change / forced sign-out
+    fid: familyId,          // the signed-in device; ends when that session is revoked
     iat: now,
     exp: now + ttl,
     iss: 'ferrobid',

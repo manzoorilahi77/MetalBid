@@ -7,9 +7,12 @@
       locked, suspended — one message, and the unknown-account path still runs a
       hash so the response time does not sort real accounts from imaginary ones.
 
-   2. **Lockout is per account and per address.** Per account alone lets one
-      attacker lock every user out of their own accounts; per address alone is
-      defeated by a botnet. Both, with different thresholds.
+   2. **Lockout is per account AND address, with back-off.** Failures are
+      counted for the pair (account, address). Someone hammering an account
+      from their own network slows themselves down; they cannot lock the real
+      owner out from theirs, and a staff account is never hard-locked by a
+      stranger (FB-033). A separate per-address ceiling stops one network
+      sweeping many accounts.
 
    3. **Every attempt is written down.** `login_attempts` is the durable half of
       the throttle and the answer to "was this account being probed".
@@ -18,9 +21,10 @@ import { pool } from '../db.mjs'
 import { env } from '../env.mjs'
 import { toDbDateTime } from '../time.mjs'
 import { hashPassword, verifyPassword, needsRehash, passwordProblem, generateTempPassword } from '../auth/password.mjs'
-import { signAccessToken, ACCESS_TTL_SECONDS, newId } from '../auth/tokens.mjs'
+import { signAccessToken, accessTtlFor, newId } from '../auth/tokens.mjs'
 import { issueSession, rotateSession, revokeByToken, revokeAllForUser, listSessions } from '../auth/sessions.mjs'
-import { invalidateUser } from '../auth/middleware.mjs'
+import { invalidateUser, invalidateSessions } from '../auth/middleware.mjs'
+import { notifyUser, writeAudit } from './records.mjs'
 import { isAnonymous, ADMIN_ROLES, hasRole } from '../auth/roles.mjs'
 import { str, email as emailField, id as idField } from './validate.mjs'
 
@@ -37,10 +41,16 @@ const GENERIC_FAILURE = 'That user ID and password do not match an account'
    Loosened outside production: repeated wrong-password testing should not
    spend fifteen minutes locked out of the box under test. */
 const PRODUCTION = env.NODE_ENV === 'production'
-const ACCOUNT_MAX_FAILURES = PRODUCTION ? 5 : 100
-const ACCOUNT_LOCK_MINUTES = 15
-const IP_MAX_FAILURES = PRODUCTION ? 20 : 500
 const IP_WINDOW_MINUTES = 15
+/* Exported so the tests can run the production numbers without production. */
+export const throttle = {
+  /* Failures from one address against one account before the waiting starts;
+     the wait then steps up at 2x and 3x that count. */
+  pairFailures: PRODUCTION ? 5 : 100,
+  /* Failures from one address against any accounts. */
+  ipFailures: PRODUCTION ? 20 : 500,
+  waits: [60, 300, 900],      // seconds, measured from the latest failure
+}
 
 /* --------------------------------- login --------------------------------- */
 
@@ -50,14 +60,34 @@ export async function login({ identifier, password, ip, userAgent }) {
 
   /* Address-level throttle first: it is one indexed count and it protects the
      expensive path behind it. */
+  const windowStart = toDbDateTime(new Date(Date.now() - IP_WINDOW_MINUTES * 60_000))
   const [[ipRow]] = await pool.execute(
     `SELECT COUNT(*) AS n FROM login_attempts
-      WHERE ip = ? AND outcome <> 'ok' AND at > ?`,
-    [ip ?? '', toDbDateTime(new Date(Date.now() - IP_WINDOW_MINUTES * 60_000))])
-  if (Number(ipRow.n) >= IP_MAX_FAILURES) {
+      WHERE ip = ? AND outcome IN ('bad_password', 'unknown_user') AND at > ?`,
+    [ip ?? '', windowStart])
+  if (Number(ipRow.n) >= throttle.ipFailures) {
     await record({ identifier: typed, ip, userAgent, outcome: 'throttled' })
     throw reject(`Too many failed attempts from this network. Try again in ${IP_WINDOW_MINUTES} minutes.`,
       429, 'rate_limited')
+  }
+
+  /* The (account, address) pair, counted for known and unknown identifiers
+     alike, so the answer cannot reveal which accounts exist. Failures before the
+     pair's last good sign-in do not count. */
+  const [[pair]] = await pool.execute(
+    `SELECT COUNT(*) AS n, MAX(at) AS last FROM login_attempts
+      WHERE identifier = ? AND ip = ? AND outcome IN ('bad_password', 'unknown_user') AND at > ?
+        AND at > COALESCE((SELECT MAX(at) FROM login_attempts WHERE identifier = ? AND ip = ? AND outcome = 'ok'), '1970-01-01')`,
+    [typed.slice(0, 191), ip ?? '', windowStart, typed.slice(0, 191), ip ?? ''])
+  const waitSeconds = pairWait(Number(pair.n))
+  if (waitSeconds && pair.last) {
+    const remaining = Math.ceil((new Date(pair.last).getTime() + waitSeconds * 1000 - Date.now()) / 1000)
+    if (remaining > 0) {
+      await verifyPassword(secret, DUMMY_HASH)
+      await record({ identifier: typed, ip, userAgent, outcome: 'locked' })
+      throw reject(`Too many attempts for this account from this network. Try again in ${Math.ceil(remaining / 60)} minute(s).`,
+        429, 'rate_limited')
+    }
   }
 
   const [rows] = await pool.execute(
@@ -74,7 +104,10 @@ export async function login({ identifier, password, ip, userAgent }) {
     throw reject(GENERIC_FAILURE)
   }
 
+  /* A lock an administrator placed by hand still holds. Nothing in the login
+     path sets one any more. */
   if (user.locked_until && new Date(user.locked_until).getTime() > Date.now()) {
+    await verifyPassword(secret, DUMMY_HASH)
     await record({ identifier: typed, userId: user.id, ip, userAgent, outcome: 'locked' })
     throw reject(GENERIC_FAILURE)
   }
@@ -88,19 +121,13 @@ export async function login({ identifier, password, ip, userAgent }) {
   /* An anonymous shell is not an account. If one ever ends up with a password
      row, refuse it rather than mint a token for a role with no owner. */
   if (isAnonymous(user.role)) {
+    await verifyPassword(secret, DUMMY_HASH)
     await record({ identifier: typed, userId: user.id, ip, userAgent, outcome: 'suspended' })
     throw reject(GENERIC_FAILURE)
   }
 
   const ok = await verifyPassword(secret, user.password_hash)
   if (!ok) {
-    const failures = Number(user.failed_attempts) + 1
-    const lock = failures >= ACCOUNT_MAX_FAILURES
-      ? new Date(Date.now() + ACCOUNT_LOCK_MINUTES * 60_000)
-      : null
-    await pool.execute(
-      `UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?`,
-      [failures, lock ? toDbDateTime(lock) : null, user.id])
     await record({ identifier: typed, userId: user.id, ip, userAgent, outcome: 'bad_password' })
     throw reject(GENERIC_FAILURE)
   }
@@ -126,6 +153,15 @@ export async function login({ identifier, password, ip, userAgent }) {
   }
 }
 
+/** Seconds a (account, address) pair must wait after `failures` wrong tries. */
+export function pairWait(failures) {
+  const first = throttle.pairFailures
+  if (failures >= first * 3) return throttle.waits[2]
+  if (failures >= first * 2) return throttle.waits[1]
+  if (failures >= first) return throttle.waits[0]
+  return 0
+}
+
 /* -------------------------------- refresh -------------------------------- */
 
 export async function refresh({ refreshToken, ip, userAgent }) {
@@ -138,6 +174,7 @@ export async function refresh({ refreshToken, ip, userAgent }) {
          token version kills the access tokens that are still in flight too. */
       await pool.execute('UPDATE users SET token_version = token_version + 1 WHERE id = ?', [result.userId])
       invalidateUser(result.userId)
+      invalidateSessions()
       console.warn(`[auth] refresh token reuse for user ${result.userId} — family ${result.familyId} revoked`)
     }
     throw reject('Your session has expired. Sign in again.', 401, 'session_expired')
@@ -178,9 +215,13 @@ export async function refresh({ refreshToken, ip, userAgent }) {
 
 const IMPERSONATION_BLOCKED_ROLES = ['super_admin', 'sub_admin', 'ceo']
 
-export async function impersonate({ auth, userId, ip, userAgent }) {
+export async function impersonate({ auth, userId, reason, ip, userAgent }) {
   if (!hasRole(auth.role, ADMIN_ROLES)) throw reject('Your role cannot sign in as another account', 403, 'forbidden')
+  if (auth.impersonatedBy) throw reject('Return to your own account before signing in as someone else', 409, 'invalid_request')
   const target = idField(userId, 'userId')
+  /* FB-031: every use has a stated reason, on the record. */
+  const why = str(reason, 'Reason', { max: 300, optional: true })?.trim() ?? ''
+  if (why.length < 10) throw reject('Say why you are signing in as this account (at least 10 characters)', 400, 'reason_required')
   if (target === auth.userId) throw reject('You are already signed in as this account', 400, 'invalid_request')
 
   const [rows] = await pool.execute(
@@ -195,6 +236,15 @@ export async function impersonate({ auth, userId, ip, userAgent }) {
   }
 
   const session = await issueSession({ userId: user.id, ip, userAgent, impersonatedBy: auth.userId })
+  const conn = await pool.getConnection()
+  try {
+    await writeAudit(conn, {
+      actorId: auth.userId, action: 'impersonation.start', target: user.id, severity: 'warning',
+      detail: `${auth.userId} (${auth.role}) opened a session as ${user.id} (${user.role}). Reason: ${why}`,
+    })
+    await notifyUser(conn, user.id, 'security', 'Support opened your account',
+      'A ferroBid administrator signed in to your account to help with a request. They cannot move money or change your password from that session.')
+  } finally { conn.release() }
   console.warn(`[auth] ${auth.userId} (${auth.role}) signed in as ${user.id} (${user.role}) — session ${session.sessionId}`)
   return tokenBundle(user, session)
 }
@@ -206,10 +256,12 @@ export async function logout({ refreshToken, userId, everywhere = false }) {
     await pool.execute('UPDATE users SET token_version = token_version + 1 WHERE id = ?', [userId])
     invalidateUser(userId)
     const n = await revokeAllForUser(userId, 'signed_out_everywhere')
+    invalidateSessions()
     return { ok: true, sessionsEnded: n }
   }
   if (refreshToken) {
     const done = await revokeByToken(refreshToken)
+    invalidateSessions()
     return { ok: true, sessionsEnded: done ? 1 : 0 }
   }
   return { ok: true, sessionsEnded: 0 }
@@ -275,6 +327,7 @@ export async function changePassword({ auth, currentPassword, newPassword, keepO
   /* Changing a password signs the account out everywhere by default — that is
      the entire point of doing it when you suspect someone else has it. */
   if (!keepOtherSessions) await revokeAllForUser(u.id, 'password_changed')
+  invalidateSessions()
 
   const session = await issueSession({ userId: u.id })
   const [[fresh]] = await pool.execute(
@@ -323,6 +376,7 @@ export async function issueTemporaryPassword({ auth, userId, password = null }) 
     [await hashPassword(temp), toDbDateTime(now), u.id])
   invalidateUser(u.id)
   await revokeAllForUser(u.id, 'password_reset_by_admin')
+  invalidateSessions()
 
   await pool.execute(
     `INSERT INTO password_resets (id, user_id, mode, password, at, by_id)
@@ -354,12 +408,13 @@ export async function setPasswordDirect({ userId, password, mustChange = false }
 
 /* -------------------------------- helpers -------------------------------- */
 
-function tokenBundle(user, session) {
+export function tokenBundle(user, session) {
   return {
     accessToken: signAccessToken({
       userId: user.id, role: user.role, tokenVersion: Number(user.token_version),
+      familyId: session.familyId,
     }),
-    expiresIn: ACCESS_TTL_SECONDS,
+    expiresIn: accessTtlFor(user.role),
     refreshToken: session.token,
     refreshExpiresAt: session.expiresAt.toISOString(),
     user: { id: user.id, name: user.name, role: user.role },
