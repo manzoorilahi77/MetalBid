@@ -26,10 +26,18 @@
 --------------------------------------------------------------------------- */
 import { pool } from '../db.mjs'
 import { ENTITIES, keyColumns, toColumns } from './entities.mjs'
+import { runChecks } from './policy.mjs'
+import { writeAudit } from './records.mjs'
+import { invalidateUser } from '../auth/middleware.mjs'
 
 const MAX_OPS = 2000
 
-export async function applyMutations(ops) {
+/**
+ * @param {Array}  ops
+ * @param {object} [effects]  from authorizeOps: audit rows to write, token
+ *   bumps, and the cross-row checks to run inside the transaction.
+ */
+export async function applyMutations(ops, effects = {}) {
   if (!Array.isArray(ops)) throw Object.assign(new Error('ops must be an array'), { status: 400 })
   if (ops.length > MAX_OPS) {
     throw Object.assign(new Error(`too many ops (${ops.length} > ${MAX_OPS})`), { status: 413 })
@@ -70,6 +78,7 @@ export async function applyMutations(ops) {
   const conn = await pool.getConnection()
   await conn.beginTransaction()
   try {
+    await runChecks(conn, effects.checks, effects)
     let written = 0
     for (const p of prepared) {
       if (p.kind === 'delete') {
@@ -101,8 +110,13 @@ export async function applyMutations(ops) {
         written += r.affectedRows
       }
     }
+    for (const userId of effects.bumpTokens ?? []) {
+      await conn.query('UPDATE users SET token_version = token_version + 1 WHERE id = ?', [userId])
+    }
+    for (const a of effects.audit ?? []) await writeAudit(conn, a)
     await conn.commit()
-    return { ok: true, ops: prepared.length, rowsAffected: written }
+    for (const userId of effects.bumpTokens ?? []) invalidateUser(userId)
+    return { ok: true, ops: prepared.length, rowsAffected: written, dropped: (effects.dropped ?? []).length }
   } catch (err) {
     await conn.rollback()
     throw err

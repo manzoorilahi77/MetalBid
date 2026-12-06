@@ -31,7 +31,8 @@ import { getExecData } from './api/exec.mjs'
 import { getAuctionData } from './api/auction.mjs'
 import { getFinanceData } from './api/finance.mjs'
 import { getSubAdminData, getSuperAdminData, getCeoData } from './api/admin.mjs'
-import { applyMutations, saveSelection, saveSetting, saveWallet } from './api/mutate.mjs'
+import { applyMutations, saveSelection, saveWallet } from './api/mutate.mjs'
+import { saveSettingChecked } from './api/settings.mjs'
 import { creditWallet, fundEmd, placeBid } from './api/bidding.mjs'
 
 import * as auth from './api/auth.mjs'
@@ -307,7 +308,8 @@ app.post('/api/mutate', requireAuth,
     if (!Array.isArray(ops)) {
       return res.status(400).json({ error: 'invalid_request', message: 'ops must be an array' })
     }
-    res.json(await applyMutations(await authorizeOps(ops, req.auth)))
+    const { ops: clean, effects } = await authorizeOps(ops, req.auth)
+    res.json(await applyMutations(clean, effects))
   }))
 
 app.post('/api/wallets', requireRole('finance_admin', ADMIN_ROLES), route(async (req, res) => {
@@ -321,8 +323,8 @@ app.post('/api/selections', requireAuth, route(async (req, res) => {
 
 /* Platform settings — rates, windows, delegation. The company's top role holds
    these; see the roles decision in the Content Atlas. */
-app.post('/api/settings/:key', requireRole(ADMIN_ROLES), route(async (req, res) => {
-  res.json(await saveSetting(req.params.key, req.body?.value))
+app.post('/api/settings/:key', requireAuth, route(async (req, res) => {
+  res.json(await saveSettingChecked({ auth: req.auth, key: req.params.key, value: req.body?.value }))
 }))
 
 /* ================================= CMS ==================================== */

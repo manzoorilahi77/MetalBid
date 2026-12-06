@@ -36,6 +36,7 @@ export const ids = {
     auctionManager: 'u-auction-1',
     execManager: 'u-exec-1',
     seller2: 'u-seller-2', // a second seller — owns nothing, for cross-owner policy tests
+    superAdmin: 'u-super-1',
   },
   catalogues: {
     liveForward: 'cat-live-fwd',
@@ -77,7 +78,8 @@ const TABLES_IN_FK_ORDER = [
   'emd_holds', 'wallet_ledger', 'selection_lots', 'emd_exemption_requests', 'bids',
   'delivery_orders', 'notifications', 'audit_events', 'ceo_approvals', 'deposit_claims',
   'withdrawal_requests', 'bank_accounts', 'disputes', 'emd_exemption_requests', 'invoices',
-  'app_settings', 'uploads',
+  'app_settings', 'uploads', 'watchlist', 'auto_bids', 'refund_requests', 'inspection_reports', 'inspection_slots',
+  'testimonials', 'emd_forfeitures', 'commission_settlements',
   'cms_block_versions', 'content_change_log', 'cms_block', 'section_registry',
   'lots', 'catalogues', 'wallets', 'users',
 ]
@@ -107,6 +109,7 @@ async function seedUsers(now) {
     { id: ids.users.auctionManager, name: 'Auction One', role: 'auction_manager' },
     { id: ids.users.execManager, name: 'Exec One', role: 'exec_manager' },
     { id: ids.users.seller2, name: 'Test Seller Two', role: 'seller' },
+    { id: ids.users.superAdmin, name: 'Super One', role: 'super_admin' },
   ]
   for (const u of users) {
     const kyc = u.kyc ?? (u.role === 'buyer' || u.role === 'seller' ? 'verified' : 'none')
