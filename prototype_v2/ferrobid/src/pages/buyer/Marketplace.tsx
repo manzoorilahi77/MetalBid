@@ -42,7 +42,14 @@ export default function BuyerMarketplace() {
   const [params, setParams] = useSearchParams()
 
   const tabParam = params.get('tab')
-  const tab: Tab = tabParam === 'live' || tabParam === 'closed' ? tabParam : 'upcoming'
+  /* With no tab chosen, open on what is running now; fall back to Upcoming. */
+  const anyLive = catalogues.some((c) => {
+    const ui = c.status === 'draft' ? 'closed' : catalogueUiStatus(c, now)
+    return ui === 'live' || ui === 'closing'
+  })
+  const tab: Tab = tabParam === 'live' || tabParam === 'closed' || tabParam === 'upcoming'
+    ? tabParam
+    : (anyLive ? 'live' : 'upcoming')
   const scopeParam = params.get('scope')
   const scope: Scope = scopeParam === 'shortlisted' ? 'shortlisted' : 'all'
   const [q, setQ] = useState(params.get('q') ?? '')

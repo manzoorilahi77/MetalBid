@@ -265,8 +265,18 @@ function FieldLayout() {
   )
 }
 
+/** Shown instead of a page while the first server answer is on its way, so the
+ *  built-in sample figures are never flashed as if they were the real books. */
+function LoadingPanel() {
+  return (
+    <div role="status" className="flex items-center justify-center py-24 text-sm text-ink-muted">
+      Loading the latest figures…
+    </div>
+  )
+}
+
 function FinanceLayout() {
-  const { error } = useFinanceData()
+  const { error, loading } = useFinanceData()
   return (
     <>
       <SubNav items={useSubNavItems('finance_admin')} />
@@ -275,18 +285,18 @@ function FinanceLayout() {
           CEO views — but only Finance can move money. Saying so once here beats
           each page discovering it button by button. */}
       <ReadOnlyBanner />
-      <BoundedOutlet />
+      {loading ? <LoadingPanel /> : <BoundedOutlet />}
     </>
   )
 }
 
 function CeoLayout() {
-  const { error } = useCeoData()
+  const { error, loading } = useCeoData()
   return (
     <>
       <SubNav items={useSubNavItems('ceo')} />
       {error && <OfflineNotice message={error} />}
-      <BoundedOutlet />
+      {loading ? <LoadingPanel /> : <BoundedOutlet />}
     </>
   )
 }

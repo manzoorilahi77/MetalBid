@@ -53,6 +53,16 @@ export class ErrorBoundary extends Component<BoundaryProps, BoundaryState> {
     }
   }
 
+  /* A boundary with no resetKey (the two roots sit above the router) clears
+     itself when the address changes, so moving to another page recovers. */
+  private onHashChange = () => { if (this.state.error) this.setState({ error: null }) }
+  componentDidMount() {
+    if (this.props.resetKey === undefined) window.addEventListener('hashchange', this.onHashChange)
+  }
+  componentWillUnmount() {
+    window.removeEventListener('hashchange', this.onHashChange)
+  }
+
   private retry = () => this.setState({ error: null })
 
   render() {

@@ -161,7 +161,7 @@ export default function SellerVerification() {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         <Stat label="Waiting on us" value={num(pending.length)} tone={pending.length ? 'ember' : undefined} sub="24h SLA each" />
-        <Stat label="Verified sellers" value={num(verified.length)} tone="steel" sub="May submit lots" />
+        <Stat label="Verified sellers" value={num(verified.filter((u) => u.role === 'seller' || u.sellerVerified).length)} tone="steel" sub="May submit lots" />
         <Stat label="Rejected" value={num(rejected.length)} sub="May resubmit or appeal" />
         <Stat label="Selling today" value={num(catalogues.filter((c) => c.status === 'live').length)} sub="Live catalogues" to="/auction/live" />
       </div>
