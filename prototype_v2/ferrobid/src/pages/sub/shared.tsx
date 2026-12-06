@@ -166,13 +166,13 @@ export function useWorkBoard(): WorkItem[] {
       ...lots.filter((l) => l.status === 'inspected').map<Raw>((l) => ({
         id: `wq-decide-${l.id}`, kind: 'lot_decision',
         title: `Decide ${l.lotNo} — inspection filed`,
-        sub: `${l.metal} ${l.grade} · ${num(l.indicativeQty)} ${l.uom} · ${l.yard}`,
+        sub: `${l.metal} ${l.grade} · ${num(l.indicativeQty)} ${l.uom} · ${l.yard || 'yard not given'}`,
         href: '/exec/approvals', dueH: 8, mine: true, lot: l,
       })),
       ...lots.filter((l) => l.status === 'flagged').map<Raw>((l) => ({
         id: `wq-flag-${l.id}`, kind: 'flag',
         title: `Review flagged lot ${l.lotNo}`,
-        sub: `${l.metal} ${l.grade} · ${num(l.indicativeQty)} ${l.uom} · ${l.yard}`,
+        sub: `${l.metal} ${l.grade} · ${num(l.indicativeQty)} ${l.uom} · ${l.yard || 'yard not given'}`,
         href: '/exec/approvals', dueH: 4, mine: true, lot: l,
       })),
       ...users.filter((u) => u.kycStatus === 'pending').map<Raw>((u) => ({

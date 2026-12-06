@@ -159,6 +159,18 @@ await lot({ seller: P, metal: 'Copper Wire Scrap', category: 'non_ferrous', grad
 await lot({ seller: P, metal: 'HMS 1&2', grade: 'HMS', qty: 55, start: 34500, reserve: 35500, desc: 'Heavy melting scrap from a fabrication yard.', status: 'inspected', ends: now + 10 * D })
 await lot({ seller: T, metal: 'Stainless Steel 304 Offcuts', category: 'ferrous', grade: 'SS 304', qty: 6, start: 98000, inc: 1000, reserve: 102000, desc: 'SS 304 sheet offcuts.', status: 'pending_inspection', ends: now + 10 * D })
 
+/* Field inspection reports: every lot that is past intake has one, so the approval screen has something to read. */
+const CHECK = [['Material matches description', true], ['No hazardous or sealed containers', true], ['Quantity broadly as declared', true], ['Loading access confirmed', true]]
+const [pastIntake] = await pool.query(`SELECT id, indicative_qty, uom, status FROM lots WHERE status IN ('inspected', 'approved', 'live', 'sold')`)
+for (const l of pastIntake) {
+  const rid = `ir-${l.id}`
+  await pool.query(
+    `INSERT INTO inspection_reports (id, lot_id, inspector_id, inspected_at, measured_qty, uom, lot_condition, notes, checklist, photo_count, status)
+     VALUES (?, ?, 'u-field-3', ?, ?, ?, 'good', 'Inspected at the yard. Material as described, stacked and accessible for loading.', ?, 4, 'verified')`,
+    [rid, l.id, t(now - 3 * D), Number(l.indicative_qty) * 0.98, l.uom, JSON.stringify(CHECK.map(([item, ok]) => ({ item, ok })))])
+  await pool.query('UPDATE lots SET inspection_report_id = ? WHERE id = ?', [rid, l.id])
+}
+
 /* ------------------------------ money, EMD, bidding ------------------------------ */
 let n = 0
 const key = (p) => `${p}-seed-${(n += 1).toString().padStart(4, '0')}`
@@ -182,6 +194,7 @@ await stmt(700000, 'UTRSEED220261201', 'NEFT CR Hubballi Cast and Foundry', 'mat
 await stmt(500000, 'UTRSEED320261201', 'NEFT CR Mysuru Fabricators', 'matched', 'dep-seed-u-buyer-3', 'deposit')
 await stmt(150000, 'UTR2026120788123', 'NEFT CR Hubballi Cast and Foundry', 'unmatched')
 await stmt(42000, 'IMPS2026120455210', 'IMPS CR unknown remitter', 'unmatched')
+await pool.query(`INSERT INTO bank_statement_lines (id, at, account_id, direction, amount, ref, narration, status, escalated) VALUES ('bsl-comm', ?, 'cba-2', 'credit', 36000, 'UTRCOMM20261201', 'NEFT CR Peenya Precision Works commission', 'unmatched', 0)`, [t(now - 2 * H)])
 
 /* A deposit waiting for Finance to verify, and a withdrawal request. */
 await pool.query(
@@ -213,7 +226,7 @@ await pool.query(`UPDATE catalogues SET emd_deadline = DATE_SUB(starts_at, INTER
 await catalogue({ id: 'cat-done-1', code: 'AUC-2598', title: 'Peenya Aluminium and Brass Offcuts', seller: P, status: 'live', starts: now - 3 * D, ends: now + 6_000,
   yard: 'Peenya Industrial Estate Yard', address: 'Plot 214, 2nd Stage, Peenya, Bengaluru 560058', region: 'Bengaluru, KA', desc: 'Offcuts from a precision machining unit.' })
 const d1 = await lot({ cat: 'cat-done-1', seller: P, metal: 'Brass Offcuts', category: 'non_ferrous', grade: 'Brass', qty: 8, start: 420000, inc: 2000, reserve: 430000, desc: 'Brass offcuts.', ends: now + 6_000, status: 'live' })
-const d2 = await lot({ cat: 'cat-done-1', seller: P, metal: 'Aluminium Sheet Scrap', category: 'non_ferrous', grade: 'Al sheet', qty: 10, start: 150000, inc: 1000, reserve: 160000, desc: 'Aluminium sheet scrap.', ends: now + 6_000, status: 'live' })
+const d2 = await lot({ cat: 'cat-done-1', seller: P, metal: 'Aluminium Sheet Scrap', category: 'non_ferrous', grade: 'Sheet', qty: 10, start: 150000, inc: 1000, reserve: 160000, desc: 'Aluminium sheet scrap.', ends: now + 6_000, status: 'live' })
 await fund('u-buyer-9', 'cat-done-1', [d1, d2]); await fund('u-buyer-2', 'cat-done-1', [d1])
 await bid(d1, 'u-buyer-9', 436000); await bid(d1, 'u-buyer-2', 440000)
 await bid(d2, 'u-buyer-9', 165000)
@@ -233,8 +246,9 @@ for (const o of orders) {
     await issueInvoice({ auth: { userId: 'u-fin-3', role: 'finance_admin' }, kind: 'buyer_invoice', doId: o.id, note: 'Demonstration invoice' })
   }
 }
+await pool.query(`UPDATE lots SET seller_decision = 'accepted' WHERE catalogue_id = 'cat-done-1'`)
 await pool.query(
-  `INSERT INTO commission_settlements (id, catalogue_id, seller_id, amount, mode, settled_at, reference, status) VALUES ('cs-demo-1', 'cat-done-1', ?, 36000, 'bank', ?, 'UTRCOMM20261201', 'submitted')`,
+  `INSERT INTO commission_settlements (id, catalogue_id, seller_id, amount, mode, settled_at, reference, status) VALUES ('cs-demo-1', 'cat-done-1', ?, 36000, 'transfer', ?, 'UTRCOMM20261201', 'recorded')`,
   [P, t(now - H)])
 
 /* ------------------------------ requirements (RFQ) ------------------------------ */

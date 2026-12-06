@@ -85,6 +85,10 @@ function TimeTravelModal({ open, onClose }: { open: boolean; onClose: () => void
 export function TimeTravelButton() {
   const [open, setOpen] = useState(false)
   const isShifted = useStore((s) => s.clockOffset !== 0)
+  const connected = useStore((s) => s.serverStatus === 'connected')
+  /* A browser-only clock means nothing once a server decides when auctions close
+     (FB-043): it would show countdowns the server does not share. */
+  if (connected) return null
   return (
     <>
       <button onClick={() => setOpen(true)} title="Time travel (testing)"

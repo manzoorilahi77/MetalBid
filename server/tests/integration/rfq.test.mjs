@@ -198,3 +198,17 @@ test('RFQ — the scheduler expires a requirement past its deadline and tells th
   assert.equal((await one('SELECT status FROM rfq_quotes')).status, 'rejected')
   assert.equal((await one(`SELECT COUNT(*) n FROM notifications WHERE user_id = ? AND title LIKE 'Requirement expired%'`, [BUYER.userId])).n, 1)
 })
+
+/* ---------------------------- terms acceptance (FB-041) ---------------------------- */
+import { acceptCatalogueTerms, termsAcceptedBy } from '../../src/api/terms.mjs'
+
+test('terms — acceptance is stored per buyer and catalogue, once, and comes back on the next load', async () => {
+  const cat = ids.catalogues.liveForward
+  await acceptCatalogueTerms({ auth: BUYER, catalogueId: cat })
+  await acceptCatalogueTerms({ auth: BUYER, catalogueId: cat })
+  assert.equal((await one('SELECT COUNT(*) n FROM terms_acceptances WHERE user_id = ? AND catalogue_id = ?', [BUYER.userId, cat])).n, 1)
+  assert.deepEqual(Object.keys(await termsAcceptedBy(BUYER.userId)), [cat])
+  assert.deepEqual(await termsAcceptedBy(BUYER2.userId), {})
+  await assert.rejects(() => acceptCatalogueTerms({ auth: SELLER, catalogueId: cat }), code('forbidden', 403))
+  await assert.rejects(() => acceptCatalogueTerms({ auth: BUYER, catalogueId: 'nope' }), code('not_found', 404))
+})
