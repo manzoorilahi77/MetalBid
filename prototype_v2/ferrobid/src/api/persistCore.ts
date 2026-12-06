@@ -49,6 +49,8 @@ const SERVER_CREATES = new Set(['bids'])
 const ROLE_READ_ONLY: Record<string, Set<string>> = {
   buyer: new Set(['lots', 'wallets']),
   seller: new Set(['wallets']),
+  /* The server moves forfeited EMD itself; the CEO never edits a wallet. */
+  ceo: new Set(['wallets']),
   guest: new Set(['*']), guest1: new Set(['*']), guest_buyer: new Set(['*']),
 }
 

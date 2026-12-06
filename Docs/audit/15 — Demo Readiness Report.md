@@ -56,3 +56,24 @@ None found in security, bidding integrity or financial correctness. Real-money c
 ## Readiness
 
 Ready for a guided client demonstration of the flows listed under "Verified working", run from the seeded local stack. Do not present the unverified items above as proven.
+
+## Final cleanup pass (2026-12-07)
+
+Fixed:
+- Sub-Admin seller verification no longer counts every verified account as a verified seller.
+- The buyer marketplace opens on Live when a sale is running, otherwise Upcoming.
+- The two top-level error boundaries now clear themselves when the address changes.
+- Finance and CEO screens show a loading panel until the first server answer, instead of flashing built-in sample figures.
+- Field inspection was refused by the server (HTTP 403, "Your role cannot change lots"), so a filed inspection never reached the database. A Field Executive may now move a lot on a catalogue assigned to them out of the inspection queue (status and report link only). Covered by a new test.
+- EMD forfeiture decided by the CEO was refused (the screen tried to write the buyer's wallet and standing). The server now applies the money movement in the same transaction as the decision: held amount released from the wallet, `emd_forfeit` ledger entry, hold marked forfeited, buyer put on the watchlist, audit row. Applied once. Covered by a new test.
+
+Checked as working (not bugs): "Back" on the first step of the seller KYC wizard is disabled by design; "Hide" in the page manager refuses with a message for pages a role must keep, for the live-auction route while a sale is live, and for the last visible page.
+
+New demonstration data (reseed with `ENV_FILE=.env.audit DEMO_MONEY=1 node scripts/seed-demo.mjs`):
+- Field Executive: catalogue AUC-2605 with two lots waiting for inspection (LOT-116, LOT-117).
+- Finance: a withdrawal request (₹1,00,000, Hubballi Cast & Foundry) and a weighment-shortfall refund (₹12,000, Ballari Re-Rolling Mills).
+- CEO: an EMD forfeiture (₹2,00,000) waiting for sign-off.
+
+Verified in the browser against the database: inspection filed and persisted; withdrawal reviewed and released; refund approved and credited with a ledger entry; forfeiture approved by the CEO with the wallet, hold, ledger, standing and approval rows all changed.
+
+Known limits, unchanged: photo capture in the inspection form is simulated (no camera or file); the payout window screen shows "closed" outside the configured hours but the demo release is still accepted; a CEO ban of a user is still not persisted by the server (CEO cannot edit users); footer company name and the CI file's development password are untouched pending the client.

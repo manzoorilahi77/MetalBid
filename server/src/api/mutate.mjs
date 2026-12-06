@@ -32,6 +32,32 @@ import { invalidateUser } from '../auth/middleware.mjs'
 
 const MAX_OPS = 2000
 
+/** An EMD forfeiture that has just been decided "applied" moves the money here, in
+ *  the same transaction, so it never depends on the deciding person's screen
+ *  writing the buyer's wallet (a CEO may not). The held amount stops being
+ *  locked, the ledger records it, and the buyer goes on the watchlist. Applied
+ *  once: the caller only reaches this on the change to 'applied'. */
+async function applyForfeitureMoney(conn, f) {
+  const amount = Number(f.amount)
+  if (!(amount > 0)) return
+  const [[wallet]] = await conn.query('SELECT emd_locked FROM wallets WHERE user_id = ? FOR UPDATE', [f.buyer_id])
+  if (!wallet) return
+  await conn.query('UPDATE wallets SET emd_locked = GREATEST(0, emd_locked - ?) WHERE user_id = ?', [amount, f.buyer_id])
+  await conn.query(
+    `INSERT INTO wallet_ledger (id, user_id, at, type, amount, ref, lot_id, catalogue_id, note, idempotency_key)
+     VALUES (?, ?, UTC_TIMESTAMP(3), 'emd_forfeit', ?, ?, ?, ?, ?, ?)`,
+    [`led-forfeit-${f.id}`.slice(0, 64), f.buyer_id, -amount, f.id, f.lot_id, f.catalogue_id,
+     `EMD forfeited — ${f.reason ?? ''}`.slice(0, 250), `forfeit:${f.id}`.slice(0, 96)])
+  await conn.query(
+    "UPDATE emd_holds SET status = 'forfeited', released_at = UTC_TIMESTAMP(3) WHERE buyer_id = ? AND lot_id = ? AND status = 'held'",
+    [f.buyer_id, f.lot_id])
+  await conn.query("UPDATE users SET standing = 'watchlist' WHERE id = ? AND standing = 'good'", [f.buyer_id])
+  await writeAudit(conn, {
+    actorId: f.decided_by ?? 'system', action: 'emd.forfeit', target: f.lot_id,
+    detail: `EMD of ${amount} forfeited — ${f.reason ?? ''}`, severity: 'critical',
+  })
+}
+
 /**
  * @param {Array}  ops
  * @param {object} [effects]  from authorizeOps: audit rows to write, token
@@ -90,7 +116,8 @@ export async function applyMutations(ops, effects = {}) {
       const where = Object.keys(p.keys).map((c) => `${c} = ?`).join(' AND ')
       const keyValues = Object.values(p.keys)
       const [[existing]] = await conn.query(
-        `SELECT 1 AS found FROM ${p.table} WHERE ${where} LIMIT 1`, keyValues)
+        `SELECT * FROM ${p.table} WHERE ${where} LIMIT 1 ${p.table === 'emd_forfeitures' ? 'FOR UPDATE' : ''}`, keyValues)
+      const forfeiting = p.table === 'emd_forfeitures' && p.columns.status === 'applied' && existing?.status !== 'applied'
 
       if (existing) {
         /* Key columns identified the row; they are not part of the update. */
@@ -108,6 +135,10 @@ export async function applyMutations(ops, effects = {}) {
           [cols.map((c) => p.columns[c])],
         )
         written += r.affectedRows
+      }
+      if (forfeiting) {
+        const [[saved]] = await conn.query('SELECT * FROM emd_forfeitures WHERE id = ?', [p.keys.id])
+        await applyForfeitureMoney(conn, saved)
       }
     }
     for (const userId of effects.bumpTokens ?? []) {

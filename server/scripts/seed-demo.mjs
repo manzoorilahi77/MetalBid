@@ -251,6 +251,28 @@ await pool.query(
   `INSERT INTO commission_settlements (id, catalogue_id, seller_id, amount, mode, settled_at, reference, status) VALUES ('cs-demo-1', 'cat-done-1', ?, 36000, 'transfer', ?, 'UTRCOMM20261201', 'recorded')`,
   [P, t(now - H)])
 
+/* ------------------------- field inspection, withdrawal, refund, forfeiture ------------------------- */
+/* Work for the Field Executive: a catalogue with two lots waiting for inspection. */
+await catalogue({ id: 'cat-inspect-1', code: 'AUC-2605', title: 'Peenya Fabrication Shop Clearance', seller: P, status: 'draft', starts: now + 7 * D, ends: now + 8 * D,
+  yard: 'Peenya Industrial Estate Yard', address: 'Plot 214, 2nd Stage, Peenya, Bengaluru 560058', region: 'Bengaluru, KA', desc: 'Fabrication shop clearance: sheet cut-offs and copper bus bar.' })
+await lot({ cat: 'cat-inspect-1', seller: P, metal: 'GI Sheet Cut-offs', grade: 'GI sheet', qty: 14, start: 31000, reserve: 32500, desc: 'Galvanised sheet cut-offs, bundled.', status: 'pending_inspection', ends: now + 8 * D })
+await lot({ cat: 'cat-inspect-1', seller: P, metal: 'Copper Bus Bar', category: 'non_ferrous', grade: 'Bus bar', qty: 2, start: 650000, inc: 2000, reserve: 670000, desc: 'Copper bus bar from a decommissioned panel.', status: 'pending_inspection', ends: now + 8 * D })
+
+/* Buyer money requests waiting on Finance and the CEO. */
+await pool.query(`INSERT INTO bank_accounts (id, user_id, bank_name, ifsc, account_holder_name, last4, account_number_masked, status, created_at)
+                  VALUES ('ba-demo-2', 'u-buyer-2', 'Karnataka Bank, Hubballi', 'KARB0000123', 'Hubballi Cast & Foundry', '4417', '••••4417', 'verified', ?)`, [t(now - 4 * D)])
+await pool.query(`INSERT INTO withdrawal_requests (id, user_id, amount, bank_account_id, status, reason, requested_at) VALUES ('wd-demo-1', 'u-buyer-2', 100000, 'ba-demo-2', 'requested', 'Surplus balance not needed for the next sale', ?)`, [t(now - 5 * H)])
+/* A withdrawal request takes its amount out of the wallet when it is made, as the buyer's screen does. */
+await pool.query(`UPDATE wallets SET balance = balance - 100000 WHERE user_id = 'u-buyer-2'`)
+await pool.query(`INSERT INTO wallet_ledger (id, user_id, at, type, amount, ref, note, idempotency_key) VALUES ('led-wd-demo-1', 'u-buyer-2', ?, 'withdraw', -100000, 'wd-demo-1', 'Withdrawal requested', 'seed-wd-demo-1')`, [t(now - 5 * H)])
+await pool.query(`INSERT INTO refund_requests (id, user_id, amount, source, reason, lot_id, catalogue_id, status, raised_by, raised_at)
+                  VALUES ('rf-demo-1', 'u-buyer-9', 12000, 'weighment_shortfall', 'Weighbridge slip showed 0.3 MT less than the lot quantity at the yard.', ?, 'cat-done-1', 'pending', 'u-exec-2', ?)`, [d2, t(now - 6 * H)])
+/* A winner who did not pay within the window: forfeiture above the CEO threshold waits for the CEO. */
+await pool.query(`INSERT INTO emd_forfeitures (id, buyer_id, lot_id, catalogue_id, amount, reason, status, raised_by, raised_at)
+                  VALUES ('ef-demo-1', 'u-buyer-9', ?, 'cat-done-1', 200000, 'Winning bidder did not pay within the 7-day window.', 'awaiting_ceo', 'u-fin-3', ?)`, [d2, t(now - 2 * H)])
+await pool.query(`INSERT INTO ceo_approvals (id, kind, ref_id, amount, summary, reason, requested_by, requested_at, status)
+                  VALUES ('ca-demo-ef1', 'emd_forfeiture', 'ef-demo-1', 200000, 'Forfeit EMD of Ballari Re-Rolling Mills', 'Winning bidder did not pay within the 7-day window.', 'u-fin-3', ?, 'pending')`, [t(now - 2 * H)])
+
 /* ------------------------------ requirements (RFQ) ------------------------------ */
 const buyerAuth = { userId: 'u-buyer-9', role: 'buyer' }
 const r1 = await rfq.createRfq({ auth: buyerAuth, body: { title: '100 MT HMS 1&2 scrap, delivered Ballari', metal: 'HMS 1&2', category: 'ferrous', quantity: 100, uom: 'MT', deliveryLocation: 'Ballari, Karnataka', targetRate: 35500, quoteWithinDays: 6, notes: 'Clean, no hollow sections. Weighbridge slip at loading.' } })

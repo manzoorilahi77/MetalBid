@@ -267,6 +267,14 @@ async function authorizeOne(ctx, original, i) {
   if (entity === 'auditEvents') return authorizeAudit(ctx, op, prior, kind)
   if (entity === 'notifications' && !staff) return authorizeCustomerNotification(ctx, op, prior, kind)
   if (entity === 'users' && !staff) return authorizeSelfProfile(ctx, op, prior, kind)
+  if (entity === 'lots' && auth.role === 'field_exec') return authorizeFieldLotUpdate(ctx, op, prior, kind)
+  /* Putting a buyer on the watchlist after an EMD forfeiture is done by the server
+     as part of the forfeiture itself. The Finance or CEO screen also sends it as a
+     user update, which they may not make: set it aside rather than refuse the batch. */
+  if (entity === 'users' && ['ceo', 'finance_admin'].includes(auth.role) && prior && row.standing === 'watchlist') {
+    effects.dropped.push({ entity: 'users', reason: 'server_applies_standing' })
+    return null
+  }
 
   /* --------------------------------- 2. role -------------------------------- */
 
@@ -620,6 +628,24 @@ const cleanNotification = (row) => ({
   at: new Date().toISOString(), read: false,
   href: typeof row.href === 'string' && /^\/[A-Za-z0-9/_\-.?=&#]*$/.test(row.href) ? row.href : null,
 })
+
+/** A field executive files an inspection, and filing it moves the lot out of the
+ *  inspection queue. That is the only change to a lot they may make: the status
+ *  and the link to their report, on a lot in a catalogue assigned to them. */
+const FIELD_OPEN_STATUSES = ['pending_inspection', 'flagged', 'rejected']
+const FIELD_RESULT_STATUSES = ['inspected', 'flagged', 'rejected']
+function authorizeFieldLotUpdate(ctx, op, prior, kind) {
+  const { auth, effects } = ctx
+  if (kind === 'delete' || !prior) throw deny('Your role cannot change lots')
+  if (!FIELD_OPEN_STATUSES.includes(prior.status)) {
+    throw locked('This lot is not waiting for inspection', 'lot_locked')
+  }
+  if (!FIELD_RESULT_STATUSES.includes(op.row.status)) {
+    throw deny('An inspection can only mark a lot inspected, flagged or rejected', 'forbidden')
+  }
+  effects.checks.push({ type: 'inspectorAssigned', row: { lotId: prior.id }, actor: auth.userId })
+  return { ...op, row: onlyFields(op.row, ['id', 'status', 'inspectionReportId']) }
+}
 
 function authorizeSelfProfile(ctx, op, prior, kind) {
   const { auth, effects } = ctx

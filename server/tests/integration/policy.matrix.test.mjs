@@ -454,6 +454,43 @@ test('FB-061 — a field executive files an inspection only for a catalogue assi
   await mutate(EXEC, [report('ir-3')]) // managers may file for any lot
 })
 
+test('Field inspection — filing a report moves the assigned lot out of the queue, and nothing else about the lot', async () => {
+  await pool.query("UPDATE lots SET status = 'pending_inspection', bid_count = 0 WHERE id = ?", [ids.lots.fwd])
+  const move = (row) => up('lots', { id: ids.lots.fwd, ...row })
+  await pool.query('UPDATE catalogues SET assigned_field_exec_id = ? WHERE id = ?', [ids.users.auctionManager, ids.catalogues.liveForward])
+  await assert.rejects(() => mutate(FIELD, [move({ status: 'inspected' })]), code('not_assigned', 403))
+  await pool.query('UPDATE catalogues SET assigned_field_exec_id = ? WHERE id = ?', [ids.users.fieldExec, ids.catalogues.liveForward])
+  await assert.rejects(() => mutate(FIELD, [move({ status: 'approved' })]), code('forbidden', 403))
+  await mutate(FIELD, [move({ status: 'inspected', reserveRate: 1, currentRate: 999999 })])
+  const after = await one('SELECT status, reserve_rate, current_rate FROM lots WHERE id = ?', [ids.lots.fwd])
+  assert.equal(after.status, 'inspected')
+  assert.notEqual(Number(after.reserve_rate), 1)
+  assert.notEqual(Number(after.current_rate), 999999)
+  await assert.rejects(() => mutate(FIELD, [move({ status: 'flagged' })]), code('lot_locked', 409))
+})
+
+test('EMD forfeiture — the CEO\'s decision moves the money on the server, once, whatever else the screen sends', async () => {
+  const buyer = ids.users.buyerRich
+  await pool.query("DELETE FROM emd_holds WHERE buyer_id = ? AND lot_id = ?", [buyer, ids.lots.fwd])
+  await pool.query("INSERT INTO emd_holds (id, buyer_id, lot_id, catalogue_id, amount, status, created_at) VALUES ('hold-ff', ?, ?, ?, 50000, 'held', ?)",
+    [buyer, ids.lots.fwd, ids.catalogues.liveForward, now()])
+  await pool.query('UPDATE wallets SET emd_locked = 50000 WHERE user_id = ?', [buyer])
+  await pool.query("UPDATE users SET standing = 'good' WHERE id = ?", [buyer])
+  await pool.query("INSERT INTO emd_forfeitures (id, buyer_id, lot_id, catalogue_id, amount, reason, status, raised_by, raised_at) VALUES ('ef-1', ?, ?, ?, 50000, 'Did not pay', 'awaiting_ceo', ?, ?)",
+    [buyer, ids.lots.fwd, ids.catalogues.liveForward, ids.users.finance, now()])
+  const decide = () => mutate(CEO, [
+    up('emdForfeitures', { id: 'ef-1', status: 'applied', decidedBy: ids.users.ceo, decidedAt: new Date().toISOString() }),
+    up('users', { id: buyer, standing: 'watchlist' }),
+  ])
+  await decide()
+  assert.equal(Number((await one('SELECT emd_locked FROM wallets WHERE user_id = ?', [buyer])).emd_locked), 0)
+  assert.equal((await one("SELECT status FROM emd_holds WHERE id = 'hold-ff'")).status, 'forfeited')
+  assert.equal((await one('SELECT standing FROM users WHERE id = ?', [buyer])).standing, 'watchlist')
+  assert.equal(Number((await one("SELECT COUNT(*) AS n FROM wallet_ledger WHERE type = 'emd_forfeit' AND ref = 'ef-1'")).n), 1)
+  await decide() // replaying the same decision does not take the money twice
+  assert.equal(Number((await one("SELECT COUNT(*) AS n FROM wallet_ledger WHERE type = 'emd_forfeit' AND ref = 'ef-1'")).n), 1)
+})
+
 /* ============================== FB-028 maker-checker ============================== */
 
 test('FB-028 — Finance cannot decide a large refund they raised; a different user can; small ones keep the single-user flow', async () => {
