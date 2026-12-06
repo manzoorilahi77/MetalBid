@@ -281,14 +281,20 @@ app.post('/api/bids', requireAuth, requireGoodStanding,
   }))
 
 app.post('/api/emd/fund', requireAuth, requireGoodStanding, route(async (req, res) => {
-  res.json(await fundEmd({ ...req.body, buyerId: req.auth.userId }))
+  res.json(await fundEmd({
+    ...req.body, buyerId: req.auth.userId,
+    idempotencyKey: req.get('idempotency-key') ?? req.body?.idempotencyKey ?? null,
+  }))
 }))
 
 /* Crediting a wallet is Finance's act, not the account holder's: a buyer who
    could call this could type themselves a balance. A deposit CLAIM is what a
    buyer files, and it goes through /api/mutate for Finance to verify. */
 app.post('/api/wallet/credit', requireRole('finance_admin', ADMIN_ROLES), route(async (req, res) => {
-  res.json(await creditWallet(req.body ?? {}))
+  res.json(await creditWallet({
+    ...(req.body ?? {}), actorId: req.auth.userId,
+    idempotencyKey: req.get('idempotency-key') ?? req.body?.idempotencyKey ?? null,
+  }))
 }))
 
 /* Persistence for everything else — the store's own result, whitelisted by

@@ -179,8 +179,19 @@ test('fundEmd — missing required fields throws a 400', async () => {
 
 /* ============================= creditWallet ================================ */
 
+/* FB-035 (intentional behaviour change, owner-approved scope): a credit now needs an
+   Idempotency-Key and, for a topup, an approved deposit claim. The rules themselves are
+   asserted in emd.ledger.test.mjs. */
+async function approvedClaimFor(userId, amount = 1_000) {
+  await pool.query(
+    `INSERT INTO deposit_claims (id, user_id, amount, utr, transfer_date, status, created_at)
+     VALUES (?, ?, ?, 'UTR-X', NOW(3), 'approved', NOW(3))`, [`dc-${userId}`, userId, amount])
+  return `dc-${userId}`
+}
+
 test('creditWallet — happy path: adds to the balance and records a ledger entry', async () => {
-  const res = await creditWallet({ userId: ids.users.buyerRich, amount: 500, type: 'topup', ref: 'test-ref' })
+  const claim = await approvedClaimFor(ids.users.buyerRich)
+  const res = await creditWallet({ userId: ids.users.buyerRich, amount: 500, type: 'topup', depositClaimId: claim, idempotencyKey: 'k-char-0001' })
   assert.equal(res.ok, true)
   assert.equal(res.wallet.balance, 100_500)
 
@@ -190,12 +201,12 @@ test('creditWallet — happy path: adds to the balance and records a ledger entr
 
 test('creditWallet — a user with no wallet row throws a 404', async () => {
   await assert.rejects(
-    () => creditWallet({ userId: ids.users.buyerNoWallet, amount: 500 }),
+    () => creditWallet({ userId: ids.users.buyerNoWallet, amount: 500, type: 'refund', ref: 'rf-1', idempotencyKey: 'k-char-0002' }),
     (err) => { assert.equal(err.status, 404); return true })
 })
 
 test('creditWallet — a non-positive amount throws a 400', async () => {
   await assert.rejects(
-    () => creditWallet({ userId: ids.users.buyerRich, amount: 0 }),
+    () => creditWallet({ userId: ids.users.buyerRich, amount: 0, idempotencyKey: 'k-char-0003' }),
     (err) => { assert.equal(err.status, 400); return true })
 })

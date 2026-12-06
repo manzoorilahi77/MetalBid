@@ -227,10 +227,28 @@ async function closeOneLot(lotId, config) {
     const [[cat]] = await conn.query(
       'SELECT id, code, title, seller_id FROM catalogues WHERE id = ? LIMIT 1', [lot.catalogue_id])
 
-    const h1 = lot.current_rate === null ? null : Number(lot.current_rate)
+    /* FB-001: eligibility is re-checked at award time, not only at bid time. A
+       leader whose account was suspended, or whose EMD hold was released after
+       they bid, does not win. The lot goes to the highest bid from someone who
+       is still eligible, and to nobody if there is no such bid. */
+    let h1 = lot.current_rate === null ? null : Number(lot.current_rate)
+    let leaderId = lot.leading_bidder_id
+    let displaced = null
+    if (h1 !== null && leaderId && !(await stillEligible(conn, leaderId, lot))) {
+      displaced = leaderId
+      const [candidates] = await conn.query(
+        `SELECT bidder_id, rate FROM bids WHERE lot_id = ? AND status = 'valid'
+          ORDER BY rate DESC, at ASC`, [lot.id])
+      leaderId = null
+      h1 = null
+      for (const c of candidates) {
+        if (c.bidder_id === displaced) continue
+        if (await stillEligible(conn, c.bidder_id, lot)) { leaderId = c.bidder_id; h1 = Number(c.rate); break }
+      }
+    }
     const reserve = Number(lot.reserve_rate)
     const status = h1 === null ? 'unsold' : h1 >= reserve ? 'sold' : 'sta'
-    const winnerId = status === 'sold' ? lot.leading_bidder_id : null
+    const winnerId = status === 'sold' ? leaderId : null
     const at = new Date()
 
     await conn.execute(
@@ -273,32 +291,50 @@ async function closeOneLot(lotId, config) {
     /* Everybody who funded EMD on this lot and did not win gets it back the
        moment the lot closes — the rule the store already holds, now enforced
        for every funder rather than only the one at a screen. */
-    const [funders] = await conn.query(
-      `SELECT buyer_id FROM selection_lots
-        WHERE lot_id = ? AND emd_funded = 1 ${winnerId ? 'AND buyer_id <> ?' : ''}
+    /* FB-003: only money that was really locked can be released. Each release is
+       driven by a 'held' emd_holds row and returns that row's own amount, with
+       one ledger row, so the scheduler can never credit a wallet for a hold that
+       does not exist. A bare emd_funded flag with no hold earns nothing. */
+    const [holds] = await conn.query(
+      `SELECT id, buyer_id, amount FROM emd_holds
+        WHERE lot_id = ? AND status = 'held' ${winnerId ? 'AND buyer_id <> ?' : ''}
         FOR UPDATE`,
       winnerId ? [lot.id, winnerId] : [lot.id])
 
-    const emd = Number(lot.pre_bid_emd)
-    for (const f of funders) {
+    for (const h of holds) {
+      const emd = Number(h.amount)
       /* Lock the wallet for the same reason fundEmd does: two releases landing
          together must not both read the same locked balance. */
-      await conn.query('SELECT user_id FROM wallets WHERE user_id = ? FOR UPDATE', [f.buyer_id])
+      await conn.query('SELECT user_id FROM wallets WHERE user_id = ? FOR UPDATE', [h.buyer_id])
+      const ledgerId = newId('led')
       await conn.execute(
         `UPDATE wallets
             SET balance = balance + ?, emd_locked = GREATEST(0, emd_locked - ?)
-          WHERE user_id = ?`, [emd, emd, f.buyer_id])
+          WHERE user_id = ?`, [emd, emd, h.buyer_id])
       await conn.execute(
-        `INSERT INTO wallet_ledger (id, user_id, at, type, amount, ref, lot_id, catalogue_id, note)
-         VALUES (?, ?, ?, 'emd_release', ?, ?, ?, ?, ?)`,
-        [newId('led'), f.buyer_id, toDbDateTime(at), emd,
+        `INSERT INTO wallet_ledger (id, user_id, at, type, amount, ref, lot_id, catalogue_id, note, idempotency_key)
+         VALUES (?, ?, ?, 'emd_release', ?, ?, ?, ?, ?, ?)`,
+        [ledgerId, h.buyer_id, toDbDateTime(at), emd,
          `EMDR-${lot.id.slice(-6).toUpperCase()}`, lot.id, cat.id,
-         `EMD auto-released — ${lot.lot_no} (${cat.code})`])
+         `EMD auto-released — ${lot.lot_no} (${cat.code})`, `release:${h.id}`])
       await conn.execute(
-        'UPDATE selection_lots SET emd_funded = 0 WHERE buyer_id = ? AND lot_id = ?',
-        [f.buyer_id, lot.id])
-      await notify(conn, f.buyer_id, 'wallet', `EMD released — ${lot.lot_no}`,
+        "UPDATE emd_holds SET status = 'released', release_ledger_id = ?, released_at = ? WHERE id = ?",
+        [ledgerId, toDbDateTime(at), h.id])
+      await notify(conn, h.buyer_id, 'wallet', `EMD released — ${lot.lot_no}`,
         `${inr(emd)} returned to your wallet (auction closed, not H1).`, '/buyer/wallet')
+    }
+    /* Any mirror flag no longer backed by a held hold is cleared, including
+       flags that never had one. */
+    await conn.execute(
+      `UPDATE selection_lots sl SET emd_funded = 0
+        WHERE sl.lot_id = ? AND sl.emd_funded = 1
+          AND NOT EXISTS (SELECT 1 FROM emd_holds h
+                           WHERE h.buyer_id = sl.buyer_id AND h.lot_id = sl.lot_id AND h.status = 'held')`,
+      [lot.id])
+    if (displaced) {
+      await notify(conn, displaced, 'bid', `Your bid on ${lot.lot_no} was not honoured`,
+        'Your account no longer met the bidding requirements when the lot closed, so the lot was not awarded to you.',
+        '/buyer/auction-status')
     }
 
     await conn.commit()
@@ -314,6 +350,22 @@ async function closeOneLot(lotId, config) {
   } finally {
     conn.release()
   }
+}
+
+/** FB-001: the bidding rules, re-applied at award time inside the close
+ *  transaction. Mirrors assertEligibleBidder in api/bidding.mjs. */
+async function stillEligible(conn, bidderId, lot) {
+  const [[u]] = await conn.query(
+    'SELECT role, status, standing, kyc_status FROM users WHERE id = ?', [bidderId])
+  if (!u || u.role !== 'buyer' || u.status !== 'active' || u.standing === 'defaulter'
+      || u.kyc_status !== 'verified') return false
+  if (Number(lot.pre_bid_emd) > 0) {
+    const [[hold]] = await conn.query(
+      "SELECT 1 AS ok FROM emd_holds WHERE buyer_id = ? AND lot_id = ? AND status = 'held' LIMIT 1",
+      [bidderId, lot.id])
+    if (!hold) return false
+  }
+  return true
 }
 
 async function closeDueCatalogues() {

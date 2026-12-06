@@ -26,6 +26,16 @@ export const ids = {
     subAdmin2: 'u-subadmin-2', // a second editor, for the review-required path
     ceo: 'u-ceo-1',
     buyerNoWallet: 'u-buyer-3', // no wallets row — for the "no wallet" branch
+    buyerNoKyc: 'u-buyer-4', // KYC never verified — may not bid
+    buyerDefaulter: 'u-buyer-5', // standing 'defaulter' — may not bid
+    buyerSuspended: 'u-buyer-6', // status 'suspended' — may not bid
+    buyerUnfunded: 'u-buyer-7', // verified, active, wallet money, but no EMD hold anywhere
+    buyerExempt: 'u-buyer-8', // verified, unfunded, holds an approved EMD exemption on the live catalogue
+    finance: 'u-fin-1',
+    fieldExec: 'u-field-1',
+    auctionManager: 'u-auction-1',
+    execManager: 'u-exec-1',
+    seller2: 'u-seller-2', // a second seller — owns nothing, for cross-owner policy tests
   },
   catalogues: {
     liveForward: 'cat-live-fwd',
@@ -64,7 +74,10 @@ export const ids = {
 
 const TABLES_IN_FK_ORDER = [
   // children first
-  'wallet_ledger', 'selection_lots', 'emd_exemption_requests', 'bids',
+  'emd_holds', 'wallet_ledger', 'selection_lots', 'emd_exemption_requests', 'bids',
+  'delivery_orders', 'notifications', 'audit_events', 'ceo_approvals', 'deposit_claims',
+  'withdrawal_requests', 'bank_accounts', 'disputes', 'emd_exemption_requests', 'invoices',
+  'app_settings', 'uploads',
   'cms_block_versions', 'content_change_log', 'cms_block', 'section_registry',
   'lots', 'catalogues', 'wallets', 'users',
 ]
@@ -84,14 +97,42 @@ async function seedUsers(now) {
     { id: ids.users.subAdmin2, name: 'Sub Admin Two', role: 'sub_admin' },
     { id: ids.users.ceo, name: 'The CEO', role: 'ceo' },
     { id: ids.users.buyerNoWallet, name: 'Walletless Buyer', role: 'buyer' },
+    { id: ids.users.buyerNoKyc, name: 'No KYC Buyer', role: 'buyer', kyc: 'none' },
+    { id: ids.users.buyerDefaulter, name: 'Defaulter Buyer', role: 'buyer', standing: 'defaulter' },
+    { id: ids.users.buyerSuspended, name: 'Suspended Buyer', role: 'buyer', status: 'suspended' },
+    { id: ids.users.buyerUnfunded, name: 'Unfunded Buyer', role: 'buyer' },
+    { id: ids.users.buyerExempt, name: 'Exempt Buyer', role: 'buyer' },
+    { id: ids.users.finance, name: 'Finance One', role: 'finance_admin' },
+    { id: ids.users.fieldExec, name: 'Field One', role: 'field_exec' },
+    { id: ids.users.auctionManager, name: 'Auction One', role: 'auction_manager' },
+    { id: ids.users.execManager, name: 'Exec One', role: 'exec_manager' },
+    { id: ids.users.seller2, name: 'Test Seller Two', role: 'seller' },
   ]
   for (const u of users) {
+    const kyc = u.kyc ?? (u.role === 'buyer' || u.role === 'seller' ? 'verified' : 'none')
     await pool.query(
-      `INSERT INTO users (id, name, role, status, standing, joined_at) VALUES (?, ?, ?, 'active', 'good', ?)`,
-      [u.id, u.name, u.role, toDbDateTime(now)])
+      `INSERT INTO users (id, name, role, status, standing, kyc_status, joined_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [u.id, u.name, u.role, u.status ?? 'active', u.standing ?? 'good', kyc, toDbDateTime(now)])
   }
   await pool.query('INSERT INTO wallets (user_id, balance, emd_locked) VALUES (?, 100000.00, 0.00)', [ids.users.buyerRich])
   await pool.query('INSERT INTO wallets (user_id, balance, emd_locked) VALUES (?, 1000.00, 0.00)', [ids.users.buyerPoor])
+  for (const id of [ids.users.buyerNoKyc, ids.users.buyerDefaulter, ids.users.buyerSuspended, ids.users.buyerUnfunded, ids.users.buyerExempt]) {
+    await pool.query('INSERT INTO wallets (user_id, balance, emd_locked) VALUES (?, 100000.00, 0.00)', [id])
+  }
+}
+
+/** A genuine EMD hold, as fundEmd would leave it (mirror flag + hold row). The
+ *  wallet is not debited here: these buyers are the fixtures' "already funded"
+ *  bidders, and tests that care about money use fundEmd itself. */
+export async function giveHold(buyerId, lotId, catalogueId, amount = 5_000) {
+  await pool.query(
+    'INSERT INTO selection_lots (buyer_id, catalogue_id, lot_id, emd_funded) VALUES (?, ?, ?, 1) ON DUPLICATE KEY UPDATE emd_funded = 1',
+    [buyerId, catalogueId, lotId])
+  await pool.query(
+    `INSERT INTO emd_holds (id, buyer_id, lot_id, catalogue_id, amount, status, note, created_at)
+     VALUES (?, ?, ?, ?, ?, 'held', 'fixture', ?)
+     ON DUPLICATE KEY UPDATE status = 'held', amount = VALUES(amount)`,
+    [`hold-${buyerId}-${lotId}`.slice(0, 64), buyerId, lotId, catalogueId, amount, toDbDateTime(Date.now())])
 }
 
 async function insertCatalogue(c) {
@@ -176,6 +217,10 @@ async function seedCatalogueAndLots(now) {
   await pool.query(
     'INSERT INTO selection_lots (buyer_id, catalogue_id, lot_id, emd_funded) VALUES (?, ?, ?, 1)',
     [ids.users.buyerRich, ids.catalogues.emdOpen, ids.lots.emdAlreadyFunded])
+  await pool.query(
+    `INSERT INTO emd_holds (id, buyer_id, lot_id, catalogue_id, amount, status, note, created_at)
+     VALUES ('hold-fixture-af', ?, ?, ?, 2000, 'held', 'fixture', ?)`,
+    [ids.users.buyerRich, ids.lots.emdAlreadyFunded, ids.catalogues.emdOpen, toDbDateTime(now)])
 
   await insertCatalogue({
     id: ids.catalogues.emdNotOpenStatus, type: 'forward', status: 'closed',
@@ -249,5 +294,19 @@ export async function resetDb() {
   await seedUsers(now)
   await seedCatalogueAndLots(now)
   await seedCms(now)
+  /* The standing bidders of the fixture set are funded on every biddable lot, so
+     the characterization tests keep exercising the bid rules rather than the
+     eligibility rules. Eligibility has its own suite. */
+  for (const buyer of [ids.users.buyerRich, ids.users.buyerPoor]) {
+    for (const lot of [ids.lots.fwd, ids.lots.fwdNearSnipe]) {
+      await giveHold(buyer, lot, ids.catalogues.liveForward)
+    }
+    await giveHold(buyer, ids.lots.tender, ids.catalogues.liveTender)
+  }
+  /* A buyer holding an approved exemption on the live catalogue may bid unfunded. */
+  await pool.query(
+    `INSERT INTO emd_exemption_requests (id, buyer_id, catalogue_id, status, created_at, decided_at, decided_by)
+     VALUES ('emdx-live', ?, ?, 'approved', ?, ?, ?)`,
+    [ids.users.buyerExempt, ids.catalogues.liveForward, toDbDateTime(now - DAY), toDbDateTime(now - DAY), ids.users.subAdmin])
   return { now }
 }

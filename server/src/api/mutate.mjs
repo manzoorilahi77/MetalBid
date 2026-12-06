@@ -119,27 +119,51 @@ export async function applyMutations(ops) {
    in the database, so they get their own handlers rather than a registry entry.
 --------------------------------------------------------------------------- */
 
-/** Wallet balances plus any ledger entries the client does not already have. */
+/** Finance's wallet write, reduced to what is safe (FB-003).
+ *
+ *  The client posts a whole wallet: absolute balances plus its ledger. Trusting
+ *  the absolutes lets any client-side bug or forged request set a balance, so
+ *  they are ignored. What is honoured is each ledger entry the database does not
+ *  already have, of a type Finance legitimately books by hand (topup, refund,
+ *  withdraw), applied once and as a delta. EMD locks and releases belong to
+ *  fundEmd and the scheduler and are never accepted from a client. A debit that
+ *  would take the balance below zero is refused. */
+const CLIENT_LEDGER_TYPES = new Set(['topup', 'refund', 'withdraw'])
+
 export async function saveWallet(wallet) {
+  const userId = wallet?.userId
+  if (typeof userId !== 'string' || !userId) {
+    throw Object.assign(new Error('userId is required'), { status: 400, code: 'invalid_request', expected: true })
+  }
   const conn = await pool.getConnection()
   await conn.beginTransaction()
   try {
-    await conn.query(
-      `INSERT INTO wallets (user_id, balance, emd_locked) VALUES (?, ?, ?)
-       ON DUPLICATE KEY UPDATE balance = VALUES(balance), emd_locked = VALUES(emd_locked)`,
-      [wallet.userId, wallet.balance ?? 0, wallet.emdLocked ?? 0],
-    )
+    const [[w]] = await conn.query('SELECT user_id FROM wallets WHERE user_id = ? FOR UPDATE', [userId])
+    if (!w) throw Object.assign(new Error('No wallet for this user'), { status: 404, expected: true })
+
+    let applied = 0
     for (const e of wallet.ledger ?? []) {
+      if (!CLIENT_LEDGER_TYPES.has(e?.type) || typeof e.id !== 'string' || !Number.isFinite(Number(e.amount))) continue
+      const amount = Number(e.amount)
+      if (amount === 0 || Math.abs(Math.round(amount * 100) - amount * 100) > 1e-6) continue
+      const [[known]] = await conn.query('SELECT 1 AS k FROM wallet_ledger WHERE id = ?', [e.id])
+      if (known) continue
+      const [moved] = await conn.query(
+        'UPDATE wallets SET balance = balance + ? WHERE user_id = ? AND balance + ? >= 0', [amount, userId, amount])
+      if (moved.affectedRows === 0) {
+        throw Object.assign(new Error('That entry would take the balance below zero'),
+          { status: 409, code: 'insufficient_balance', expected: true })
+      }
       await conn.query(
-        `INSERT INTO wallet_ledger (id, user_id, at, type, amount, ref, lot_id, catalogue_id, note)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE amount = VALUES(amount), note = VALUES(note)`,
-        [e.id, wallet.userId, new Date(e.at).toISOString().slice(0, 23).replace('T', ' '),
-         e.type, e.amount, e.ref ?? null, e.lotId ?? null, e.catalogueId ?? null, e.note ?? null],
-      )
+        `INSERT INTO wallet_ledger (id, user_id, at, type, amount, ref, lot_id, catalogue_id, note, idempotency_key)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [e.id, userId, new Date(e.at ?? Date.now()).toISOString().slice(0, 23).replace('T', ' '),
+         e.type, amount, e.ref ?? null, e.lotId ?? null, e.catalogueId ?? null, e.note ?? null,
+         `client:${e.id}`.slice(0, 96)])
+      applied += 1
     }
     await conn.commit()
-    return { ok: true, ledgerEntries: (wallet.ledger ?? []).length }
+    return { ok: true, ledgerEntries: applied }
   } catch (err) {
     await conn.rollback()
     throw err
@@ -152,19 +176,34 @@ export async function saveWallet(wallet) {
  *  Replace rather than merge: the client sends the whole selection, so a lot it
  *  omitted is a lot the buyer un-shortlisted. */
 export async function saveSelection(selection) {
-  const { buyerId, catalogueId, lotIds = [], emdFundedLotIds = [] } = selection
-  const funded = new Set(emdFundedLotIds)
-  const rows = [...new Set([...lotIds, ...funded])]
+  const { buyerId, catalogueId } = selection
+  const lotIds = Array.isArray(selection.lotIds) ? selection.lotIds.filter((x) => typeof x === 'string') : []
+  /* `emdFundedLotIds` from the client is deliberately ignored (FB-003): a lot is
+     funded only when emd_holds says so, and only fundEmd and the scheduler write
+     that. A client that lists a lot as funded gets a plain shortlist entry. */
 
   const conn = await pool.getConnection()
   await conn.beginTransaction()
   try {
+    const [heldRows] = await conn.query(
+      `SELECT lot_id FROM emd_holds WHERE buyer_id = ? AND catalogue_id = ? AND status = 'held' FOR UPDATE`,
+      [buyerId, catalogueId])
+    const held = new Set(heldRows.map((r) => r.lot_id))
+    const wanted = new Set(lotIds)
+    const dropped = [...held].filter((id) => !wanted.has(id))
+    if (dropped.length) {
+      throw Object.assign(
+        new Error('EMD is locked on a lot in this shortlist. It is returned when the lot closes, so it cannot be removed.'),
+        { status: 409, code: 'emd_locked', expected: true, lots: dropped })
+    }
+    const rows = [...wanted]
+
     await conn.query('DELETE FROM selection_lots WHERE buyer_id = ? AND catalogue_id = ?',
       [buyerId, catalogueId])
     if (rows.length) {
       await conn.query(
         'INSERT INTO selection_lots (buyer_id, catalogue_id, lot_id, emd_funded) VALUES ?',
-        [rows.map((lotId) => [buyerId, catalogueId, lotId, funded.has(lotId) ? 1 : 0])],
+        [rows.map((lotId) => [buyerId, catalogueId, lotId, held.has(lotId) ? 1 : 0])],
       )
     }
     await conn.commit()
