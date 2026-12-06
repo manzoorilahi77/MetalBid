@@ -465,7 +465,7 @@ function ProfileBody({ me }: { me: User }) {
         name={me.name}
         hue={me.avatarHue}
         headline={me.name}
-        sub={variant === 'trade' ? `${me.firm} · ${me.city}` : `${account.form.department} · ${account.form.baseLocation || me.city}`}
+        sub={variant === 'trade' ? [me.firm, me.city].filter(Boolean).join(' · ') : `${account.form.department} · ${account.form.baseLocation || me.city}`}
         meta={`Member since ${fmtDate(me.joinedAt)}`}
         badges={badgesFor(me, role, variant)}
         idLabel={cred.label}

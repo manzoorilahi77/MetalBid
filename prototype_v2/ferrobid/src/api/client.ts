@@ -264,6 +264,29 @@ export function apiDelete<T>(path: string): Promise<T> {
   return request<T>(path, { method: 'DELETE' })
 }
 
+/** Fetch a protected file with the session's token and hand it to the browser
+ *  as a download. A plain link cannot carry the Authorization header. */
+export async function apiDownload(path: string, filename: string): Promise<void> {
+  let res: Response
+  try {
+    res = await fetch(`${API_BASE}${path}`, { headers: await authHeaders() })
+  } catch {
+    throw new ApiError(`Cannot reach the API at ${API_BASE}`, 0)
+  }
+  if (!res.ok) {
+    const detail = await res.json().catch(() => null)
+    throw new ApiError(detail?.message ?? `The file could not be opened (${res.status})`, res.status, detail?.error)
+  }
+  const url = URL.createObjectURL(await res.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
+
 /**
  * Upload one file.
  *

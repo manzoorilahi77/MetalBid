@@ -189,7 +189,7 @@ export default function SubAdmins() {
               { key: 'manual', label: 'Set it myself' },
             ]} />
             {mode === 'manual' && (
-              <Field label="New password" hint="At least 8 characters, with a capital letter and a digit.">
+              <Field label="New password" hint="At least 12 characters. Longer is better; no composition rules.">
                 <Input className="num" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="Give it to them over a trusted channel" />
               </Field>
             )}

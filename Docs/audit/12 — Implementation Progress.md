@@ -122,3 +122,29 @@ Local MySQL instances (user processes, not services): the integration-test insta
 - `npx tsc -b`: clean. `npx vitest run`: 29 files; the only failures were the two timing/toast assertions in `tests/store/persist.test.ts`. Both were test-code faults (the toast dismisses itself after 4.2 s and the test checked after 60 s; the back-off jitter made the timing window random). Fixed by checking the toast immediately and pinning jitter. `persist.test.ts` now 12 of 12.
 - `npm run build`: passes.
 - Still unverified: the stopped subagent's UI and accessibility edits (review next), Playwright checks of FB-051/052/044/045/036/054.
+
+### 2026-12-06 — phase P5 (identity) implemented and verified
+
+Fixed and verified (server tests: 221 of 221 passing; frontend 464 passing; build and bundle check clean; real browser run against the local stack):
+
+- FB-007 registration with an e-mailed one-time code (`POST /api/auth/register`, `/verify-otp`, `/resend-otp`). Accounts are created `pending`, become `active` after the code; five wrong codes lock the challenge; duplicates of e-mail, mobile and GSTIN are refused; an unverified seller cannot list lots (`seller_not_verified`). The delivery provider is a seam (`server/src/notify/provider.mjs`): `console` in development, `memory` in tests, and `none` (registration closed, 503) in production until decision D7 picks a provider.
+- FB-038 forgot password and reset by e-mailed code (`/forgot`, `/recover`); change password calls the real endpoint; the break-glass account is not recoverable by e-mail.
+- FB-018 access tokens carry a session-family claim and stop working when the session is revoked; staff tokens live 5 minutes.
+- FB-023 a session flagged `must_change_password` can reach only password change, me, logout and refresh. The sign-in page shows a forced-change form, also after a reload.
+- FB-031 impersonation needs a stated reason (audit row, notification to the account holder), keeps its flag through refresh, cannot stack, and is refused on money routes and on money entities in `/api/mutate`.
+- FB-033 lockout is per (account, address) with stepped waits, never hard-locks staff, and treats unknown accounts identically; a per-address ceiling remains.
+- FB-073 unknown, suspended and locked paths do the same password work.
+- FB-009 GSTIN (shape, state code, check character), PAN and IFSC validation on both client and server; KYC submission requires GSTIN, matching PAN, three uploaded documents (GST, PAN, cheque) and a GSTIN not held by another pending or verified account; the wizard uploads real files and registers the bank account; the Sub-Admin review panel lists the documents and can open them.
+- FB-006 demo credentials moved to `src/store/demoAccess.ts`, compiled out unless `VITE_DEMO=1` (or the test runner); `npm run check:bundle` fails if the shared password, the break-glass pair or the demo panel text appear in a bundle. Confirmed both ways (production clean, demo build flagged). Rotating the passwords on any live system is not done and is not in scope for this branch work.
+
+New defects found during this phase (all fixed in the same change unless noted):
+
+- FB-074 a freshly registered account rendered the literal text "null" for its city on the buyer dashboard (pages now join only what exists; registration stores an empty city).
+- FB-075 the Sub-Admin seller-verification screen offered Verify and Reject but its review panel (details and documents) could not be opened, so a seller could be verified without anyone seeing a document. A Review button now opens it.
+- FB-076 password rules drifted: three screens told the user 8 characters while the server required 12. All now use the server rule (`src/lib/validators.ts`).
+
+Deviation to note: the paid subscription funnel (`Subscribe`, `Onboarding`) still shows a simulated payment (decision D9, FB-039). Its final step now creates a real pending account and hands off to the e-mail code screen instead of fabricating a local session.
+
+Browser evidence: `Docs/audit/testing/p5.mjs` (register, wrong code, right code, recovery) and `p5b.mjs` (seller KYC wizard with real uploads, Sub-Admin document view, impersonation with a reason, money route blocked, temporary password forcing a change). Both pass against the local audit stack.
+
+Counts now: fixed and verified 41 (31 earlier + FB-006, 007, 009, 018, 023, 031, 033, 038, 073 and the three new ones, FB-008/056/057/058/059 re-verified by the full suites); new defects recorded 3 (FB-074 to FB-076).

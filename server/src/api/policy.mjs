@@ -622,7 +622,7 @@ function authorizeSelfProfile(ctx, op, prior, kind) {
     if (panIssue) throw invalidField(panIssue, 'invalid_pan')
     allowed.gstin = gstin
     allowed.pan = pan
-    effects.checks.push({ type: 'kycDocuments', userId: auth.userId })
+    effects.checks.push({ type: 'kycDocuments', userId: auth.userId, gstin })
     allowed.kycStatus = 'pending'
     effects.audit.push({ actorId: auth.userId, action: 'kyc.submit', target: auth.userId,
       detail: 'KYC submitted for review', severity: 'info' })
@@ -677,6 +677,13 @@ export async function runChecks(conn, checks, effects) {
         `SELECT DISTINCT alt_text FROM uploads
           WHERE kind = 'kyc' AND entity_type = 'user' AND entity_id = ? AND uploaded_by = ? AND deleted_at IS NULL`,
         [c.userId, c.userId])
+      if (c.gstin) {
+        /* One GSTIN, one verified-or-pending firm: a second account cannot ride on it. */
+        const [[dup]] = await conn.query(
+          `SELECT id FROM users WHERE gstin = ? AND id <> ? AND kyc_status IN ('pending', 'verified') LIMIT 1`,
+          [c.gstin, c.userId])
+        if (dup) throw invalidField('That GSTIN is already registered to another account', 'gstin_in_use')
+      }
       const have = new Set(docs.map((d) => d.alt_text))
       const missing = KYC_DOCUMENTS.filter((k) => !have.has(k))
       if (missing.length) {

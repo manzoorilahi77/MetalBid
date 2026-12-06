@@ -178,7 +178,7 @@ export function useWorkBoard(): WorkItem[] {
       ...users.filter((u) => u.kycStatus === 'pending').map<Raw>((u) => ({
         id: `wq-kyc-${u.id}`, kind: 'kyc',
         title: `Verify seller — ${u.firm}`,
-        sub: `${u.name} · ${u.city}`,
+        sub: [u.name, u.city].filter(Boolean).join(' · '),
         href: '/sub/seller-verification', dueH: 24, mine: true, user: u,
       })),
       ...disputes.filter((d) => d.status !== 'resolved').map<Raw>((d) => ({

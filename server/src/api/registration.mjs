@@ -122,10 +122,10 @@ export async function register(input) {
     } else {
       await conn.execute(
         `INSERT INTO users (id, name, firm, phone, email, login_email, role, status, kyc_status, seller_verified,
-                            standing, gstin, pan, avatar_hue, bidder_id, joined_at,
+                            standing, city, gstin, pan, avatar_hue, bidder_id, joined_at,
                             password_hash, password_set_at, must_change_password, token_version)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 'none', 0, 'good', ?, ?, ?, ?, ?, ?, ?, 0, 1)`,
-        [userId, name, firm, phone, email, email, role, gstin, pan, randomInt(0, 360),
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 'none', 0, 'good', '', ?, ?, ?, ?, ?, ?, ?, 0, 1)`,
+        [userId, name, firm ?? '', phone, email, email, role, gstin, pan, randomInt(0, 360),
          `FB${randomInt(100_000, 1_000_000)}`, toDbDateTime(now), passwordHash, toDbDateTime(now)])
     }
     await conn.execute(

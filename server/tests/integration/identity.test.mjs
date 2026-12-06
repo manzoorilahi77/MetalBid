@@ -639,3 +639,11 @@ test('FB-009 — a payout account with a malformed IFSC is refused', async () =>
   await applyMutations(ops, effects)
   assert.equal((await one('SELECT ifsc FROM bank_accounts WHERE id = ?', ['ba-ifsc'])).ifsc, 'HDFC0001234')
 })
+
+test('FB-009 — a GSTIN already pending or verified on another account is refused at KYC submission', async () => {
+  await pool.query("UPDATE users SET kyc_status = 'none' WHERE id = ?", [ids.users.buyerPoor])
+  await pool.query("UPDATE users SET gstin = '27AAPFU0939F1ZV', kyc_status = 'verified' WHERE id = ?", [ids.users.buyerRich])
+  await addKycDocs(ids.users.buyerPoor)
+  await assert.rejects(
+    () => submitKyc(ids.users.buyerPoor, 'buyer', { gstin: '27AAPFU0939F1ZV' }), code('gstin_in_use', 400))
+})

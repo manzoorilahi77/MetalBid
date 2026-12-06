@@ -364,7 +364,7 @@ export default function Dashboard() {
     <Page>
       <PageHeader
         title={<>Namaste, {me.name.split(' ')[0]}{me.bidderId && <Chip tone="steel" className="num ml-2 align-middle text-xs">{me.bidderId}</Chip>}</>}
-        sub={`${me.firm} · ${me.city}. Here's where your money and bids stand right now.`}
+        sub={`${[me.firm, me.city].filter(Boolean).join(' · ')}${me.firm || me.city ? '. ' : ''}Here's where your money and bids stand right now.`}
         actions={<Link to="/buyermarketplace"><Button variant="steel">Browse auctions</Button></Link>}
       />
 

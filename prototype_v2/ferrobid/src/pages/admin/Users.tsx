@@ -395,7 +395,7 @@ export default function Users() {
                 { key: 'auto', label: 'Generate' }, { key: 'manual', label: 'Set by hand' },
               ]} />
               {resetMode === 'manual' && (
-                <Input className="num h-9 w-56" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="8+ chars, a capital and a digit" />
+                <Input className="num h-9 w-56" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="12+ characters" />
               )}
               <Button variant="ghost" className={cx('ml-auto', managedStatus === 'active' ? 'text-danger' : 'text-success')}
                 onClick={() => {

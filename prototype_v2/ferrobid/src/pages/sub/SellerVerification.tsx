@@ -10,7 +10,7 @@
    the seller is shown it word for word, because "resubmit" without saying what
    was wrong just produces the same documents again.
 --------------------------------------------------------------------------- */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BadgeCheck, FileText, ShieldCheck, ShieldX } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
@@ -20,6 +20,7 @@ import {
 import { useStore } from '../../store/store'
 import { fmtDate, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { apiGet, apiDownload, ApiError } from '../../api/client'
 import type { User } from '../../types'
 
 type Tab = 'pending' | 'verified' | 'rejected'
@@ -61,6 +62,20 @@ export default function SellerVerification() {
   const [reason, setReason] = useState(REJECTION_REASONS[0])
   const [note, setNote] = useState('')
   const [docs, setDocs] = useState<string[]>([])
+  /* The documents the applicant uploaded (FB-009), read from the server. */
+  const [files, setFiles] = useState<{ id: string; kind: string; filename: string; altText: string | null; bytes: number }[] | null>(null)
+  const [filesError, setFilesError] = useState('')
+  const openId = open?.id
+  useEffect(() => {
+    setFiles(null); setFilesError('')
+    if (!openId) return
+    let live = true
+    apiGet<typeof files & object>(`/api/uploads?entityType=user&entityId=${encodeURIComponent(openId)}`)
+      .then((rows) => { if (live) setFiles((rows ?? []).filter((r) => r.kind === 'kyc')) })
+      .catch((err) => { if (live) setFilesError(err instanceof ApiError ? err.message : 'Could not load documents') })
+    return () => { live = false }
+  }, [openId])
+  const DOC_LABEL: Record<string, string> = { gst: 'GST certificate', pan: 'PAN card', cheque: 'Cancelled cheque' }
 
   const pending = users.filter((u) => u.kycStatus === 'pending')
   const verified = users.filter((u) => u.kycStatus === 'verified')
@@ -195,6 +210,9 @@ export default function SellerVerification() {
 
                   {tab === 'pending' ? (
                     <div className="flex gap-2">
+                      {/* The review panel (details and the uploaded documents) had no way in:
+                          Verify was one click with the documents never shown. */}
+                      <Button variant="secondary" size="sm" onClick={() => openFor(u, 'decide')}>Review</Button>
                       <Button variant="ghost" size="sm" onClick={() => openFor(u, 'docs')}>
                         <FileText size={13} /> Ask for a doc
                       </Button>
@@ -302,6 +320,26 @@ export default function SellerVerification() {
                   <div className="num font-semibold mt-0.5">{v}</div>
                 </div>
               ))}
+            </div>
+            <div>
+              <div className="text-xs text-ink-faint uppercase tracking-wider font-semibold mb-1.5">Documents uploaded</div>
+              {filesError ? <p role="alert" className="text-sm text-danger">{filesError}</p>
+                : files === null ? <p className="text-sm text-ink-muted">Loading…</p>
+                : files.length === 0 ? <p className="text-sm text-warning font-semibold">Nothing uploaded yet.</p>
+                : (
+                  <ul className="space-y-1.5">
+                    {files.map((f) => (
+                      <li key={f.id} className="flex items-center justify-between gap-3 card bg-surface-2 p-2.5 text-sm">
+                        <span className="min-w-0 truncate"><b>{DOC_LABEL[f.altText ?? ''] ?? f.altText ?? 'Document'}</b> · {f.filename}</span>
+                        <Button size="sm" variant="secondary"
+                          onClick={() => void apiDownload(`/api/uploads/${f.id}`, f.filename)
+                            .catch((err) => pushToast({ kind: 'danger', title: 'Could not open the file', body: err instanceof Error ? err.message : undefined }))}>
+                          Open
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setMode('reject')}>Reject</Button>

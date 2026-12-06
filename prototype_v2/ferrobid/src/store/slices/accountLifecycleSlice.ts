@@ -1,5 +1,6 @@
 import { uid } from '../../lib/format'
 import { apiPost, ApiError } from '../../api/client'
+import { passwordProblem } from '../../lib/validators'
 import { planCreateSubAdmin, planSetAccountStatus } from '../../application/accountLifecycle'
 import { planUpdateUserDetails } from '../../application/accountDetails'
 import { checkAuth } from '../../application/authorization'
@@ -58,8 +59,9 @@ export const createAccountLifecycleSlice = (
     }
     const manual = (manualPassword ?? '').trim()
     if (mode === 'manual') {
-      if (manual.length < 8) return { ok: false, error: 'A password set by hand needs at least 8 characters' }
-      if (!/[A-Z]/.test(manual) || !/[0-9]/.test(manual)) return { ok: false, error: 'Include at least one capital letter and one digit' }
+      /* The server's rule, so a refusal here matches what it would say (FB-038). */
+      const weak = passwordProblem(manual, { email: user.email, name: user.name })
+      if (weak) return { ok: false, error: weak }
     }
 
     /* The server sets the real scrypt hash — see issueTemporaryPassword in
