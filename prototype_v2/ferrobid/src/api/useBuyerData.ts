@@ -42,6 +42,7 @@ interface BuyerPayload {
   selections: BuyerLotSelection[]
   bids: Bid[]
   autoBids: AutoBidSetting[]
+  termsAccepted?: Record<string, string>
   emdExemptionRequests: EmdExemptionRequest[]
   deliveryOrders: DeliveryOrder[]
   termsSets: TermsSet[]
@@ -107,6 +108,7 @@ export function useBuyerData(): BuyerDataState {
             watchlist: replaceOwned(s.watchlist, d.watchlist, (w) => w.buyerId === buyerId),
             selections: replaceOwned(s.selections, d.selections, (x) => x.buyerId === buyerId),
             autoBids: replaceOwned(s.autoBids, d.autoBids, (a) => a.buyerId === buyerId),
+            termsAccepted: { ...s.termsAccepted, ...(d.termsAccepted ?? {}) },
             deliveryOrders: replaceOwned(s.deliveryOrders, d.deliveryOrders, (o) => o.buyerId === buyerId),
             emdExemptionRequests: replaceOwned(
               s.emdExemptionRequests, d.emdExemptionRequests, (e) => e.buyerId === buyerId),

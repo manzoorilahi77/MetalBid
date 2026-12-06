@@ -18,6 +18,7 @@
      authentication in front of it.
 --------------------------------------------------------------------------- */
 import { query } from '../db.mjs'
+import { termsAcceptedBy } from './terms.mjs'
 import {
   CATALOGUE_COLUMNS, DELIVERY_ORDER_COLUMNS, LOT_COLUMNS, TERMS_SET_COLUMNS,
   USER_COLUMNS, USER_COLUMNS_FULL,
@@ -155,6 +156,7 @@ export async function getBuyerData(buyerId) {
       bidderId: b.bidder_id === buyerId ? buyerId : rivalToken(b.lot_id, b.bidder_id),
       rate: num(b.rate), at: iso(b.at), type: b.type, status: b.status,
     })),
+    termsAccepted: await termsAcceptedBy(buyerId),
     autoBids: autoBids.map((a) => ({
       buyerId, lotId: a.lot_id, maxRate: num(a.max_rate), active: !!a.active,
     })),

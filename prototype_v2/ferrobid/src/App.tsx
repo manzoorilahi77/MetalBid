@@ -468,6 +468,7 @@ export default function App() {
               <Route path="/buyer/bid-now/:catalogueId" element={<BidNowLots />} />
               <Route path="/buyer/bids" element={<BuyerBids />} />
               <Route path="/buyer/auction-status" element={<AuctionStatus />} />
+              <Route path="/buyer/rfq" element={<BuyerRfq />} />
               <Route path="/buyer/wallet" element={<Wallet />} />
               <Route path="/buyer/kyc" element={<BecomeSeller />} />
             </Route>
@@ -482,6 +483,7 @@ export default function App() {
               <Route path="/seller/create-lot" element={<CreateLot />} />
               <Route path="/seller/lots" element={<MyLots />} />
               <Route path="/seller/monitor" element={<LiveMonitor />} />
+              <Route path="/seller/rfq" element={<SellerRfq />} />
               <Route path="/seller/reports" element={<SellerReports />} />
               <Route path="/seller/settlement" element={<SellerSettlement />} />
             </Route>
@@ -500,6 +502,7 @@ export default function App() {
             <Route element={<ExecLayout />}>
               <Route path="/exec" element={<Pipeline />} />
               <Route path="/exec/approvals" element={<LotApproval />} />
+              <Route path="/exec/rfqs" element={<StaffRfq />} />
               <Route path="/exec/catalogue-builder" element={<CatalogueBuilder />} />
               <Route path="/exec/settlement" element={<Settlement />} />
               <Route path="/exec/logistics" element={<Logistics />} />
@@ -627,10 +630,7 @@ export default function App() {
             <Route element={<SubAdminLayout />}>
               <Route path="/sub/seller-verification" element={<SellerVerification />} />
               <Route path="/sub/inbox" element={<Inbox />} />
-              <Route path="/buyer/rfq" element={<BuyerRfq />} />
-              <Route path="/seller/rfq" element={<SellerRfq />} />
               <Route path="/sub/rfqs" element={<StaffRfq />} />
-              <Route path="/exec/rfqs" element={<StaffRfq />} />
               <Route path="/admin/compliance" element={<Compliance />} />
               <Route path="/admin/tax-rules" element={<TaxRules />} />
               <Route path="/sub/field-executives" element={<FieldExecutives />} />

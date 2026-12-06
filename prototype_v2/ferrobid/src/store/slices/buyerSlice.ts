@@ -1,3 +1,4 @@
+import { apiPost } from '../../api/client'
 import { uid, inr } from '../../lib/format'
 import { emdWindowClosed, emdWindowNotOpen, totalEmdRequired } from '../../lib/emd'
 import { planRequestWithdrawal, planCancelWithdrawal } from '../../application/withdrawal'
@@ -162,6 +163,9 @@ export const createBuyerSlice = (
     const cat = s.catalogues.find((c) => c.id === catalogueId)
     const ts = s.termsSets.find((t) => t.id === cat?.termsSetId)
     set((st) => ({ termsAccepted: { ...st.termsAccepted, [catalogueId]: ts?.version ?? 'v1' } }))
+    /* Recorded on the server, so it survives a reload (FB-041). Fire and forget:
+       the server re-checks eligibility at every bid anyway. */
+    void apiPost('/api/terms/accept', { catalogueId }).catch(() => {})
   },
 
   bookInspectionSlot: (catalogueId, date, window, persons) => {

@@ -44,6 +44,7 @@ import { settleForOps } from './api/autobid.mjs'
 import * as taxRules from './api/taxRules.mjs'
 import * as inbox from './api/inbox.mjs'
 import * as rfq from './api/rfq.mjs'
+import { acceptCatalogueTerms } from './api/terms.mjs'
 import * as compliance from './api/compliance.mjs'
 import { simulateTopUp, demoMoneyEnabled } from './api/demoMoney.mjs'
 import * as cms from './api/cms.mjs'
@@ -421,6 +422,10 @@ app.get('/api/grievances/track', public_,
 app.get('/api/public/contact', public_, route(async (_req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=60')
   res.json(await compliance.getPublicContact())
+}))
+
+app.post('/api/terms/accept', requireRole('buyer'), refuseWhenImpersonated, route(async (req, res) => {
+  res.json(await acceptCatalogueTerms({ auth: req.auth, catalogueId: req.body?.catalogueId, ip: clientIp(req), userAgent: req.headers['user-agent'] }))
 }))
 
 /* ---- buyer requirements (RFQ) ---- */

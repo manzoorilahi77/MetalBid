@@ -148,14 +148,15 @@ export const USER_COLUMNS_FULL =
 
 export function toUser(u) {
   return {
-    id: u.id, name: u.name, firm: u.firm, role: u.role, city: u.city,
+    /* Text columns that are NULL become '' so a form field never receives null. */
+    id: u.id, name: u.name, firm: u.firm ?? '', role: u.role, city: u.city ?? '',
     avatarHue: u.avatar_hue, bidderId: u.bidder_id,
     /* Only present when USER_COLUMNS_FULL was selected — same device as
        reserve_rate on toLot, so a public query cannot leak a profile. */
     ...('kyc_status' in u ? {
-      phone: u.phone, email: u.email, kycStatus: u.kyc_status,
+      phone: u.phone ?? '', email: u.email ?? '', kycStatus: u.kyc_status,
       sellerVerified: !!u.seller_verified, standing: u.standing,
-      gstin: u.gstin, joinedAt: iso(u.joined_at),
+      gstin: u.gstin ?? '', joinedAt: iso(u.joined_at),
     } : {}),
   }
 }

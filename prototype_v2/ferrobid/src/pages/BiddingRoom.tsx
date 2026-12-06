@@ -475,7 +475,7 @@ export default function BiddingRoom() {
         <div className="px-4 py-3 border-t border-line bg-surface-2 text-[11px] text-ink-faint">
           {view === 'mine'
             ? 'Your full bid trail on this lot, including any bids voided by Control Tower.'
-            : "Rival identities are masked. Simulated competitors are bidding on live lots — expect action near the close."}
+            : "Rival identities are masked."}
         </div>
       </div>
     )
