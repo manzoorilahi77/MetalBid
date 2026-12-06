@@ -1,8 +1,8 @@
-﻿/* Operation Manager â€” lot pipeline as a horizontal Kanban board.
+/* Operation Manager — lot pipeline as a horizontal Kanban board.
 
    Six columns from pending inspection through to resolved, plus an attention
    column for anything flagged or rejected. The board decides lots; it no longer
-   publishes catalogues â€” that moved to Auction schedule, which is the only
+   publishes catalogues — that moved to Auction schedule, which is the only
    screen with the buyer preview and the CEO value threshold on it. */
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -26,7 +26,7 @@ const COLS: { key: ColKey; title: string; match: (l: Lot) => boolean; amber?: bo
 
 const CARD_CAP = 8
 
-/* w-72 column + gap-4 â€” one press of an arrow lands the next column flush. */
+/* w-72 column + gap-4 — one press of an arrow lands the next column flush. */
 const COL_STEP = 288 + 16
 
 export default function Pipeline() {
@@ -60,7 +60,7 @@ export default function Pipeline() {
     }
     sync()
     el.addEventListener('scroll', sync, { passive: true })
-    // The scroller's own box never changes when columns fill up â€” watch the
+    // The scroller's own box never changes when columns fill up — watch the
     // track inside it, which is what actually grows.
     const ro = new ResizeObserver(sync)
     ro.observe(el)
@@ -76,7 +76,7 @@ export default function Pipeline() {
     switch (col) {
       case 'pending':
         // Bypass is the only decision available before a yard visit, and it
-        // needs a typed reason â€” so the board hands off to the approval desk
+        // needs a typed reason — so the board hands off to the approval desk
         // rather than offering a one-click skip from a Kanban card.
         return l.knownSeller ? (
           <Link to="/exec/approvals" className="block">
@@ -105,7 +105,7 @@ export default function Pipeline() {
       case 'approved':
         // Under the catalogue-before-inspection lifecycle, a lot only reaches
         // 'approved' after already being catalogued (or via waiver on an
-        // already-catalogue-eligible lot) â€” there's nothing actionable here.
+        // already-catalogue-eligible lot) — there's nothing actionable here.
         return null
       case 'live':
         return l.catalogueId ? (
@@ -137,7 +137,7 @@ export default function Pipeline() {
       {draftCatalogues.length > 0 && (
         <div className="mb-6 space-y-2">
           <div className="text-xs font-semibold uppercase tracking-wider text-ink-faint">
-            Private catalogues â€” not visible to any buyer or seller
+            Private catalogues — not visible to any buyer or seller
           </div>
           {draftCatalogues.map((c) => {
             const catLots = lots.filter((l) => l.catalogueId === c.id)
@@ -153,12 +153,12 @@ export default function Pipeline() {
                     {ready && <Chip tone="success">Ready for market</Chip>}
                   </div>
                   <div className="text-xs text-ink-muted mt-0.5">
-                    Assigned to {exec?.name ?? 'unassigned'} Â· <span className="num">{resolved}/{catLots.length}</span> lots decided
+                    Assigned to {exec?.name ?? 'unassigned'} · <span className="num">{resolved}/{catLots.length}</span> lots decided
                   </div>
                 </div>
                 {/* Publish deliberately does not live here any more. It is one
                     press on Auction schedule, where the buyer preview, the
-                    schedule and the CEO value threshold all sit together â€”
+                    schedule and the CEO value threshold all sit together —
                     publishing from a pipeline board skipped every one of them. */}
                 <Link to="/auction/schedule">
                   <Button size="sm" variant={ready ? 'success' : 'secondary'}>
@@ -202,7 +202,7 @@ export default function Pipeline() {
 
       <div className="relative">
         {/* Fades sit above the board and only on the side that still has
-            columns behind it â€” a cut-off card edge under a fade is the cue
+            columns behind it — a cut-off card edge under a fade is the cue
             that the row keeps going. */}
         <div aria-hidden className={cx('pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-canvas to-transparent transition-opacity duration-200',
           edge.left ? 'opacity-100' : 'opacity-0')} />
@@ -233,7 +233,7 @@ export default function Pipeline() {
                           <span className="num text-xs font-bold text-ink">{l.lotNo}</span>
                           <div className="flex items-center gap-1">
                             {/* The bypass marker travels with the lot everywhere it
-                                appears â€” Ops, Auction and Finance all see it. */}
+                                appears — Ops, Auction and Finance all see it. */}
                             {l.inspectionWaived && (
                               <span title={l.waivedReason ?? 'Accepted without a yard visit'}>
                                 <Chip tone="warning"><ShieldOff size={10} /> Bypassed</Chip>
@@ -242,9 +242,9 @@ export default function Pipeline() {
                             <StatusChip status={l.status} />
                           </div>
                         </div>
-                        <div className="text-sm font-semibold leading-tight">{l.grade} <span className="text-ink-muted font-normal">Â· {l.metal}</span></div>
+                        <div className="text-sm font-semibold leading-tight">{l.grade} <span className="text-ink-muted font-normal">· {l.metal}</span></div>
                         <div className="text-xs text-ink-muted">
-                          <span className="num">{num(l.indicativeQty)} {l.uom}</span> Â· {l.yard}
+                          <span className="num">{num(l.indicativeQty)} {l.uom}</span> · {l.yard}
                         </div>
                         {m != null && (
                           <div className="text-xs text-ink-faint">Measured <span className="num text-ink-muted">{num(m)} {l.uom}</span> on inspection</div>
