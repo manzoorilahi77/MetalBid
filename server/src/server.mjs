@@ -43,6 +43,7 @@ import * as invoices from './api/invoices.mjs'
 import { settleForOps } from './api/autobid.mjs'
 import * as taxRules from './api/taxRules.mjs'
 import * as inbox from './api/inbox.mjs'
+import * as rfq from './api/rfq.mjs'
 import * as compliance from './api/compliance.mjs'
 import { simulateTopUp, demoMoneyEnabled } from './api/demoMoney.mjs'
 import * as cms from './api/cms.mjs'
@@ -420,6 +421,25 @@ app.get('/api/grievances/track', public_,
 app.get('/api/public/contact', public_, route(async (_req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=60')
   res.json(await compliance.getPublicContact())
+}))
+
+/* ---- buyer requirements (RFQ) ---- */
+const RFQ_ANY = requireRole('buyer', 'seller', ...rfq.RFQ_STAFF)
+app.get('/api/rfqs', RFQ_ANY, route(async (req, res) => { res.json(await rfq.listRfqs({ auth: req.auth })) }))
+app.post('/api/rfqs', requireRole('buyer'), refuseWhenImpersonated, route(async (req, res) => {
+  res.status(201).json(await rfq.createRfq({ auth: req.auth, body: req.body }))
+}))
+app.post('/api/rfqs/:id/quotes', requireRole('seller'), refuseWhenImpersonated, route(async (req, res) => {
+  res.status(201).json(await rfq.submitQuote({ auth: req.auth, rfqId: req.params.id, body: req.body }))
+}))
+app.delete('/api/rfqs/:id/quotes', requireRole('seller'), refuseWhenImpersonated, route(async (req, res) => {
+  res.json(await rfq.withdrawQuote({ auth: req.auth, rfqId: req.params.id }))
+}))
+app.post('/api/rfqs/:id/accept', requireRole('buyer'), refuseWhenImpersonated, route(async (req, res) => {
+  res.json(await rfq.acceptQuote({ auth: req.auth, rfqId: req.params.id, quoteId: req.body?.quoteId }))
+}))
+app.post('/api/rfqs/:id/close', RFQ_ANY, refuseWhenImpersonated, route(async (req, res) => {
+  res.json(await rfq.closeRfq({ auth: req.auth, rfqId: req.params.id, reason: req.body?.reason }))
 }))
 
 /* ---- staff inbox ---- */

@@ -40,6 +40,7 @@ import { newId } from '../auth/tokens.mjs'
 import { pruneSessions } from '../auth/sessions.mjs'
 import { pruneLoginAttempts } from '../api/auth.mjs'
 import { computeTax, resolveRates, stateOfGstin } from '../api/tax.mjs'
+import { expireRfqs } from '../api/rfq.mjs'
 import { publish } from '../realtime/bus.mjs'
 
 const LOCK_NAME = 'ferrobid:scheduler'
@@ -84,6 +85,7 @@ export async function tick() {
     result.lotsClosed = await run('close_lots', closeDueLots)
     result.cataloguesClosed = await run('close_catalogues', closeDueCatalogues)
     result.paymentsOverdue = await run('flag_overdue_payments', flagOverduePayments)
+    result.rfqsExpired = await run('expire_rfqs', () => expireRfqs())
     result.pruned = await run('prune', prune)
     return result
   } catch (err) {

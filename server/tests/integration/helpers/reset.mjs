@@ -75,7 +75,7 @@ export const ids = {
 
 const TABLES_IN_FK_ORDER = [
   // children first
-  'invoice_sequences', 'tax_rules', 'commission_settlements', 'otp_challenges', 'terms_acceptances', 'sessions', 'enquiries', 'grievances', 'grievance_updates', 'retention_policies', 'data_requests', 'login_attempts', 'password_resets',
+  'invoice_sequences', 'tax_rules', 'commission_settlements', 'otp_challenges', 'terms_acceptances', 'rfq_quotes', 'rfqs', 'sessions', 'enquiries', 'grievances', 'grievance_updates', 'retention_policies', 'data_requests', 'login_attempts', 'password_resets',
   'emd_holds', 'wallet_ledger', 'selection_lots', 'emd_exemption_requests', 'bids',
   'delivery_orders', 'notifications', 'audit_events', 'ceo_approvals', 'deposit_claims',
   'withdrawal_requests', 'bank_accounts', 'disputes', 'emd_exemption_requests', 'invoices',

@@ -46,6 +46,7 @@ import AuctionStatus from './pages/buyer/AuctionStatus'
 import Wallet from './pages/buyer/Wallet'
 import BecomeSeller from './pages/buyer/BecomeSeller'
 import Inbox from './pages/sub/Inbox'
+import { BuyerRfq, SellerRfq, StaffRfq } from './pages/rfq/Rfq'
 import Compliance from './pages/admin/Compliance'
 import TaxRules from './pages/admin/TaxRules'
 
@@ -626,6 +627,10 @@ export default function App() {
             <Route element={<SubAdminLayout />}>
               <Route path="/sub/seller-verification" element={<SellerVerification />} />
               <Route path="/sub/inbox" element={<Inbox />} />
+              <Route path="/buyer/rfq" element={<BuyerRfq />} />
+              <Route path="/seller/rfq" element={<SellerRfq />} />
+              <Route path="/sub/rfqs" element={<StaffRfq />} />
+              <Route path="/exec/rfqs" element={<StaffRfq />} />
               <Route path="/admin/compliance" element={<Compliance />} />
               <Route path="/admin/tax-rules" element={<TaxRules />} />
               <Route path="/sub/field-executives" element={<FieldExecutives />} />

@@ -90,6 +90,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: '/buyer/shortlist', label: 'EMD & payments', subLabel: 'EMD for shortlisted catalogues', in: ['sub'] },
     { to: '/buyer/bids', label: 'My bids', subLabel: 'Bid results', in: ['sub'] },
     { to: '/buyer/auction-status', label: 'Auction status', in: ['sub'] },
+    { to: '/buyer/rfq', label: 'My requirements', subLabel: 'Requirements & quotes', in: ['sub'] },
     { to: '/noticeboard', label: 'Noticeboard', in: ['top'] },
     { to: '/buyer/wallet', label: 'Wallet & ledger', in: ['sub'] },
     // Raising a ticket was reachable from the wallet and from nowhere else, so
@@ -106,6 +107,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: '/seller/create-lot', label: 'Create lot', in: ['sub'] },
     { to: '/seller/lots', label: 'My lots', subLabel: 'My lots & batches', in: ['sub'] },
     { to: '/seller/monitor', label: 'Live monitor', in: ['sub'] },
+    { to: '/seller/rfq', label: 'Buyer requirements', in: ['sub'] },
     { to: '/seller/settlement', label: 'Settlement', subLabel: 'Agree price & pay commission', in: ['sub'] },
     { to: '/seller/reports', label: 'Results & reports', in: ['sub'] },
     { to: '/disputes', label: 'Support', subLabel: 'Support & disputes', in: ['sub'] },
@@ -244,6 +246,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: '/sub/approvals', label: 'Approvals', subLabel: 'Approvals — all roles', in: ['sub'], category: 'Ops desk' },
     { to: '/sub/seller-verification', label: 'Seller verification', in: ['sub'], category: 'Ops desk' },
     { to: '/sub/inbox', label: 'Enquiries & grievances', in: ['sub'], category: 'Ops desk' },
+    { to: '/sub/rfqs', label: 'Buyer requirements', in: ['sub'], category: 'Ops desk' },
     { to: '/sub/field-executives', label: 'Field executives', in: ['sub'], category: 'Ops desk' },
     { to: '/admin/users', label: 'User accounts', subLabel: 'User accounts · password reset', in: ['sub'], category: 'Ops desk' },
     /* — one lot's whole journey, in the Operation Manager's order and then the
