@@ -67,7 +67,7 @@ cd ../prototype_v2/ferrobid && VITE_DEMO=1 npm run dev         # one-click role 
 
 ```bash
 # web app (prototype_v2/ferrobid)
-npx tsc -b                 # type check
+npm run typecheck          # type check the app (tsc -b) and the tests (tsconfig.test.json)
 npm run build              # production build
 npm test                   # vitest
 npm run check:bundle       # no demo credentials in dist/
@@ -76,6 +76,14 @@ npm run check:bundle       # no demo credentials in dist/
 npm run test:integration
 node scripts/smoke-auth.mjs --url http://localhost:4000   # live security checklist against a running API
 ```
+
+### Database safety guard
+
+The migration, seed and test-reset scripts check where they are about to write before their first query (`server/src/db/guard.mjs`):
+
+* a database on this machine (`DB_HOST` localhost, 127.0.0.1 or ::1) is allowed;
+* any other host is refused unless you confirm its exact name in the shell, for example `FERROBID_REMOTE_DB_CONFIRM=<DB_NAME> npm run db:migrate` (a file cannot confirm on your behalf);
+* scripts that wipe tables or load demonstration data (`db:seed`, `seed-demo.mjs`, `db:seed-auth`, `db:seed-cms -- --reset`, the integration-test reset) only ever run against a local database and never with `NODE_ENV=production`, whatever is confirmed.
 
 ## Environment configuration
 

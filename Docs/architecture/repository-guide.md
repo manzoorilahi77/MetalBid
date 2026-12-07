@@ -51,30 +51,30 @@ MetalBid/
 │   │   ├── repository-guide.md
 │   │   └── session-tokens.md
 │   ├── audit/
-│   │   ├── 01 — Executive Summary.md
-│   │   ├── 02 — Application Inventory.md
-│   │   ├── 03 — Test Cases and Results.xlsx
-│   │   ├── 04 — Complete Defect Report.md
-│   │   ├── 05 — Missing Features and Business Requirements.md
-│   │   ├── 06 — Cross-Role Workflow Audit.md
-│   │   ├── 07 — Security and Production Readiness.md
-│   │   ├── 08 — AI Implementation Master Plan.md
-│   │   ├── 09 — Client Demonstration Plan.md
-│   │   ├── 10 — Audit Progress.md
-│   │   ├── 11 — Client Decisions D1-D10.md
-│   │   ├── 12 — Implementation Progress.md
-│   │   ├── 13 — Decision Register and Production Activation.md
-│   │   ├── 14 — Stage 1 Plan and Stage 2 Tracker.md
-│   │   ├── 15 — Demo Readiness Report.md
-│   │   ├── 16 — Code Review Readiness.md
+│   │   ├── 01 \342\200\224 Executive Summary.md
+│   │   ├── 02 \342\200\224 Application Inventory.md
+│   │   ├── 03 \342\200\224 Test Cases and Results.xlsx
+│   │   ├── 04 \342\200\224 Complete Defect Report.md
+│   │   ├── 05 \342\200\224 Missing Features and Business Requirements.md
+│   │   ├── 06 \342\200\224 Cross-Role Workflow Audit.md
+│   │   ├── 07 \342\200\224 Security and Production Readiness.md
+│   │   ├── 08 \342\200\224 AI Implementation Master Plan.md
+│   │   ├── 09 \342\200\224 Client Demonstration Plan.md
+│   │   ├── 10 \342\200\224 Audit Progress.md
+│   │   ├── 11 \342\200\224 Client Decisions D1-D10.md
+│   │   ├── 12 \342\200\224 Implementation Progress.md
+│   │   ├── 13 \342\200\224 Decision Register and Production Activation.md
+│   │   ├── 14 \342\200\224 Stage 1 Plan and Stage 2 Tracker.md
+│   │   ├── 15 \342\200\224 Demo Readiness Report.md
+│   │   ├── 16 \342\200\224 Code Review Readiness.md
 │   │   ├── findings-raw.md
 │   │   ├── README.md
 │   │   ├── appendices/
-│   │   │   ├── A — Backend Source Audit and Fix Specs.md
-│   │   │   ├── B — Frontend Source Audit and Fix Specs.md
-│   │   │   ├── C — India Karnataka Compliance Research.md
-│   │   │   ├── D — Second Pass Verification.md
-│   │   │   └── E — Defects FB-020 to FB-067.md
+│   │   │   ├── A \342\200\224 Backend Source Audit and Fix Specs.md
+│   │   │   ├── B \342\200\224 Frontend Source Audit and Fix Specs.md
+│   │   │   ├── C \342\200\224 India Karnataka Compliance Research.md
+│   │   │   ├── D \342\200\224 Second Pass Verification.md
+│   │   │   └── E \342\200\224 Defects FB-020 to FB-067.md
 │   │   └── testing/
 │   │       ├── axe.mjs
 │   │       ├── chk.mjs
@@ -729,6 +729,7 @@ MetalBid/
     │   ├── config/
     │   │   └── env.mjs
     │   ├── db/
+    │   │   ├── guard.mjs
     │   │   └── pool.mjs
     │   ├── finance/
     │   │   ├── demoMoney.mjs
@@ -789,6 +790,7 @@ MetalBid/
             ├── bidding.eligibility.test.mjs
             ├── bidding.policy.test.mjs
             ├── cms.characterization.test.mjs
+            ├── db.guard.test.mjs
             ├── emd.ledger.test.mjs
             ├── errors.test.mjs
             ├── hydration.test.mjs
@@ -821,7 +823,7 @@ MetalBid/
 | `server/src/` | API source, one folder per responsibility: `routes/` (HTTP endpoints), `auth/`, `security/`, `persistence/` (generic write path and permissions), `auction/`, `finance/`, `readmodels/` (data sent to each role), `services/`, `cms/`, `jobs/` (auction clock), `realtime/`, `notify/`, `http/`, `db/`, `config/`, `lib/` | See section C |
 | `server/migrations/` | SQL files `001` to `020` that build the database step by step | Applied in order by `npm run db:migrate`; never edited after they are applied |
 | `server/scripts/` | Database and operations tools: migrate, seed (fixture, CMS, development passwords, demonstration data), connection and pool checks, and the security smoke test | Run by hand or by CI |
-| `server/tests/integration/` | `node:test` tests that call the real API code against a disposable MySQL database | `npm run test:integration`; 337 tests |
+| `server/tests/integration/` | `node:test` tests that call the real API code against a disposable MySQL database | `npm run test:integration`; 347 tests |
 | `Docs/` | All project documentation | `architecture/` (how it works today), `specs/` (approved screens and roles), `audit/` (audit, decisions and readiness reports, with the scripts used), `history/` (superseded material) |
 
 The database itself is not a folder in the repository: its structure is the migrations, its starting data comes from `server/scripts/seed*.mjs`, and its connection settings come from `server/.env` (see `server/.env.example`). Demonstration data (`scripts/seed-demo.mjs`, `DEMO_MONEY=1`, `VITE_DEMO=1`) is kept apart from production settings: the API refuses simulated money when `NODE_ENV=production`, and `npm run check:bundle` fails a build that carries the demonstration sign-in panel or password. `seed-demo.mjs` has no guard of its own; it is documented as local-only and must only be pointed at a throwaway database with `ENV_FILE`.
@@ -868,11 +870,11 @@ Build, install and type-check settings, plus the two human-written guides for th
 | `README.md` | How to run, build and test; environment variables; a map of the source folders. | Developer guide | npm scripts |
 | `index.html` | The single HTML page; loads Google fonts and starts `src/main.tsx`. | App entry | `src/main.tsx` |
 | `package-lock.json` | Exact versions of every installed library, so installs are repeatable. | Install | npm |
-| `package.json` | App name, npm scripts (dev, build, test, mock data, bundle check) and library list. | Build / tooling | React 19, Vite, Zustand, vitest |
+| `package.json` | App name, npm scripts (dev, build, test, `typecheck` for app and tests, mock data, bundle check) and library list. | Build / tooling | React 19, Vite, Zustand, vitest |
 | `tsconfig.json` | Top-level TypeScript file; points to the app and node configs only. | Type-checking | `tsconfig.app.json`, `tsconfig.node.json` |
 | `tsconfig.app.json` | Strict TypeScript rules for everything in `src/` (unused code is an error). | Type-checking | TypeScript |
 | `tsconfig.node.json` | TypeScript rules for `vite.config.ts` only. | Type-checking | Node types |
-| `tsconfig.test.json` | TypeScript rules covering `src` and `tests`; no other file refers to it. | Type-checking (tests) | TypeScript |
+| `tsconfig.test.json` | TypeScript rules covering `src` and `tests`; used by `npm run typecheck` / `typecheck:tests` so the tests are type-checked too (kept out of `npm run build`, which CI runs). | Type-checking (tests) | TypeScript |
 | `vite.config.ts` | Vite build setup: relative base path, React and Tailwind plugins. | Build | `@vitejs/plugin-react`, `@tailwindcss/vite` |
 | `vitest.config.ts` | Test runner setup: forces local seed data on, runs test files one at a time, 30s timeout. | Testing | `tests/setup.ts` |
 
@@ -942,7 +944,7 @@ The "business rules" layer: each file holds planning functions that check who ma
 | `accountDetails.ts` | Plan for an admin correcting a user's own account details. | User administration | `authorization.ts` |
 | `accountLifecycle.ts` | Plans for creating a Sub Admin account and changing an account's status. | User administration | `authorization.ts` |
 | `announcements.ts` | Plan for sending a platform or auction notice. | Noticeboard | `authorization.ts` |
-| `authorization.ts` | One shared table and checker for "is this role allowed" rules used across the plans. | Access control | `types` |
+| `authorization.ts` | One shared table and checker for "is this role allowed" rules used across the plans. Takes `FINANCE_ROLES` (who may move money) from `store/constants.ts`. | Access control | `types`, `store/constants` |
 | `buyerRegistration.ts` | Plans for seller KYC application, bank account, deposit claim and EMD-exemption request. | Buyer onboarding | `store/constants.ts` |
 | `catalogue.ts` | Plans for publishing a draft catalogue, assigning inspectors and publishing. | Catalogue pipeline | `lib/emd`, `lib/money` |
 | `ceoApprovals.ts` | Plans for the CEO sign-off queue: request, ask, delegate and decide. | CEO approvals | `authorization.ts` |
@@ -987,7 +989,7 @@ Reusable screen parts shared by many pages: the basic UI kit, entry gates, route
 | `ImpersonationBanner.tsx` | Permanent bar shown while an admin is signed in as another user. | Support / admin | `api/auth` |
 | `InspectionPhotos.tsx` | Shows the photos a field executive uploaded for a lot, for Operations to open. | Field inspection | `api/inspectionPhotos` |
 | `MarketInsights.tsx` | Dashboard block with price benchmarks, clearing index, regional demand and momentum charts. | Super Admin dashboard | `recharts`, `@svg-maps/india` |
-| `RequireRole.tsx` | Route guards: blocks pages for signed-out visitors or the wrong role; also lists role groups. | Access control | `store`, router |
+| `RequireRole.tsx` | Route guards: blocks pages for signed-out visitors or the wrong role; also lists the route role groups, including `FINANCE_DESK_ROLES` (who may open the Finance pages). | Access control | `store`, router |
 | `TimeTravelModal.tsx` | QA-only dialog to move the app clock forward or back to test countdowns and closing. | Testing aid | `store/slices/engineSlice` |
 | `domain.tsx` | Shared catalogue card and category tile used on Home, Browse and role pages. | Catalogue display | `store/store`, `lib/emd`, `data/*` |
 | `ui.tsx` | The main UI kit: buttons, chips, modals, tabs, form fields, toasts, countdown, plus mock payment/OTP dialogs. | Shared UI | `store/store`, `lucide-react` |
@@ -1031,7 +1033,7 @@ The app's in-memory database and all its actions (about 127), built with Zustand
 | `internal.ts` | Shared store helpers for bidding, wallet and EMD moves, notification fan-out and structural undo snapshots. | Store support | `constants.ts`, `application/authorization` |
 | `seed.ts` | Loads the mock JSON and shifts all times to "now"; returns empty data in a normal browser. | Offline / test data | `data/mock/*.json` |
 | `store.ts` | The composition root: creates the store from all slices, and exports selectors such as bid ladders and menu builders. | Whole store | `slices/*`, `seed.ts`, `types.ts` |
-| `types.ts` | The store's `State` type: every data field and action signature. | Store contract | `types/index.ts` |
+| `types.ts` | The store's `State` type: every data field and action signature (`upsertMasterYard` takes an optional `id`: none means a new yard). | Store contract | `types/index.ts` |
 
 #### prototype_v2/ferrobid/src/store/slices/
 
@@ -1656,19 +1658,19 @@ Numbered SQL files that build and evolve the MySQL schema. `scripts/migrate.mjs`
 
 #### server/scripts/
 
-Command-line tools run by hand, not part of the running API: migrate, seed data, set passwords, check the connection and smoke-test security.
+Command-line tools run by hand, not part of the running API: migrate, seed data, set passwords, check the connection and smoke-test security. Every script that writes calls `src/db/guard.mjs` before its first query: a local database is allowed, a remote one needs `FERROBID_REMOTE_DB_CONFIRM=<DB_NAME>` in the shell, and scripts that wipe or load demo data are local-only and refuse `NODE_ENV=production`.
 
 | File | Purpose | Feature / module | Important dependencies |
 |---|---|---|---|
-| `migrate.mjs` | Applies `migrations/*.sql` in order and records each in `_migrations`; refuses empty migrations. | Database setup | `db/pool`, `lib/time` |
+| `migrate.mjs` | Applies `migrations/*.sql` in order and records each in `_migrations`; refuses empty migrations. Remote databases need the name confirmed. | Database setup | `db/pool`, `db/guard`, `lib/time` |
 | `test-connection.mjs` | Opens a connection with `.env` and prints server version and table count. | Database diagnostics | mysql2, `.env` (own parser) |
 | `pool-check.mjs` | Read-only burst of queries to show how many shared-server connections the pool uses. | Database diagnostics | `db/pool`, `lib/time` |
-| `seed.mjs` | Loads the database from the frontend store dump (`seed-data/store-dump.json`); wipes tables. | Seeding | `lib/time`, `db/pool` (dynamic import) |
+| `seed.mjs` | Loads the database from the frontend store dump (`seed-data/store-dump.json`); wipes tables. Local, non-production databases only. | Seeding | `lib/time`, `db/guard`, `db/pool` (dynamic import) |
 | `make-clean-dump.mjs` | Builds `clean-dump.json`: eleven accounts and reference data only, no transactions. | Seeding / test data | `seed-data/store-dump.json` |
-| `seed-demo.mjs` | Builds a believable demo marketplace through the app's own functions; local database only. | Demo data | `auction/bidding`, `jobs/scheduler`, `finance/invoices`, `services/rfq` |
-| `seed-cms.mjs` | Seeds `section_registry` and opening CMS blocks; idempotent, with `--check` and `--reset`. | CMS seeding | `cms/inventory`, `auth/tokens` |
-| `reseed-page-registry.mjs` | Refreshes only the `page_registry` table from the store dump; supports `--dry-run`. | Navigation registry | `seed-data/store-dump.json` |
-| `set-password.mjs` | Lists accounts, sets or generates passwords, seeds dev logins (refuses production). | Authentication admin | `auth/password`, `config/env` |
+| `seed-demo.mjs` | Builds a believable demo marketplace through the app's own functions; local, non-production database only. | Demo data | `db/guard`, `auction/bidding`, `jobs/scheduler`, `finance/invoices`, `services/rfq` |
+| `seed-cms.mjs` | Seeds `section_registry` and opening CMS blocks; idempotent, with `--check` and `--reset` (`--reset` is local-only). | CMS seeding | `db/guard`, `cms/inventory`, `auth/tokens` |
+| `reseed-page-registry.mjs` | Refreshes only the `page_registry` table from the store dump; supports `--dry-run`. Remote databases need the name confirmed. | Navigation registry | `db/guard`, `seed-data/store-dump.json` |
+| `set-password.mjs` | Lists accounts, sets or generates passwords (remote needs the name confirmed), seeds dev logins (local-only, refuses production). | Authentication admin | `auth/password`, `db/guard`, `config/env` |
 | `smoke-auth.mjs` | Hand-run checklist against a live server proving the pre-009 security holes are closed. | Auth smoke test | running API, seeded accounts |
 
 #### server/src/
@@ -1690,10 +1692,11 @@ Reads environment settings once at startup.
 
 #### server/src/db/
 
-The single MySQL connection pool and transaction helper.
+The single MySQL connection pool and transaction helper, and the guard that keeps scripts and tests away from remote, shared and production databases.
 
 | File | Purpose | Feature / module | Important dependencies |
 |---|---|---|---|
+| `guard.mjs` | Checks the configured database before a script or test writes: local is allowed; remote needs `FERROBID_REMOTE_DB_CONFIRM=<DB_NAME>` in the shell; wipe/demo scripts are local-only and refuse production. Not used by the running API. | Database safety | `config/env` |
 | `pool.mjs` | Creates the small (8-connection) mysql2 pool; exports `pool`, `query`, `transaction`, `closePool`. | Database access | mysql2, `config/env` |
 
 #### server/src/http/
@@ -1858,7 +1861,8 @@ Integration tests that run real functions against a disposable local MySQL (`.en
 | File | Purpose | Feature / module | Important dependencies |
 |---|---|---|---|
 | `setup.env.mjs` | Preload: points the process at `.env.test` and uses the in-memory message outbox. | Test setup | `config/env` |
-| `helpers/reset.mjs` | Wipes tables and reloads fixed-id fixture data before each test. | Test fixtures | `db/pool` |
+| `helpers/reset.mjs` | Wipes tables and reloads fixed-id fixture data before each test; refuses to load unless the test database is local and not production. | Test fixtures | `db/pool`, `db/guard` |
+| `db.guard.test.mjs` | The database guard's rules, and the real migrate/seed scripts stopping before they connect to a (deliberately unresolvable) remote host (10 tests). | Database safety | `db/guard`, `scripts/*` |
 | `bidding.characterization.test.mjs` | Records current `placeBid`, `fundEmd`, `creditWallet` behaviour (22 tests). | Bidding | `auction/bidding` |
 | `bidding.eligibility.test.mjs` | Who may bid and what a valid rate is (17 tests). | Bidding eligibility | `auction/bidding` |
 | `bidding.policy.test.mjs` | Bid jump limits, leader re-bid, server auto-bid, notice before bidding (28 tests). | Bidding policy | `auction/bidding`, `autobid` |
@@ -2125,6 +2129,7 @@ Paths below are relative to the repository root. "Web app" means `prototype_v2/f
 3. All SQL goes through the single connection pool in `db/pool.mjs` (mysql2, no ORM, parameterised queries). Settings come from `config/env.mjs`, which reads `server/.env` (or the file named by `ENV_FILE`).
 4. The generic write path: `routes/persistence.routes.mjs` → `persistence/entities.mjs` (which tables and columns may be written at all) → `persistence/policy.mjs#authorizeOps` (which role may make this change, and is the transition legal) → `persistence/mutate.mjs#applyMutations` (one transaction, then the side effects). Server-authored audit entries and notifications are written with `lib/records.mjs`.
 5. The schema is created by `server/migrations/001…020` applied with `npm run db:migrate` (`scripts/migrate.mjs`, which records each file in a `_migrations` table so re-running does nothing).
+6. Scripts and tests that write to the database first pass `db/guard.mjs`. A database on this machine is allowed. Any other host is refused unless the person running the script types the database name in the shell (`FERROBID_REMOTE_DB_CONFIRM=<DB_NAME>`), which is how a real deployment runs its migrations. Scripts that wipe tables or load demonstration data, and the integration-test reset, refuse any host but this machine and refuse `NODE_ENV=production`. The running API does not use the guard.
 
 ### D3. Sign-in and sessions
 
@@ -2137,6 +2142,7 @@ Paths below are relative to the repository root. "Web app" means `prototype_v2/f
 ### D4. Roles and permissions
 
 1. The roles are defined in `auth/roles.mjs` (API) and mirrored in `src/types/index.ts` and `src/components/RequireRole.tsx` (web app: `ADMIN_ROLES`, `CEO_ROLES`, …).
+   Two finance lists exist on purpose because they answer different questions. `FINANCE_DESK_ROLES` in `RequireRole.tsx` (Finance Admin, CEO, Sub Admin, Super Admin) says who may *open* the Finance pages and matches the API's guard on `GET /api/finance`. `FINANCE_ROLES` in `src/store/constants.ts` (Finance Admin, Super Admin) says who may *move money* (verify a deposit, process a withdrawal or refund, issue an invoice) and is the only copy; `src/application/authorization.ts` imports it.
 2. In the web app, `RequireRole` wraps each role's routes in `App.tsx`, and `src/layout/nav.ts` decides which menu items a role sees. This only controls what is shown.
 3. The API is the real control: route guards in `routes/*.routes.mjs`, the per-entity, per-role rules in `persistence/policy.mjs`, and checks inside services (for example `finance/invoices.mjs` and `services/uploads.mjs` check the caller's role and ownership). The tested permission matrix is `server/tests/integration/policy.matrix.test.mjs`.
 4. Administrators manage roles and page access through `src/pages/admin/Roles.tsx`, `PageManager.tsx` and `SubAdmins.tsx`, backed by the `role_registry` and `page_registry` tables.
@@ -2207,6 +2213,24 @@ All imports, the test that imports the finance helpers, and the documentation li
 * Two `.impeccable/` folders (root, web app) held one settings file and caches. They are now one ignored folder at the root.
 * `.claude/` (personal AI-assistant settings) stays local and ignored. `CLAUDE.md` stays tracked: it holds the project's rules for AI-assisted refactoring, which every contributor using an assistant should follow.
 
+### Development tooling: what was kept or removed, and why
+
+| Tool or file | Decision | Reason |
+|---|---|---|
+| `.github/workflows/ci.yml`, `deploy-pages.yml` | Kept, unchanged | Shared project automation; changing them is outside this branch's remit |
+| `CLAUDE.md` | Kept, tracked | Project-specific rules for AI-assisted changes (what must never change, test-first method); useful to any contributor who uses an assistant |
+| `.claude/` | Kept locally, ignored | One developer's assistant settings and permissions; not needed by anyone else and recreated by the tool |
+| `.gstack/` (three copies) | Removed, ignored | Only browser-automation logs; regenerated on use; not needed to build, run or test |
+| `.impeccable/` (two copies) and its tracked `config.json` | One local copy at the root, ignored; removed from Git | Personal design-review tool settings and caches; the tool finds its settings at the root |
+| `Docs/audit/testing/*.mjs` | Kept, tracked | Evidence behind the audit reports, which cite the scripts by name; documented as audit tooling, not part of the app |
+| `prototype_v2/ferrobid/scripts/` (mock generators, store dump, persistence check, bundle check) | Kept | The store dump feeds the database seed in CI; the bundle check guards production builds; the generators rebuild the mock data |
+| `server/scripts/` | Kept; writers now guarded | Migrations, seeds and the smoke test are how a database is built and checked |
+| `@axe-core/playwright` (web dev dependency) | Kept | Used by the accessibility audit script `Docs/audit/testing/axe.mjs` |
+| `prop-types` | Kept | Never imported, but it installs `react-is`, which `recharts` needs at build time |
+| `d3-scale`, `world-atlas`, `react-simple-maps` | Removed | Never imported |
+| `.npmrc` (`legacy-peer-deps=true`) | Kept | The lockfile was generated with it; removing it would rewrite the lockfile |
+| `tsconfig.test.json` | Kept, now used | `npm run typecheck` type-checks the tests with it |
+
 ### Newly ignored (root `.gitignore`)
 
 `dist/`, `*.tsbuildinfo`, `*.log`, `*.jsonl`, `.impeccable/`, `.vscode/`, `.idea/`, `Thumbs.db`. The web app's own `.gitignore` now only adds Vite's `*.local` rule; everything else is in the root file. No tracked file became ignored.
@@ -2237,9 +2261,9 @@ All imports, the test that imports the finance helpers, and the documentation li
 ### Deferred (needs a decision or a change outside this pass)
 
 * **Rename `prototype_v2/ferrobid` to `frontend`.** Needs the two workflow files changed in the same commit (`working-directory`, `cache-dependency-path`, the Pages artifact path). Everything else (scripts, docs) uses relative paths and is ready.
-* **Type-check the tests.** `tsconfig.test.json` exists but is not referenced by `tsconfig.json`, so `tsc -b` does not check `tests/`. Running `npx tsc -p tsconfig.test.json` reports 3 type errors in three test files; fix those, then add the reference.
+* **Type-check the tests in CI.** Locally, `npm run typecheck` now checks both the app and the tests. CI runs `npm run build` (`tsc -b`), which still checks only the app; adding the tests there means a workflow change, which is outside this branch.
 * **Small duplications found during the review** (left unchanged because changing them is a code refactor, not organisation):
-  * the role lists `FINANCE_ROLES` and `CEO_ROLES` exist in both `store/constants.ts` and `components/RequireRole.tsx`, and `FINANCE_ROLES` differs between them (the route guard also admits the CEO and Sub Admin);
+  * `CEO_ROLES` and `SUB_ADMIN_ROLES` still have copies in more than one file (the two finance lists were resolved in the correction pass below);
   * `PermissionError` is declared in five `application/` files;
   * `SectionTitle` and `ScopeNote` exist in both `pages/auction/shared.tsx` and `pages/finance/shared.tsx`;
   * a small `fail(status, code, message)` helper is repeated in eight API modules;
@@ -2250,20 +2274,29 @@ All imports, the test that imports the finance helpers, and the documentation li
 * **Large files:** `pages/BiddingRoom.tsx` (1,411 lines), `pages/profile/staff.tsx` (1,005), `server/src/persistence/policy.mjs` (988), `pages/ceo/shared.tsx` (887), `pages/ceo/Dashboard.tsx` (859), `pages/exec/CatalogueBuilder.tsx` (816). Splitting them is a refactor for later.
 * **Foreign keys** are a written proposal only (`Docs/architecture/foreign-key-proposal.md`).
 
+### Correction pass (after the organisation pass)
+
+| Item | What was done |
+|---|---|
+| Database safety guard | New `server/src/db/guard.mjs`, called before the first query by `migrate.mjs`, `seed.mjs`, `seed-cms.mjs`, `seed-demo.mjs`, `set-password.mjs`, `reseed-page-registry.mjs` and the integration-test reset (`tests/integration/helpers/reset.mjs`). Local databases are allowed; remote ones need `FERROBID_REMOTE_DB_CONFIRM=<DB_NAME>` typed in the shell; wipe and demo scripts and the test reset are local-only and refuse `NODE_ENV=production`. `seed-demo.mjs` previously checked a host value that could differ from the one the pool used; it now uses the same source as the pool. New tests: `tests/integration/db.guard.test.mjs` (10) |
+| `FINANCE_ROLES` | Three definitions were found. The copy in `application/authorization.ts` was identical in members and meaning to `store/constants.ts` (who may move money) and now imports it. The list in `components/RequireRole.tsx` has a different job (who may open the Finance pages, matching the API's `GET /api/finance` guard) and was renamed `FINANCE_DESK_ROLES` so the two cannot be confused. No list gained or lost a role |
+| Test type errors | Three fixed: a test set a field to `undefined` where the type allows `null` (both mean "no field executive"); the store's declared type for `upsertMasterYard` required an `id` that the action itself treats as optional (type corrected; no runtime change); a test assigned to React's read-only `props` (now `Object.assign`) |
+| Test type-checking | `npm run typecheck` (app and tests) and `npm run typecheck:tests` added; the root README uses `npm run typecheck` |
+
 ### Verification after the cleanup
 
 Run on the local machine only (disposable test database, local demonstration database; never the live site):
 
 | Check | Result |
 |---|---|
-| Web app type check (`npx tsc -b`) | clean |
+| Web app type check (`npm run typecheck`: app and tests) | clean |
 | Web app tests (`npm test`) | 535 passed, 0 skipped |
 | Production build (`npm run build`) and secret check (`npm run check:bundle`) | build succeeds; bundle check clean |
 | Import scan from `main.tsx`, tests and scripts | no unreachable source files left except type declarations (`*.d.ts`) |
 | API syntax check (`node --check` on every `.mjs`) | clean |
-| API integration tests (`npm run test:integration`) | 337 passed, 0 skipped |
-| Migrations on the local demonstration database | 20 files, 0 newly applied (no migration changed) |
-| Demonstration seed (`scripts/seed-demo.mjs`) | completes |
+| API integration tests (`npm run test:integration`) | 347 passed, 0 skipped (337 before this pass, plus 10 for the database guard) |
+| Migrations on the local demonstration database | 20 files, 0 newly applied (no migration changed); on a freshly created local test database, all 20 applied through the new guard |
+| Demonstration seed (`scripts/seed-demo.mjs`) | completes; refuses to start with `NODE_ENV=production` |
 | API start-up on a spare port | health and home answer; finance, bids and uploads refuse anonymous callers |
 | Documentation references | every tracked file is described in section C; links and paths in the READMEs and architecture documents resolve |
 | Git tracking | no `.env` file, log, build output or AI-tool folder is tracked |
