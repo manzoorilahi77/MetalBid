@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Phase 23 — characterization tests for src/api/cms.mjs.
+   Phase 23 — characterization tests for the CMS service (src/cms/).
 
    Same approach as bidding.characterization.test.mjs: real MySQL, functions
    called directly, current behavior recorded as the baseline for the next

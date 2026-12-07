@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Phase 23 — characterization tests for src/api/bidding.mjs.
+   Phase 23 — characterization tests for src/auction/bidding.mjs.
 
    These record CURRENT behavior against a real MySQL instance, at the
    function level (placeBid/fundEmd/creditWallet called directly, the same

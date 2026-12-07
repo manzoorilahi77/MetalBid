@@ -15,9 +15,10 @@
    reserve_rate is writable, its id is not; a bid is insert-only).
 
    What this is NOT: authorization. It says what shape a write may take, not who
-   may make it. Every endpoint here is still unauthenticated. When auth lands,
-   each entity needs a per-role rule on top of this — see `writableBy` below,
-   which records the intent today and is not yet enforced.
+   may make it. Who may write is decided by policy.mjs (`authorizeOps`), which
+   runs on every write before mutate.mjs applies it. The `writableBy` lists below
+   are the original record of intent; no code reads them, and policy.mjs is the
+   authority.
 
    Two paths deliberately bypass this and are computed server-side instead,
    because the server has to be the authority and last-write-wins is not good

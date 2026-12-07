@@ -13,9 +13,8 @@
    * Rival bidder ids are pseudonymised per lot. Computing the buyer's rank needs
      competing bids, but the UI only uses bidderId as a grouping key and to test
      "is this me" -- it never shows a rival's identity. So rivals get a stable
-     per-lot token instead. Ranking is unaffected and the endpoint stops leaking
-     who else is in the room, which matters while there is still no
-     authentication in front of it.
+     per-lot token instead. Ranking is unaffected and the endpoint does not
+     reveal who else is in the room, even to a signed-in buyer.
 --------------------------------------------------------------------------- */
 import { query } from '../db/pool.mjs'
 import { termsAcceptedBy } from '../auction/terms.mjs'
