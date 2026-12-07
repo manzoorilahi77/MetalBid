@@ -8,7 +8,7 @@ import { BidroomGateProvider } from './components/BidroomGate'
 import { GuestGateProvider, GuestRouteGuard } from './components/GuestGate'
 import {
   RequireAuth, RequireRole,
-  ADMIN_ROLES, AUCTION_CONTROL_ROLES, CEO_ROLES, EXEC_ROLES, FINANCE_ROLES, FIELD_ROLES,
+  ADMIN_ROLES, AUCTION_CONTROL_ROLES, CEO_ROLES, EXEC_ROLES, FINANCE_DESK_ROLES, FIELD_ROLES,
 } from './components/RequireRole'
 import { useBuyerData } from './api/hooks/useBuyerData'
 import { useSellerData } from './api/hooks/useSellerData'
@@ -536,7 +536,7 @@ export default function App() {
           </Route>
 
           {/* Finance — money in → held → out → records, in that order */}
-          <Route element={<RequireRole allow={FINANCE_ROLES} />}>
+          <Route element={<RequireRole allow={FINANCE_DESK_ROLES} />}>
             <Route element={<FinanceLayout />}>
               <Route path="/finance" element={<FinanceDashboard />} />
               <Route path="/finance/pnl" element={<ProfitLoss />} />
@@ -624,7 +624,7 @@ export default function App() {
           {/* Financial config — read by Finance, written by the admins. Its own
               block because it is the one /admin/* screen a non-admin may open,
               and it needs a fetch the Sub Admin block cannot give it. */}
-          <Route element={<RequireRole allow={FINANCE_ROLES} />}>
+          <Route element={<RequireRole allow={FINANCE_DESK_ROLES} />}>
             <Route element={<FinanceConfigLayout />}>
               <Route path="/admin/finance" element={<Finance />} />
             </Route>

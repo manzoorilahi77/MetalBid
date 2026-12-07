@@ -344,7 +344,7 @@ export interface State {
   /* --- Super Admin: master data --- */
   addMasterCategory: (label: string) => { ok: boolean; error?: string }
   addMasterUom: (code: string, label: string, precision: string) => { ok: boolean; error?: string }
-  upsertMasterYard: (yard: Omit<MasterYard, 'builtIn' | 'active'> & { id?: string }) => { ok: boolean; error?: string }
+  upsertMasterYard: (yard: Omit<MasterYard, 'builtIn' | 'active' | 'id'> & { id?: string }) => { ok: boolean; error?: string }
   setMasterActive: (kind: 'category' | 'uom' | 'yard', id: string, active: boolean) => { ok: boolean; error?: string }
   addTermsVersion: (termsSetId: string, note: string) => { ok: boolean; error?: string }
   /** Rename what a category or unit is *called*. The key and the code never

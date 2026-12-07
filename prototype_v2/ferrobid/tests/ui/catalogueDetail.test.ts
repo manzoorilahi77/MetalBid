@@ -92,7 +92,8 @@ describe('ErrorBoundary', () => {
     boundary.state = ErrorBoundary.getDerivedStateFromError(new Error('boom'))
     let next: unknown = boundary.state
     boundary.setState = ((s: unknown) => { next = s }) as never
-    boundary.props = { children: 'x', resetKey: '/b' }
+    /* React types props as read-only; the test stands in for React passing new props. */
+    Object.assign(boundary, { props: { children: 'x', resetKey: '/b' } })
     boundary.componentDidUpdate({ children: 'x', resetKey: '/a' })
     expect(next).toEqual({ error: null })
   })

@@ -55,7 +55,7 @@ describe('buyer workflows — phase 11', () => {
       const useStore = await freshStore()
       signInBuyer(useStore)
       const cat = useStore.getState().catalogues[0]
-      useStore.setState((s) => ({ catalogues: s.catalogues.map((c) => (c.id === cat.id ? { ...c, assignedFieldExecId: undefined } : c)) }))
+      useStore.setState((s) => ({ catalogues: s.catalogues.map((c) => (c.id === cat.id ? { ...c, assignedFieldExecId: null } : c)) }))
 
       useStore.getState().bookInspectionSlot(cat.id, '2026-09-01', '10:00-12:00', 1)
 

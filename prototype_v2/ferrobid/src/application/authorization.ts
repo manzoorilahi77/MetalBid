@@ -36,6 +36,7 @@
      methodology regardless of how ad hoc their role checks look.
 --------------------------------------------------------------------------- */
 import type { Role } from '../types'
+import { FINANCE_ROLES } from '../store/constants'
 
 export function checkRole(roles: Role[], role: Role, error: string): string | null {
   return roles.includes(role) ? null : error
@@ -67,7 +68,8 @@ export interface AuthRule {
 }
 
 const NOT_PERMITTED = 'Not permitted for this role'
-const FINANCE_ROLES: Role[] = ['finance_admin', 'super_admin']
+/* FINANCE_ROLES (who may move money) is the one in store/constants.ts; this
+   file used to keep an identical private copy. */
 const SUB_ADMIN_ROLES: Role[] = ['sub_admin', 'super_admin']
 const SUPPORT_ROLES: Role[] = ['sub_admin', 'exec_manager', 'super_admin']
 const LOT_GATE_ROLES: Role[] = ['exec_manager', 'sub_admin', 'super_admin']

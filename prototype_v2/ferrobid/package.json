@@ -10,6 +10,8 @@
     "mock": "node scripts/generate-mock.mjs",
     "mock:history": "node scripts/generate-history.mjs",
     "test": "vitest run",
+    "typecheck": "tsc -b && tsc -p tsconfig.test.json",
+    "typecheck:tests": "tsc -p tsconfig.test.json",
     "check:bundle": "node scripts/check-bundle-secrets.mjs"
   },
   "dependencies": {

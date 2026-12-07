@@ -35,9 +35,12 @@ export const CEO_ROLES: Role[] = ['ceo', 'super_admin']
 /** The pipeline desk: the Operation Manager's own screens, which the Sub Admin
  *  works alongside them rather than in a copy of their own. */
 export const EXEC_ROLES: Role[] = ['exec_manager', 'sub_admin', 'super_admin']
-/** Reading the books is shared; moving money is not — that split is enforced
- *  per-action inside the Finance pages, not here. */
-export const FINANCE_ROLES: Role[] = ['finance_admin', 'ceo', 'sub_admin', 'super_admin']
+/** Who may open the Finance pages (the same roles the API admits to
+ *  GET /api/finance). Reading the books is shared; moving money is not: that
+ *  narrower list is FINANCE_ROLES in store/constants.ts, checked per action
+ *  inside the Finance pages, not here. Named differently so the two are never
+ *  mistaken for each other. */
+export const FINANCE_DESK_ROLES: Role[] = ['finance_admin', 'ceo', 'sub_admin', 'super_admin']
 /** A field executive's queue, plus the two roles who supervise it. */
 export const FIELD_ROLES: Role[] = ['field_exec', 'exec_manager', 'sub_admin', 'super_admin']
 
