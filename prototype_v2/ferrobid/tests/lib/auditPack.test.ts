@@ -76,6 +76,15 @@ describe('csv writer', () => {
     expect(csvCell(0)).toBe('0')
   })
 
+  it('neutralises text a spreadsheet would run as a formula, but leaves numbers alone', () => {
+    expect(csvCell('=HYPERLINK("http://x")')).toBe(`"'=HYPERLINK(""http://x"")"`)
+    expect(csvCell('+91 98450 00000')).toBe("'+91 98450 00000")
+    expect(csvCell('@SUM(A1)')).toBe("'@SUM(A1)")
+    expect(csvCell('-5 MT')).toBe("'-5 MT")
+    expect(csvCell(-5)).toBe('-5')
+    expect(csvCell('Normal firm')).toBe('Normal firm')
+  })
+
   it('keeps one logical row per line even when a label contains a comma', () => {
     const csv = toCsv([['Hosting, support', 20000]])
     expect(csv).toBe('"Hosting, support",20000')

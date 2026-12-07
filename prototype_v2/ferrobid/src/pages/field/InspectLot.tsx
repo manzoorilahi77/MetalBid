@@ -1,11 +1,12 @@
 /* Field executive — per-lot inspection form (mobile-first). */
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Camera, Check, ChevronLeft, Flag, X } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
-import { Button, Chip, EmptyState, Field, Input, PhotoThumb, Segmented, Textarea, cx } from '../../components/ui'
+import { Button, Chip, EmptyState, Field, Input, Segmented, Textarea, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { num } from '../../lib/format'
+import { photoProblem, uploadInspectionPhotos } from '../../api/inspectionPhotos'
 import type { InspectionReport } from '../../types'
 
 const CHECK_ITEMS = [
@@ -15,6 +16,8 @@ const CHECK_ITEMS = [
   'Loading access available',
   'Photos captured',
 ]
+
+const SHOT_LABELS = ['Overview', 'Close-up', 'Stack view', 'Access']
 
 export default function InspectLot() {
   const { lotId } = useParams()
@@ -29,10 +32,31 @@ export default function InspectLot() {
   const [measured, setMeasured] = useState(lot ? String(lot.indicativeQty) : '')
   const [condition, setCondition] = useState<'good' | 'fair' | 'mixed' | 'poor'>('good')
   const [notes, setNotes] = useState('')
-  const [shots, setShots] = useState<boolean[]>([false, false, false, false])
+  // Real photographs: each slot holds the file the inspector picked. They are
+  // uploaded when the report is filed, never before.
+  const [shots, setShots] = useState<(File | null)[]>([null, null, null, null])
+  const [previews, setPreviews] = useState<(string | null)[]>([null, null, null, null])
+  const pickers = useRef<(HTMLInputElement | null)[]>([])
   // Nothing is ticked for the inspector: the checklist is the evidence that the
   // check was actually made at the yard.
   const [checks, setChecks] = useState<boolean[]>([false, false, false, false, false])
+
+  // Free the preview URLs once, when the form closes; replaced ones are freed in pickPhoto.
+  const latestPreviews = useRef(previews)
+  latestPreviews.current = previews
+  useEffect(() => () => latestPreviews.current.forEach((u) => u && URL.revokeObjectURL(u)), [])
+
+  const pickPhoto = (slot: number, file: File | undefined) => {
+    if (!file) return
+    const problem = photoProblem(file)
+    if (problem) { pushToast({ kind: 'warning', title: 'Photograph not used', body: problem }); return }
+    setShots((cur) => cur.map((x, j) => (j === slot ? file : x)))
+    setPreviews((cur) => cur.map((x, j) => {
+      if (j !== slot) return x
+      if (x) URL.revokeObjectURL(x)
+      return URL.createObjectURL(file)
+    }))
+  }
 
   if (!lot) {
     return <Page className="max-w-xl"><EmptyState title="Lot not found" action={<Link to="/field"><Button variant="secondary">Back to queue</Button></Link>} /></Page>
@@ -82,6 +106,8 @@ export default function InspectLot() {
       pushToast({ kind: 'danger', title: 'Could not file this inspection', body: res.error })
       return
     }
+    const chosen = shots.filter((f): f is File => f !== null)
+    void uploadInspectionPhotos(lot.id, chosen, (message) => pushToast({ kind: 'warning', title: 'Photographs not saved', body: message }))
     pushToast({
       kind: outcome === 'verified' ? 'success' : outcome === 'flagged' ? 'warning' : 'danger',
       title: `${lot.lotNo} ${outcome}${version > 1 ? ` · report v${version}` : ''}`,
@@ -136,13 +162,18 @@ export default function InspectLot() {
           <span className="block text-[13px] font-semibold mb-2">Photos <span className="num text-ink-faint font-normal">({photoCount}/4)</span></span>
           <div className="grid grid-cols-2 gap-3">
             {shots.map((taken, i) => (
-              <button key={i} onClick={() => setShots(shots.map((x, j) => (j === i ? true : x)))}
-                className={cx('h-28 rounded-2xl grid place-items-center transition-colors overflow-hidden',
-                  taken ? 'p-0' : 'border-2 border-dashed border-line-strong text-ink-faint hover:border-ember/60 hover:text-ember')}>
-                {taken
-                  ? <PhotoThumb hue={22 + i * 12} category={lot.category} label={['Overview', 'Close-up', 'Stack view', 'Access'][i]} className="w-full h-full rounded-2xl" />
-                  : <span className="flex flex-col items-center gap-1.5 text-sm font-semibold"><Camera size={22} /> Tap to capture</span>}
-              </button>
+              <div key={i}>
+                <input ref={(el) => { pickers.current[i] = el }} type="file" accept="image/jpeg,image/png,image/webp"
+                  capture="environment" className="sr-only" tabIndex={-1} aria-label={`${SHOT_LABELS[i]} photograph`}
+                  onChange={(e) => { pickPhoto(i, e.target.files?.[0]); e.target.value = '' }} />
+                <button type="button" onClick={() => pickers.current[i]?.click()}
+                  className={cx('h-28 w-full rounded-2xl grid place-items-center transition-colors overflow-hidden',
+                    taken ? 'p-0' : 'border-2 border-dashed border-line-strong text-ink-faint hover:border-ember/60 hover:text-ember')}>
+                  {taken && previews[i]
+                    ? <img src={previews[i]!} alt={`${SHOT_LABELS[i]} of ${lot.lotNo}`} className="w-full h-full object-cover rounded-2xl" />
+                    : <span className="flex flex-col items-center gap-1.5 text-sm font-semibold"><Camera size={22} /> {SHOT_LABELS[i]}</span>}
+                </button>
+              </div>
             ))}
           </div>
         </div>

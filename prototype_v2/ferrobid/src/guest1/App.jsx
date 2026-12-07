@@ -337,7 +337,7 @@ export const Footer = () => {
       {/* The rule carries only the registered-entity line and the statutory
           identifiers; everything else lives up in the grid. */}
       <div className="footer-bottom">
-          <span>© 2026 ferroBid Technologies Pvt Ltd.</span>
+          <span>© 2026 FerroBid.</span>
       </div>
     </div>
     <AppComingSoonModal open={appModalOpen} onClose={() => setAppModalOpen(false)} />

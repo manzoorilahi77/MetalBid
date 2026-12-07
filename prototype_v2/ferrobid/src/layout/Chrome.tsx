@@ -341,7 +341,7 @@ function FooterBottom() {
   return (
     <div className="border-t border-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-faint">
-        <span>© {year} ferroBid Technologies Pvt Ltd. Prototype — all data is simulated.</span>
+        <span>© {year} FerroBid. Prototype — all data is simulated.</span>
       </div>
     </div>
   )

@@ -7,9 +7,15 @@
 
 export type CsvValue = string | number | null | undefined
 
-/** One cell, quoted if it contains a comma, quote or line break. */
+/** A text cell that opens with one of these is run as a formula by Excel and
+ *  Sheets (`=HYPERLINK(...)`), and firm names and audit text are typed by users. */
+const FORMULA_LEAD = /^[=+\-@\t\r]/
+
+/** One cell, quoted if it contains a comma, quote or line break. Text that could
+ *  run as a formula gets a leading apostrophe so a spreadsheet shows it as text. */
 export function csvCell(value: CsvValue): string {
-  const text = value === null || value === undefined ? '' : String(value)
+  const raw = value === null || value === undefined ? '' : String(value)
+  const text = typeof value === 'string' && FORMULA_LEAD.test(raw) ? `'${raw}` : raw
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 

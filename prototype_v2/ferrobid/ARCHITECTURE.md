@@ -1,7 +1,6 @@
 # ferroBid v2 — architecture & page-authoring contract
 
-Frontend-only clickable prototype. React 19 + TypeScript + Vite + Tailwind v4 + Zustand + React Router (HashRouter) + lucide-react + framer-motion + recharts.
-All data seeds from `src/data/mock/*.json` (regenerate with `npm run mock`), rebased to "now" at load. A 1s tick drives countdowns, bot bidders, anti-snipe and lot closing.
+Clickable prototype that grew into the production-shaped web app (React 19 + TypeScript + Vite + Tailwind v4 + Zustand + React Router (HashRouter)). Data comes from the API in `../../server`; `src/data/mock/*.json` seeds the store only in offline mode (`VITE_LOCAL_SEED=1`) and feeds the database seed scripts. A 1s tick drives countdowns in the browser; the server is the authority for bids, EMD and closing. See `../../Docs/architecture/overview.md` for the current architecture — the page-authoring contract below still applies.
 
 ## Non-negotiable rules for every page
 
@@ -12,7 +11,7 @@ All data seeds from `src/data/mock/*.json` (regenerate with `npm run mock`), reb
 5. Every screen must be complete — no "coming soon", no dead-end buttons. Buttons either mutate the store, open a modal, navigate, or fire a toast.
 6. TypeScript strictness: `verbatimModuleSyntax` (use `import type` for types), `noUnusedLocals`, `noUnusedParameters`, no TS enums. Unused imports fail the build.
 7. Zustand: select primitive slices — `useStore(s => s.lots)`. NEVER return a fresh object/array literal from a selector (infinite re-render).
-8. Default-export the page component from its file. Do not edit shared files (`types.ts`, `store/*`, `components/ui.tsx`, `components/domain.tsx`, `layout/*`, `App.tsx`, `index.css`).
+8. Default-export the page component from its file. Do not edit shared files (`types/`, `store/*`, `components/ui.tsx`, `components/domain.tsx`, `layout/*`, `App.tsx`, `index.css`).
 
 ## Design tokens (Tailwind utilities)
 

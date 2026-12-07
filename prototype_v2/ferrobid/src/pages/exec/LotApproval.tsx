@@ -18,6 +18,7 @@ import {
   PageHeader, Button, Chip, StatusChip, EmptyState, PhotoThumb, Modal, Field, Textarea, Tabs, cx,
 } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { InspectionPhotos } from '../../components/InspectionPhotos'
 import { num, fmtDate, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import type { Lot } from '../../types'
@@ -305,6 +306,7 @@ export default function LotApproval() {
                   {rep && (
                     <div className="text-xs text-ink-faint mt-2.5 pt-2.5 border-t border-line">
                       Condition <span className="font-semibold text-ink-muted capitalize">{rep.condition}</span> · inspected {fmtDate(rep.date)} · <span className="num">{rep.photoCount}</span> photos
+                      <InspectionPhotos lotId={l.id} />
                     </div>
                   )}
                 </div>
