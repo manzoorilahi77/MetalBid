@@ -17,10 +17,10 @@
    in the session.
 --------------------------------------------------------------------------- */
 import { useEffect, useState } from 'react'
-import { apiGet, ApiError } from './client'
-import { hydrateStore } from './persist'
-import { extrasUpdate } from './hydrateExtras'
-import type { Catalogue, DeliveryOrder, InspectionReport, Lot, TermsSet, User } from '../types'
+import { apiGet, ApiError } from '../client'
+import { hydrateStore } from '../persist'
+import { extrasUpdate } from '../hydrateExtras'
+import type { Catalogue, DeliveryOrder, InspectionReport, Lot, TermsSet, User } from '../../types'
 
 interface ExecPayload {
   serverTime: string

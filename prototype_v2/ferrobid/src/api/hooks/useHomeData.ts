@@ -25,9 +25,9 @@
    profile, reserve rates for the roles allowed them) on top of these.
 --------------------------------------------------------------------------- */
 import { useEffect, useState } from 'react'
-import { apiGet, ApiError } from './client'
-import { hydrateStore } from './persist'
-import type { Announcement, Catalogue, Lot, Testimonial, User } from '../types'
+import { apiGet, ApiError } from '../client'
+import { hydrateStore } from '../persist'
+import type { Announcement, Catalogue, Lot, Testimonial, User } from '../../types'
 
 interface HomePayload {
   serverTime: string

@@ -14,13 +14,13 @@
    "not fetched" rather than "no entries".
 --------------------------------------------------------------------------- */
 import { useEffect, useState } from 'react'
-import { apiGet, ApiError } from './client'
-import { hydrateStore } from './persist'
-import { extrasUpdate } from './hydrateExtras'
+import { apiGet, ApiError } from '../client'
+import { hydrateStore } from '../persist'
+import { extrasUpdate } from '../hydrateExtras'
 import type {
   Announcement, Bid, BidVoidRequest, BuyerLotSelection, CancellationRequest, Catalogue,
   EmdExemptionRequest, Lot, ResultConfirmation, StaReferral, TermsSet, User, Wallet,
-} from '../types'
+} from '../../types'
 
 interface AuctionPayload {
   serverTime: string

@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, Check, FileDown, Landmark, MapPin, Scale, Truck,
 import { Page } from '../../layout/Chrome'
 import { Button, Chip, EmptyState, Input, PageHeader, PhotoThumb, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
-import { useCmsPage } from '../../api/useCmsPage'
+import { useCmsPage } from '../../api/hooks/useCmsPage'
 import { inr, inrCompact, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import type { Catalogue, DeliveryOrder, AuctionStatusStage } from '../../types'

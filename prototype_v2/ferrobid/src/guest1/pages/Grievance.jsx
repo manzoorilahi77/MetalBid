@@ -23,7 +23,7 @@ import {
   FileSearch, Gavel, Landmark
 } from 'lucide-react';
 import { Accordion } from '../components/PageShell';
-import { useCmsPage } from '../../api/useCmsPage';
+import { useCmsPage } from '../../api/hooks/useCmsPage';
 import { submitGrievance, trackGrievance } from '../../api/publicApi';
 import { usePublicContact } from '../hooks/usePublicContact';
 import '../styles/enterprise.css';

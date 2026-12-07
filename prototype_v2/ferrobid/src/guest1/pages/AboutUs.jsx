@@ -14,7 +14,7 @@ import {
 } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { asset } from '../utils/asset';
-import { useCmsPage } from '../../api/useCmsPage';
+import { useCmsPage } from '../../api/hooks/useCmsPage';
 import '../styles/about.css';
 
 /* This page has exactly one authored moment: switching roles in the governance

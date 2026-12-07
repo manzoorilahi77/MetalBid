@@ -7,7 +7,7 @@ import { Gavel, CalendarClock, Wallet, Send } from 'lucide-react'
 import { Page } from '../layout/Chrome'
 import { PageHeader, Button, Toggle, Select, Field } from '../components/ui'
 import { useStore } from '../store/store'
-import { useCmsPage } from '../api/useCmsPage'
+import { useCmsPage } from '../api/hooks/useCmsPage'
 
 type PrefKey =
   | 'outbid' | 'results' | 'autobidExhausted'

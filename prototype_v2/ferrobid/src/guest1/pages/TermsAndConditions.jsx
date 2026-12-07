@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LegalDoc } from '../components/LegalDoc';
-import { useCmsPage } from '../../api/useCmsPage';
+import { useCmsPage } from '../../api/hooks/useCmsPage';
 
 const buildSections = cms => [
   {

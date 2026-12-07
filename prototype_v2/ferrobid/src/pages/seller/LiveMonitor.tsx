@@ -6,7 +6,7 @@ import { Chip, Countdown, EmptyState, PageHeader, Segmented, StatusChip, cx } fr
 import { catalogueUiStatus, useStore } from '../../store/store'
 import { inr, num } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
-import { useCmsPage } from '../../api/useCmsPage'
+import { useCmsPage } from '../../api/hooks/useCmsPage'
 import type { User } from '../../types'
 
 export default function LiveMonitor() {

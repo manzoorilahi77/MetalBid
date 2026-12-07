@@ -18,7 +18,7 @@ import {
   Factory, KeyRound, LayoutGrid, ThumbsUp, ThumbsDown,
   Headset, MessageSquare, BookOpen
 } from 'lucide-react';
-import { useCmsPage } from '../../api/useCmsPage';
+import { useCmsPage } from '../../api/hooks/useCmsPage';
 import '../styles/enterprise.css';
 import '../styles/support.css';
 

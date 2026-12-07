@@ -17,7 +17,7 @@ import { PageHeader, Button, Chip, Avatar, EmptyState, Modal, Field, Textarea } 
 import { useStore } from '../../store/store'
 import { inr, num, fmtDate, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
-import { useCmsPage } from '../../api/useCmsPage'
+import { useCmsPage } from '../../api/hooks/useCmsPage'
 import type { DeliveryOrder } from '../../types'
 
 export default function Handover() {

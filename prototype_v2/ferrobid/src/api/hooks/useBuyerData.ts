@@ -24,15 +24,15 @@
    layout's "server not connected" notice — never fixture data.
 --------------------------------------------------------------------------- */
 import { useEffect, useState } from 'react'
-import { useStore } from '../store/store'
-import { apiGet, ApiError } from './client'
-import { hydrateStore } from './persist'
+import { useStore } from '../../store/store'
+import { apiGet, ApiError } from '../client'
+import { hydrateStore } from '../persist'
 import type {
   AppNotification, AutoBidSetting, BankAccount, Bid, BuyerLotSelection, Catalogue,
   CompanyBankAccount, DeliveryOrder, DepositClaim, Dispute, EmdExemptionRequest,
   FinanceConfig, InspectionSlot, Lot, TermsSet, User, Wallet, WatchlistEntry,
   RefundRequest, WithdrawalRequest, WithdrawalWindowConfig,
-} from '../types'
+} from '../../types'
 
 interface BuyerPayload {
   serverTime: string

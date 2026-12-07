@@ -14,7 +14,7 @@ import {
   Headset, Mail, Phone, MapPin, LifeBuoy, ShieldCheck, Send, CheckCircle2,
   ChevronRight, Wallet, Factory, Scale, ClipboardList, HelpCircle, Users, AlertCircle
 } from 'lucide-react';
-import { useCmsPage } from '../../api/useCmsPage';
+import { useCmsPage } from '../../api/hooks/useCmsPage';
 import { submitEnquiry } from '../../api/publicApi';
 import { usePublicContact } from '../hooks/usePublicContact';
 import '../styles/enterprise.css';

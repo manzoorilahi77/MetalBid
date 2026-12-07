@@ -15,7 +15,7 @@ import {
   StatusChip, Tabs, Toggle, cx,
 } from '../components/ui'
 import { useGuestGate } from '../components/GuestGate'
-import { useCmsPage } from '../api/useCmsPage'
+import { useCmsPage } from '../api/hooks/useCmsPage'
 import { ROLE_HOME, catalogueUiStatus, isCatalogueEmdLocked, selectionSummary, useStore } from '../store/store'
 import { emdDeadlineMs, emdOpensAtMs, emdWindowClosed, emdWindowNotOpen } from '../lib/emd'
 import { fmtDate, fmtDateTime, inr, inrCompact, num, relTime } from '../lib/format'

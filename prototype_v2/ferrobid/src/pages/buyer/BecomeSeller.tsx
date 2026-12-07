@@ -9,7 +9,7 @@ import {
 import { Page } from '../../layout/Chrome'
 import { Button, Chip, EmptyState, Field, Input, PageHeader, Textarea, Toggle, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
-import { useCmsPage } from '../../api/useCmsPage'
+import { useCmsPage } from '../../api/hooks/useCmsPage'
 import { apiUpload, ApiError } from '../../api/client'
 import { gstinProblem, panProblem, ifscProblem, gstinPanMismatch, normalizeId, panOfGstin } from '../../lib/validators'
 

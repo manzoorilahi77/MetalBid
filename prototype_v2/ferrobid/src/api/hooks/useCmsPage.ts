@@ -15,7 +15,7 @@
    put a request on the wire for every navigation.
 --------------------------------------------------------------------------- */
 import { useEffect, useState } from 'react'
-import { apiGet } from './client'
+import { apiGet } from '../client'
 
 export interface CmsSection {
   key: string

@@ -7,7 +7,7 @@
    reload will assume the publish failed and press it again.
 --------------------------------------------------------------------------- */
 import { apiGet, apiPost, apiPatch, ApiError } from './client'
-import { invalidateCmsPage } from './useCmsPage'
+import { invalidateCmsPage } from './hooks/useCmsPage'
 
 export interface AdminSection {
   key: string

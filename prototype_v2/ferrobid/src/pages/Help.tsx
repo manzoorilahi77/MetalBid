@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { Page } from '../layout/Chrome'
 import { Button, Chip, cx } from '../components/ui'
-import { useCmsPage } from '../api/useCmsPage'
+import { useCmsPage } from '../api/hooks/useCmsPage'
 
 interface Step { icon: React.ReactNode; title: string; body: string }
 interface Track { key: string; label: string; icon: React.ReactNode; tone: 'ember' | 'steel' | 'success'; steps: Step[] }

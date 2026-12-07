@@ -15,14 +15,14 @@
    As elsewhere, an unreachable API leaves the seeded data on screen.
 --------------------------------------------------------------------------- */
 import { useEffect, useState } from 'react'
-import { useStore } from '../store/store'
-import { apiGet, ApiError } from './client'
-import { hydrateStore } from './persist'
-import { extrasUpdate } from './hydrateExtras'
+import { useStore } from '../../store/store'
+import { apiGet, ApiError } from '../client'
+import { hydrateStore } from '../persist'
+import { extrasUpdate } from '../hydrateExtras'
 import type {
   Bid, Catalogue, CommissionSettlement, CompanyBankAccount, FinanceConfig,
   InspectionReport, Lot, User, Dispute, BankAccount, WithdrawalRequest, RefundRequest, Wallet,
-} from '../types'
+} from '../../types'
 
 interface SellerPayload {
   serverTime: string

@@ -23,9 +23,9 @@
    this carries is the shared, public state of a sale.
 --------------------------------------------------------------------------- */
 import { useEffect } from 'react'
-import { API_BASE } from './client'
-import { hydrateStore } from './persist'
-import type { Lot, Catalogue, LotStatus, CatalogueStatus } from '../types'
+import { API_BASE } from '../client'
+import { hydrateStore } from '../persist'
+import type { Lot, Catalogue, LotStatus, CatalogueStatus } from '../../types'
 
 interface LotCloseEvent {
   type: 'lot.close'

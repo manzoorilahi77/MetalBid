@@ -18,8 +18,8 @@
 import { FileText } from 'lucide-react'
 import { Page } from '../layout/Chrome'
 import { Button, EmptyState, PageHeader } from '../components/ui'
-import { useCmsPage, useCmsSections } from '../api/useCmsPage'
-import type { CmsSection } from '../api/useCmsPage'
+import { useCmsPage, useCmsSections } from '../api/hooks/useCmsPage'
+import type { CmsSection } from '../api/hooks/useCmsPage'
 import { CmsBlockValue } from '../lib/cmsContent'
 
 /** The pages this component serves, and the header each one carries. Titles

@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import {
   MapPin, Check, ArrowRight, ShieldCheck, Gavel, FileText, Wallet, ChevronDown,
 } from 'lucide-react';
-import { useCmsPage } from '../../api/useCmsPage';
+import { useCmsPage } from '../../api/hooks/useCmsPage';
 import '../styles/Pricing.css';
 
 /* ---------------------------------------------------------------------------

@@ -11,7 +11,7 @@ import {
   Button, Chip, EmptyState, Field, Input, MockPayModal, Modal, PageHeader, Select, Stat, Tabs, Segmented, cx,
 } from '../../components/ui'
 import { fmtClock, nextWithdrawalWindowLabel, useStore, WEEKDAY_LABELS, withinWithdrawalWindow } from '../../store/store'
-import { useCmsPage } from '../../api/useCmsPage'
+import { useCmsPage } from '../../api/hooks/useCmsPage'
 import { apiPost, ApiError } from '../../api/client'
 import { hydrateStore } from '../../api/persist'
 import { uploadProof } from '../../api/proofUpload'

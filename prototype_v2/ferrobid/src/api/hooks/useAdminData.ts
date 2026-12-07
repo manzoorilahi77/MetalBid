@@ -19,10 +19,10 @@
    divergence would show up as a menu that shifts a moment after load.
 --------------------------------------------------------------------------- */
 import { useEffect, useState } from 'react'
-import { apiGet, ApiError } from './client'
-import { hydrateStore } from './persist'
-import { extrasUpdate } from './hydrateExtras'
-import type { User } from '../types'
+import { apiGet, ApiError } from '../client'
+import { hydrateStore } from '../persist'
+import { extrasUpdate } from '../hydrateExtras'
+import type { User } from '../../types'
 
 export type AdminDataState = { loading: boolean; error: string | null; source: 'api' | 'seed' }
 

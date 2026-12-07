@@ -7,7 +7,7 @@ import { Chip, EmptyState, PageHeader, Segmented, cx } from '../components/ui'
 import { useStore } from '../store/store'
 import { relTime, fmtDateTime } from '../lib/format'
 import { useNow } from '../lib/useTick'
-import { useCmsPage } from '../api/useCmsPage'
+import { useCmsPage } from '../api/hooks/useCmsPage'
 import type { Announcement } from '../types'
 
 type Filter = 'all' | 'platform' | 'catalogue'

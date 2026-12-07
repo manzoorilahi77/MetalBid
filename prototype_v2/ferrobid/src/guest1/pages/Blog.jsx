@@ -17,7 +17,7 @@ import {
   TrendingUp, Mail, CheckCircle2, PenLine, Layers, Users
 } from 'lucide-react';
 import { POSTS, CATEGORIES, AUTHORS, POPULAR_SLUGS, getFeatured, getPost } from '../data/blogPosts';
-import { useCmsPage } from '../../api/useCmsPage';
+import { useCmsPage } from '../../api/hooks/useCmsPage';
 import '../styles/enterprise.css';
 /* The result-count line and reset button are shared with the FAQ page. */
 import '../styles/support.css';

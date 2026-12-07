@@ -22,7 +22,7 @@ import { fireConfetti } from '../lib/confetti'
 import { emdBlockedMessage, emdWindowClosed } from '../lib/emd'
 import { countdown, inr, inrWords, num, relTime } from '../lib/format'
 import { useNow } from '../lib/useTick'
-import { useLiveStream } from '../api/useLiveStream'
+import { useLiveStream } from '../api/hooks/useLiveStream'
 import type { Lot } from '../types'
 
 type Style = 'classic' | 'normal' | 'quick'

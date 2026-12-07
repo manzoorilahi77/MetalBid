@@ -19,7 +19,7 @@ import { Button, Chip, Countdown, Field, Modal, PhotoThumb, Textarea, cx } from 
 import { CatalogueCard, CategoryTile, CATEGORY_META } from '../components/domain'
 import { useStore, catalogueUiStatus } from '../store/store'
 import { useNow } from '../lib/useTick'
-import { useCmsPage } from '../api/useCmsPage'
+import { useCmsPage } from '../api/hooks/useCmsPage'
 import { relTime } from '../lib/format'
 
 /** How-it-works icons are stored in the CMS as names (JSON has no component

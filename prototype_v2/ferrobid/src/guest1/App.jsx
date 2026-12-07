@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import indiaMapData from '@svg-maps/india';
 import { Routes, Route, Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { useCmsPage } from '../api/useCmsPage';
+import { useCmsPage } from '../api/hooks/useCmsPage';
 import Roles from './pages/Roles';
 import Pricing from './pages/Pricing';
 import AuctionCalendar from './pages/AuctionCalendar';

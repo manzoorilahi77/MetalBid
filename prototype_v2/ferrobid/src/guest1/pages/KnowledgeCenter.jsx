@@ -20,7 +20,7 @@ import {
   Gavel, ScrollText, FileCheck, Truck, BadgeCheck, ShieldAlert,
   Scale, FlaskConical, Ruler, HelpCircle
 } from 'lucide-react';
-import { useCmsPage } from '../../api/useCmsPage';
+import { useCmsPage } from '../../api/hooks/useCmsPage';
 import '../styles/enterprise.css';
 import '../styles/resources.css';
 

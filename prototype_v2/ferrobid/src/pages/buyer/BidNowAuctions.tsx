@@ -7,7 +7,7 @@ import { ChevronRight, Gavel, UserRound } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import { Button, Countdown, EmptyState, PageHeader, StatusChip, cx } from '../../components/ui'
 import { useStore, catalogueUiStatus, selectionSummary } from '../../store/store'
-import { useCmsPage } from '../../api/useCmsPage'
+import { useCmsPage } from '../../api/hooks/useCmsPage'
 import { inr } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 

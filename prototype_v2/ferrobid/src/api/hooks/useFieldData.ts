@@ -11,11 +11,11 @@
    As elsewhere, an unreachable API leaves the seeded data on screen.
 --------------------------------------------------------------------------- */
 import { useEffect, useState } from 'react'
-import { useStore } from '../store/store'
-import { apiGet, ApiError } from './client'
-import { hydrateStore } from './persist'
-import { extrasUpdate } from './hydrateExtras'
-import type { Catalogue, InspectionReport, Lot, User } from '../types'
+import { useStore } from '../../store/store'
+import { apiGet, ApiError } from '../client'
+import { hydrateStore } from '../persist'
+import { extrasUpdate } from '../hydrateExtras'
+import type { Catalogue, InspectionReport, Lot, User } from '../../types'
 
 interface FieldPayload {
   serverTime: string

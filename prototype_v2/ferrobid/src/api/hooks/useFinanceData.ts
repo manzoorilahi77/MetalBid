@@ -8,15 +8,15 @@
    let stale seeded entries survive beside it.
 --------------------------------------------------------------------------- */
 import { useEffect, useState } from 'react'
-import { apiGet, ApiError } from './client'
-import { hydrateStore } from './persist'
-import { extrasUpdate } from './hydrateExtras'
+import { apiGet, ApiError } from '../client'
+import { hydrateStore } from '../persist'
+import { extrasUpdate } from '../hydrateExtras'
 import type {
   AuditEvent, BankAccount, BankStatementLine, BuyerLotSelection, Catalogue,
   CeoApprovalRequest, CommissionSettlement, CompanyBankAccount, DeliveryOrder, DepositClaim,
   EmdForfeiture, FinanceConfig, Invoice, Lot, RefundRequest, User, Wallet,
   WithdrawalRequest, WithdrawalWindowConfig,
-} from '../types'
+} from '../../types'
 
 interface FinancePayload {
   serverTime: string
