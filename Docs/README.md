@@ -2,7 +2,7 @@
 
 | Folder | What it holds | Status |
 |---|---|---|
-| [`architecture/`](architecture/) | How the system works **today**: overview and folder tree, auction/bidding/money, database | current |
+| [`architecture/`](architecture/) | How the system works **today**: overview and folder tree, auction/bidding/money, database, session tokens, foreign-key proposal | current |
 | [`audit/`](audit/) | The FB-001…FB-076 audit, client decisions D1–D10, implementation trackers, demo readiness, review readiness, audit test scripts | historical record + current reports (see its README) |
 | [`specs/`](specs/) | Approved screen and role specification (read before changing a role) | approved reference |
 | `plans/`, `prompt/`, `superpowers/`, `staff-on-behalf-of-buyer-seller-prompt.md` | Early planning notes and prompts for individual features | historical |

@@ -89,6 +89,8 @@ node scripts/smoke-auth.mjs --url http://localhost:4000   # live security checkl
 | How the system is put together | `Docs/architecture/overview.md` |
 | Bidding, auto-bid, EMD, wallets, invoices, RFQ | `Docs/architecture/auction-and-money.md` |
 | Tables, migrations, seeding | `Docs/architecture/database.md` |
+| Sessions, refresh-token storage, support sessions | `Docs/architecture/session-tokens.md` |
+| Proposed foreign keys (not applied) | `Docs/architecture/foreign-key-proposal.md` |
 | API endpoints, auth, deployment notes | `server/README.md` |
 | Web app conventions | `prototype_v2/ferrobid/README.md`, `ARCHITECTURE.md` |
 | What was audited, decided and fixed | `Docs/audit/` (index in `Docs/README.md`) |

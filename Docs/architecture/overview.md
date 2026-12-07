@@ -32,7 +32,7 @@ MetalBid/
 │   ├── architecture/             this folder: how the system works today
 │   ├── audit/                    FB-001…FB-076 audit, decisions D1–D10, readiness reports, test scripts
 │   ├── specs/                    approved screen/role specification
-│   └── plans/, refactor-decisions/, v1.*/…   historical planning records
+│   └── plans/, prompt/, superpowers/, refactor-decisions/, v1.*/…   historical planning records
 ├── prototype_v2/ferrobid/        the web app
 │   ├── src/
 │   │   ├── main.tsx, App.tsx     entry point and the route tree (roles → layouts → pages)
@@ -101,7 +101,7 @@ routes/persistence.routes.mjs
 * **Every request** passes `authenticate` (reads the bearer token, loads the *database* role and `token_version`, so a demoted or suspended account loses access immediately) and `enforcePasswordChange`.
 * **Every route has an explicit guard** (`routes/*.routes.mjs`): `public_`, `requireAuth`, `requireSelfOrRole`, `requireRole`, `requireGoodStanding`, `refuseWhenImpersonated`.
 * **A role grants a kind of work, never a record.** Ownership is checked in `persistence/policy.mjs` against the row as it exists in the database.
-* **Impersonation.** Sub Admin / Super Admin can sign in as a buyer or seller with a written reason; the session is flagged, audited and refused on money routes. Staff accounts and the CEO cannot be impersonated.
+* **Impersonation.** Sub Admin / Super Admin can sign in as a buyer or seller with a written reason; the session is flagged, audited (`impersonation.start`, `.end`, `.expired`) and refused on money routes. It ends 30 minutes after it starts and refreshing never extends it. Staff accounts and the CEO cannot be impersonated. Token storage and the cookie recommendation are in `session-tokens.md`.
 
 Role hierarchy (`auth/roles.mjs`):
 
