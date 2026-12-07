@@ -16,6 +16,7 @@
    is out of date by definition and must not win.
 --------------------------------------------------------------------------- */
 import { pool, closePool } from '../src/db/pool.mjs'
+import { assertSafeDatabase } from '../src/db/guard.mjs'
 import { toDbDateTime } from '../src/lib/time.mjs'
 import { newId } from '../src/auth/tokens.mjs'
 import { SECTIONS, BLOCKS } from '../src/cms/inventory.mjs'
@@ -23,6 +24,10 @@ import { SECTIONS, BLOCKS } from '../src/cms/inventory.mjs'
 const flags = new Set(process.argv.slice(2))
 const CHECK = flags.has('--check')
 const RESET = flags.has('--reset')
+
+/* --reset deletes every content block, so it is local-only; a plain seed (which
+   never overwrites) may run against a remote database once its name is confirmed. */
+assertSafeDatabase({ purpose: RESET ? 'CMS seed --reset (deletes all site content)' : 'CMS seed', localOnly: RESET })
 
 /* Seeded rows are attributed to the system, not to whoever ran the script:
    nobody authored them, and pinning them on an operator would put a name

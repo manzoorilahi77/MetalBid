@@ -615,6 +615,11 @@ if (DRY) {
 
 /* -------------------------------- write ---------------------------------- */
 
+/* This replaces every table's contents, so it only ever runs against a local,
+   non-production database. */
+const { assertSafeDatabase } = await import('../src/db/guard.mjs')
+assertSafeDatabase({ purpose: 'The fixture seed (wipes and reloads every table)', localOnly: true })
+
 const { pool, closePool } = await import('../src/db/pool.mjs')
 const conn = await pool.getConnection()
 await conn.beginTransaction()

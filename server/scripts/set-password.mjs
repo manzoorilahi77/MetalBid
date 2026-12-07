@@ -23,6 +23,7 @@
          staff role is exactly the thing this whole change exists to remove.
 --------------------------------------------------------------------------- */
 import { pool, closePool } from '../src/db/pool.mjs'
+import { assertSafeDatabase } from '../src/db/guard.mjs'
 import { toDbDateTime } from '../src/lib/time.mjs'
 import { hashPassword, passwordProblem, generateTempPassword } from '../src/auth/password.mjs'
 import { env } from '../src/config/env.mjs'
@@ -93,6 +94,9 @@ async function list() {
 }
 
 async function setOne({ user, email, password }) {
+  /* A real administrator task, so a remote database is allowed once its name
+     is confirmed in the shell (FERROBID_REMOTE_DB_CONFIRM=<DB_NAME>). */
+  assertSafeDatabase({ purpose: 'Setting a password' })
   const [[row]] = await pool.query('SELECT id, name, role, login_email FROM users WHERE id = ? LIMIT 1', [user])
   if (!row) throw new Error(`No account with id ${user}`)
 
@@ -137,6 +141,7 @@ async function seedDev() {
   if (env.NODE_ENV === 'production') {
     throw new Error('--seed-dev refuses to run with NODE_ENV=production')
   }
+  assertSafeDatabase({ purpose: 'Development passwords (--seed-dev)', localOnly: true })
   const problem = passwordProblem(DEV_PASSWORD)
   if (problem) throw new Error(`DEV_PASSWORD is not usable: ${problem}`)
 

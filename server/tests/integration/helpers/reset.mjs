@@ -10,7 +10,12 @@
    ../setup.env.mjs and server/.env.test. Never run against a real database.
 --------------------------------------------------------------------------- */
 import { pool } from '../../../src/db/pool.mjs'
+import { assertSafeDatabase } from '../../../src/db/guard.mjs'
 import { toDbDateTime } from '../../../src/lib/time.mjs'
+
+/* resetDb() deletes every row it touches: never against anything but a local,
+   non-production database, whatever the env file says. */
+assertSafeDatabase({ purpose: 'The integration-test reset', localOnly: true })
 
 const HOUR = 3_600_000
 const DAY = 24 * HOUR

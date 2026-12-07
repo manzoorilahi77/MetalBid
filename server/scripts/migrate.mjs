@@ -10,7 +10,11 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { pool, closePool } from '../src/db/pool.mjs'
+import { assertSafeDatabase } from '../src/db/guard.mjs'
 import { toDbDateTime, nowUtc, formatIst } from '../src/lib/time.mjs'
+
+/* A remote database needs FERROBID_REMOTE_DB_CONFIRM=<DB_NAME> in the shell. */
+assertSafeDatabase({ purpose: 'Migration' })
 
 /** Strip full-line `--` comments, then split on ';'. Adequate because we author
  *  every migration here; it would need a real lexer if `--` could appear inside

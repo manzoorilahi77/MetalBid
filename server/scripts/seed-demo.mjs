@@ -4,8 +4,8 @@
    Run:  ENV_FILE=.env.audit DEMO_MONEY=1 node scripts/seed-demo.mjs
 
    SAFETY. This wipes the domain tables of the database it points at. It refuses
-   to run unless DB_HOST is this machine, so it can never touch a shared or live
-   database. It leaves configuration (CMS, page and role registries, master
+   to run unless DB_HOST is this machine and NODE_ENV is not production
+   (src/db/guard.mjs), so it can never touch a shared or live database. It leaves configuration (CMS, page and role registries, master
    data, migrations) alone.
 
    Everything is created through the same functions the application uses (wallet
@@ -18,7 +18,7 @@
    database and in a `VITE_DEMO=1` build.
 --------------------------------------------------------------------------- */
 import { pool, closePool } from '../src/db/pool.mjs'
-import { env } from '../src/config/env.mjs'
+import { assertSafeDatabase } from '../src/db/guard.mjs'
 import { toDbDateTime } from '../src/lib/time.mjs'
 import { hashPassword } from '../src/auth/password.mjs'
 import { creditWallet, fundEmd, placeBid } from '../src/auction/bidding.mjs'
@@ -27,11 +27,7 @@ import { issueInvoice } from '../src/finance/invoices.mjs'
 import * as rfq from '../src/services/rfq.mjs'
 import { settleLot } from '../src/auction/autobid.mjs'
 
-const HOST = process.env.DB_HOST ?? env.DB_HOST
-if (!['127.0.0.1', 'localhost', '::1'].includes(HOST)) {
-  console.error(`Refusing to seed: DB_HOST is "${HOST}". This script only runs against a database on this machine.`)
-  process.exit(1)
-}
+assertSafeDatabase({ purpose: 'The demonstration seed (wipes the domain tables)', localOnly: true })
 const PASSWORD = process.env.DEMO_PASSWORD ?? 'FerroBid@Dev2026'
 const now = Date.now()
 const H = 3_600_000

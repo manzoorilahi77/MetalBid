@@ -42,6 +42,8 @@ can be forced in the browser with `VITE_LOCAL_SEED=1` for offline UI work.
 | `node scripts/smoke-auth.mjs` | run the security checklist against a live server |
 | `npm run jobs:tick` | run one scheduler pass by hand |
 
+Every script above that writes checks its target first (`src/db/guard.mjs`). A database on this machine is always allowed. A remote one needs its name confirmed in the shell, `FERROBID_REMOTE_DB_CONFIRM=<DB_NAME>`, for `db:migrate`, `db:seed-cms`, `db:passwords -- --user` and `reseed-page-registry.mjs`. `db:seed`, `db:seed-auth`, `seed-demo.mjs`, `db:seed-cms -- --reset` and the integration-test reset are local-only and refuse `NODE_ENV=production`.
+
 ## Endpoints
 
 | endpoint | serves |
@@ -385,7 +387,7 @@ production: `AUTH_SECRET`, `ALLOWED_ORIGINS`, and `NODE_ENV=production`.
    - `NODE_ENV=production` — turns off things that are only safe in dev, most
      importantly `db:seed-auth`'s demo-password seeding, which refuses to run
      when this is set.
-2. **Migrate, then seed the CMS once**: `npm run db:migrate` (idempotent —
+2. **Migrate, then seed the CMS once** (the remote database's name must be confirmed: `FERROBID_REMOTE_DB_CONFIRM=<DB_NAME> npm run db:migrate`): `npm run db:migrate` (idempotent —
    safe to run on every deploy) and `npm run db:seed-cms` (also idempotent —
    never overwrites a section an operator already switched off, or a block
    someone already edited). Do **not** run `npm run db:seed` against a

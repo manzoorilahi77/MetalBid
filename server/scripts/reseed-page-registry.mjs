@@ -53,6 +53,9 @@ if (DRY) {
   process.exit(0)
 }
 
+const { assertSafeDatabase } = await import('../src/db/guard.mjs')
+assertSafeDatabase({ purpose: 'Reseeding page_registry' })
+
 const { pool, closePool } = await import('../src/db/pool.mjs')
 const conn = await pool.getConnection()
 await conn.beginTransaction()
