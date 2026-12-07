@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Sub Admin / Operation Manager — enquiries and grievances (D9, D10).
+   Sub Admin and Super Admin — enquiries and grievances (D9, D10).
 
    What the public Contact Us, membership request and Grievance forms feed. A
    grievance reply marked "public" appears on the filer's tracking page; an

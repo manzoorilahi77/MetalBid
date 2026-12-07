@@ -291,7 +291,7 @@ const PrivacyPolicy = () => {
      CMS copy has to land — the Sub Admin's editor writes to these exact section
      keys under route '/legal/privacy'. Every accessor takes the string this page
      already hardcoded as its fallback, so nothing changes on screen until
-     somebody publishes. See api/useCmsPage.ts. */
+     somebody publishes. See api/hooks/useCmsPage.ts. */
   const cms = useCmsPage('/legal/privacy');
 
   return (

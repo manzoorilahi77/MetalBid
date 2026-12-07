@@ -2,8 +2,8 @@
    Shared CMS content rendering — the one place that turns a block's raw JSON
    value into on-screen output.
 
-   Used by two callers that must never drift apart: the public page
-   (pages/CmsPage.tsx) and the editor's live preview (pages/cms/Blocks.tsx).
+   Used by the editor's live preview (pages/cms/Blocks.tsx), so the preview
+   and the published output are rendered by the same code.
    Before this existed, the editor could only guess what a save would look
    like; now it renders through the exact same code the visitor's browser
    does, so "what you see" really is "what you get."

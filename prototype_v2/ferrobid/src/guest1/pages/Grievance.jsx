@@ -140,7 +140,7 @@ export const Grievance = () => {
      already hardcoded as its fallback, so nothing changes on screen until
      somebody publishes. The form and the officer block are locked on — a
      complainant must always be able to reach them — so there are no cms.on()
-     gates on this page. See api/useCmsPage.ts. */
+     gates on this page. See api/hooks/useCmsPage.ts. */
   const cms = useCmsPage('/grievance');
   const reduceMotion = useReducedMotion();
   const contact = usePublicContact();

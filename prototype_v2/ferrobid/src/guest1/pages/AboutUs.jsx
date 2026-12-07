@@ -245,7 +245,7 @@ const panelItem = {
 
 const GovernanceMap = ({ activeId, onSelect }) => {
   /* Same route as the page that renders this section — the hook caches per
-     route, so the two calls share one request. See api/useCmsPage.ts. */
+     route, so the two calls share one request. See api/hooks/useCmsPage.ts. */
   const cms = useCmsPage('/about');
   const active = ALL_ROLES.find(role => role.id === activeId) ?? ALL_ROLES[0];
   const ActiveIcon = active.icon;
@@ -741,7 +741,7 @@ export const AboutUs = () => {
      CMS copy has to land — the Sub Admin's editor writes to these exact section
      keys under route '/about'. Every accessor takes the string this page
      already hardcoded as its fallback, so nothing changes on screen until
-     somebody publishes. See api/useCmsPage.ts. */
+     somebody publishes. See api/hooks/useCmsPage.ts. */
   const cms = useCmsPage('/about');
 
   /* The pipeline and the governance map describe the same chain, so the role

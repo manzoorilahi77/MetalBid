@@ -17,8 +17,8 @@ export default defineConfig({
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/**/*.test.ts'],
     testTimeout: 30000,
-    // Each test file re-imports and re-transforms the ~5,500-line store module
-    // per test case (see tests/helpers/freshStore.ts). Running many files'
+    // Each test file re-imports and re-transforms the whole store (store.ts and
+    // its slices) per test case (see tests/helpers/freshStore.ts). Running many files'
     // worker forks at once starves this machine rather than speeding things up
     // — sequential file execution is slower per-file but far more reliable.
     fileParallelism: false,

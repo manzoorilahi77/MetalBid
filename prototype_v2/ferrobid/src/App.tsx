@@ -86,7 +86,7 @@ import AuctionHistory from './pages/auction/History'
 import AuctionReports from './pages/auction/Reports'
 
 /* finance administrator */
-import { ReadOnlyBanner } from './pages/shared/finance'
+import { ReadOnlyBanner } from './pages/finance/shared'
 import FinanceDashboard from './pages/finance/Dashboard'
 import ProfitLoss from './pages/finance/ProfitLoss'
 import FinanceDeposits from './pages/finance/Deposits'
@@ -407,13 +407,11 @@ export default function App() {
           {/* `/` never reaches this router — Guest1Gate rewrites it to `/home`
               and hands it to the public site, which is the real homepage. This
               redirect is a backstop for the case where that ever fails, so the
-              app opens somewhere useful rather than on a 404. The manager's own
-              second homepage (pages/Home.tsx) is no longer routed: nobody could
-              reach it, and it was already being edited by mistake. It stays on
-              disk only until its two store-backed features — the testimonials
-              submit/moderate flow and the live announcements feed — are moved
-              onto the real homepage, which is where they were always meant to
-              be seen. */}
+              app opens somewhere useful rather than on a 404. The manager app's
+              own second homepage (pages/Home.tsx) was never reachable and has
+              been removed; its testimonials submit/moderate flow and live
+              announcements feed, still to be carried onto the real homepage,
+              can be read in commit ee833ec. */}
           <Route index element={<Navigate to="/browse" replace />} />
           <Route path="/login" element={<Navigate to="/home/auth" replace />} />
           <Route path="/bidding/:catalogueId" element={<BiddingRoom />} />
@@ -424,7 +422,8 @@ export default function App() {
               Same components, not copies.
 
               Pricing, About, Contact, Blog, Knowledge and Grievance were also
-              declared here, each rendering CmsPage. They were unreachable: the
+              declared here, each rendering a generic CMS page (since removed).
+              They were unreachable: the
               footer and every other link point at the public site's own
               versions under #/home/*, so the CMS was publishing into pages no
               visitor could open. Those guest1 pages now read the same section

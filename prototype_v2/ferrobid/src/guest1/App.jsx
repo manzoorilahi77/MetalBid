@@ -367,7 +367,7 @@ function NotFound() {
 
 function Home() {
   /* The homepage visitors actually land on. The manager app had a second,
-     CMS-wired homepage at `/` (pages/Home.tsx) that Guest1Gate made
+     CMS-wired homepage at `/` (pages/Home.tsx, since removed) that Guest1Gate made
      unreachable — so every headline an editor published went nowhere. The
      '/' section registry is seeded with real content blocks; this is where
      they now render. Fallbacks are the strings already on the page, so

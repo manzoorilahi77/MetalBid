@@ -21,7 +21,7 @@ import { useNow } from '../../lib/useTick'
 import { PERIOD_LABEL, periodBounds, within, type PeriodKey } from '../../lib/money'
 import { downloadCsv } from '../../lib/csv'
 import { buildAuditPackRows } from '../../lib/auditPack'
-import { LedgerRow, MoneyStat, ScopeNote, SectionTitle, useBooks } from '../shared/finance'
+import { LedgerRow, MoneyStat, ScopeNote, SectionTitle, useBooks } from './shared'
 
 type Row = [string, string | number]
 

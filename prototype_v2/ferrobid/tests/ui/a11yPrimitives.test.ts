@@ -5,7 +5,7 @@ import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Segmented, Toggle, ToggleNameContext } from '../../src/components/ui'
-import { QueueStrip } from '../../src/pages/shared/finance'
+import { QueueStrip } from '../../src/pages/finance/shared'
 import { copyText } from '../../src/lib/clipboard'
 
 const noop = () => {}

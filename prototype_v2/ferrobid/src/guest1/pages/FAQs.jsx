@@ -370,7 +370,7 @@ export const FAQs = () => {
      CMS copy has to land — the Sub Admin's editor writes to these exact section
      keys under route '/help/faqs'. Every accessor takes the string this page
      already hardcoded as its fallback, so nothing changes on screen until
-     somebody publishes. See api/useCmsPage.ts. */
+     somebody publishes. See api/hooks/useCmsPage.ts. */
   const cms = useCmsPage('/help/faqs');
   const reduceMotion = useReducedMotion();
   const [query, setQuery] = useState('');
