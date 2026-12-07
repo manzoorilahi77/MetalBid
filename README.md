@@ -1,19 +1,102 @@
-# MetalBid
+# FerroBid (MetalBid)
 
-Digital metal auction platform — built by AspiraSys for Metal Bid Technologies.
+A B2B e-auction marketplace for metal and scrap in India. Sellers list lots, field staff inspect them, operations and auction managers build and publish catalogues, buyers fund a refundable earnest-money deposit (EMD) and bid live, finance settles payments and issues GST invoices, and the CEO signs off high-value decisions.
 
-**🔗 Live demo:** https://manzoorilahi77.github.io/MetalBid/
+Built by AspiraSys for Metal Bid Technologies. This repository is the working codebase: a React web app, a Node API and a MySQL schema, with an audit trail of the work done to harden them.
 
-## About
+## Technology
 
-MetalBid is a digital auction platform for buying and selling metal/scrap lots, covering
-the full lifecycle from entity and lot verification through live bidding to settlement and
-logistics handover, across 6 roles (Buyer, Seller, Executive Admin, Sub Admin, Super Admin,
-and Guest).
+| Layer | Stack |
+|---|---|
+| Web app | React 19, TypeScript, Vite, Tailwind 4, Zustand, React Router (HashRouter), Recharts |
+| API | Node 22, Express 5, `mysql2` (no ORM). Runtime dependencies: `express`, `cors`, `mysql2` |
+| Database | MySQL 8 (utf8mb4, UTC storage, IST display), forward-only SQL migrations |
+| Tests | Vitest (web app), `node:test` integration tests against a disposable MySQL (API) |
 
-## Repo structure
+## Repository layout
 
-- [`prototype_v1/ferrobid/`](prototype_v1/ferrobid/) — clickable front-end prototype (React 19 + TypeScript + Vite),
-  the app deployed at the live demo link above. See its [README](prototype_v1/ferrobid/README.md) for the stack,
-  what's simulated, and a suggested demo walkthrough.
-- [`Docs/`](Docs/) — requirements and work breakdown structure (WBS) documentation.
+```
+Docs/                       documentation (start at Docs/README.md)
+  architecture/             how the system works today: overview, auction and money, database
+  audit/                    FB-001…FB-076 audit, client decisions D1–D10, readiness reports, test scripts
+  specs/                    approved screen and role specification
+prototype_v2/ferrobid/      web app (see its README)
+server/                     API, migrations, seed scripts, integration tests (see its README)
+.github/workflows/          CI and Pages workflows (not changed by development work)
+```
+
+`prototype_v2/ferrobid` and `server` keep these names because the CI workflows reference them.
+
+## Quick start (local)
+
+Prerequisites: Node 22, a local MySQL 8 you may freely wipe.
+
+```bash
+# 1. API
+cd server
+cp .env.example .env            # fill in DB_* and a random AUTH_SECRET (>= 32 chars); never commit .env
+npm install
+npm run db:migrate
+npm run db:seed-cms
+npm run db:seed-auth            # development accounts only; refuses NODE_ENV=production
+npm run dev                     # http://localhost:4000
+
+# 2. Web app (second terminal)
+cd prototype_v2/ferrobid
+npm install
+npm run dev                     # http://localhost:5173
+```
+
+The database needs fixture data before first use: generate `server/seed-data/store-dump.json` with `npx tsx scripts/dump-store.ts` in the web app, then `npm run db:seed` in `server/` (this wipes and reloads the database).
+
+### Demonstration setup
+
+For a client walkthrough on a throwaway database:
+
+```bash
+cd server
+ENV_FILE=.env.audit DEMO_MONEY=1 node scripts/seed-demo.mjs   # realistic data for all nine demo roles; local databases only
+ENV_FILE=.env.audit DEMO_MONEY=1 node src/server.mjs          # simulated wallet top-up enabled
+cd ../prototype_v2/ferrobid && VITE_DEMO=1 npm run dev         # one-click role sign-in
+```
+
+`ENV_FILE` points at a gitignored env file inside `server/`. The demo accounts and the role-by-role sequence are in `Docs/audit/15 — Demo Readiness Report.md`. `DEMO_MONEY` and `VITE_DEMO` must never be set for a real deployment; the production bundle check (`npm run check:bundle`) and the server's production guards enforce this.
+
+## Tests and checks
+
+```bash
+# web app (prototype_v2/ferrobid)
+npx tsc -b                 # type check
+npm run build              # production build
+npm test                   # vitest
+npm run check:bundle       # no demo credentials in dist/
+
+# API (server) — uses server/.env.test, a disposable database; never point it at real data
+npm run test:integration
+node scripts/smoke-auth.mjs --url http://localhost:4000   # live security checklist against a running API
+```
+
+## Environment configuration
+
+* `server/.env.example` and `prototype_v2/ferrobid/.env.example` list every variable with its purpose. Real `.env*` files are gitignored.
+* The API refuses to start without `AUTH_SECRET`. There is no development default.
+* `NODE_ENV=production` tightens rate limits and error detail and disables the development password seeder.
+
+## Documentation map
+
+| Need | Read |
+|---|---|
+| How the system is put together | `Docs/architecture/overview.md` |
+| Bidding, auto-bid, EMD, wallets, invoices, RFQ | `Docs/architecture/auction-and-money.md` |
+| Tables, migrations, seeding | `Docs/architecture/database.md` |
+| API endpoints, auth, deployment notes | `server/README.md` |
+| Web app conventions | `prototype_v2/ferrobid/README.md`, `ARCHITECTURE.md` |
+| What was audited, decided and fixed | `Docs/audit/` (index in `Docs/README.md`) |
+| Approved screens and roles | `Docs/specs/` |
+
+## Known limitations
+
+* Email/SMS delivery is not connected to a provider; OTPs and notices go to an in-memory outbox in development.
+* The web app carries a full copy of the business rules for instant UI; the server re-checks money and permissions but not every derived rule.
+* Several items from the security review are documented but deliberately not changed (see `Docs/audit/16 — Code Review Readiness.md`).
+* Production deployment (hosting, secrets, DNS, backups) is outside this repository's automation.
