@@ -1,5 +1,4 @@
-node_modules
-dist
+# Most ignore rules (node_modules, dist, env files, tooling) live in the
+# repository root .gitignore. This file only adds Vite's convention that any
+# *.local file (for example .env.local) is a per-developer override.
 *.local
-.DS_Store
-.gstack/
