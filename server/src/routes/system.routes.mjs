@@ -3,6 +3,7 @@ import { pool } from '../db/pool.mjs'
 import { requireRole } from '../auth/middleware.mjs'
 import { ADMIN_ROLES } from '../auth/roles.mjs'
 import { subscribe, subscriberCount } from '../realtime/bus.mjs'
+import { clientIp } from '../security/ratelimit.mjs'
 import { tick } from '../jobs/scheduler.mjs'
 import { public_, route } from './helpers.mjs'
 
@@ -28,7 +29,7 @@ export function registerSystemRoutes(app) {
      event (an outbid notice) reaches one account only. */
   app.get('/api/stream', public_, (req, res) => {
     subscribe({
-      req, res,
+      req, res, ip: clientIp(req),
       userId: req.auth?.userId ?? null,
       role: req.auth?.role ?? 'guest',
       catalogueId: typeof req.query.catalogueId === 'string' ? req.query.catalogueId : null,

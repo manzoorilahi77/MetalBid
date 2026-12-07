@@ -21,7 +21,7 @@ import express from 'express'
 import cors from 'cors'
 import { env, PRODUCTION } from './config/env.mjs'
 import { describeError } from './http/errors.mjs'
-import { authenticate, enforcePasswordChange } from './auth/middleware.mjs'
+import { authenticate, enforcePasswordChange, requireAuth } from './auth/middleware.mjs'
 import { rateLimit, byUserOrIp } from './security/ratelimit.mjs'
 import { securityHeaders, requestId, requestLog, requireJsonBody } from './security/headers.mjs'
 import { MAX_UPLOAD_BYTES } from './services/uploads.mjs'
@@ -68,23 +68,30 @@ export function createApp() {
   app.use(requestId)
   app.use(securityHeaders)
 
-  /* Uploads are raw bytes and must not meet the JSON parser. Mounted before it. */
+  /* Who is calling, and a floor under everything, both BEFORE any body is read:
+     an anonymous client must not be able to make the server buffer megabytes per
+     request, and one client must not exhaust the 8-connection pool however it is
+     authenticated. Per-route limits sit on top of this. */
+  app.use(authenticate)
+  app.use(requestLog())
+  app.use(rateLimit({ name: 'global', limit: 600, windowMs: 60_000, key: byUserOrIp }))
+
+  /* Uploads are raw bytes and must not meet the JSON parser, so they are mounted
+     first. Only a signed-in caller may send a body here; anyone else is refused
+     before the (up to 15 MB) buffer is read. Downloads (GET) stay public. */
+  app.use('/api/uploads', (req, res, next) => (req.method === 'POST' ? requireAuth(req, res, next) : next()))
   app.use('/api/uploads', express.raw({ type: '*/*', limit: MAX_UPLOAD_BYTES }))
 
   /* 100kb (the express default) is too small for /api/mutate: the client sends
      one batch per user action, and a bulk decision touching a few hundred lots
      plus their audit rows clears 100kb easily. A 413 there surfaces as a save
-     that retries forever. */
-  app.use(express.json({ limit: '5mb' }))
+     that retries forever. Every other route takes small bodies, so it gets a much
+     lower ceiling. The first parser to run consumes the body; the second skips. */
+  app.use('/api/mutate', express.json({ limit: '5mb' }))
+  app.use(express.json({ limit: '1mb' }))
   app.use(requireJsonBody)
 
-  app.use(authenticate)
   app.use(enforcePasswordChange)
-  app.use(requestLog())
-
-  /* A floor under everything, so one client cannot exhaust the 8-connection pool
-     however it is authenticated. Per-route limits sit on top of this. */
-  app.use(rateLimit({ name: 'global', limit: 600, windowMs: 60_000, key: byUserOrIp }))
 
   /* ----- routes. Order matters only where paths overlap; none do. ----- */
   registerSystemRoutes(app)

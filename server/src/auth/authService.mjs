@@ -18,7 +18,7 @@
       the throttle and the answer to "was this account being probed".
 --------------------------------------------------------------------------- */
 import { pool } from '../db/pool.mjs'
-import { env } from '../config/env.mjs'
+import { PRODUCTION } from '../config/env.mjs'
 import { toDbDateTime } from '../lib/time.mjs'
 import { hashPassword, verifyPassword, needsRehash, passwordProblem, generateTempPassword } from './password.mjs'
 import { signAccessToken, accessTtlFor, newId } from './tokens.mjs'
@@ -40,7 +40,6 @@ const GENERIC_FAILURE = 'That user ID and password do not match an account'
 
    Loosened outside production: repeated wrong-password testing should not
    spend fifteen minutes locked out of the box under test. */
-const PRODUCTION = env.NODE_ENV === 'production'
 const IP_WINDOW_MINUTES = 15
 /* Exported so the tests can run the production numbers without production. */
 export const throttle = {
@@ -358,10 +357,10 @@ export async function issueTemporaryPassword({ auth, userId, password = null }) 
   const u = rows[0]
   if (!u) throw reject('No such user', 404, 'not_found')
 
-  /* Only the break-glass account may reset another admin's password: otherwise
-     one Sub Admin can take over another's account, and "who did this" stops
-     being answerable. */
-  if (hasRole(u.role, ADMIN_ROLES) && auth.role !== 'super_admin' && auth.userId !== u.id) {
+  /* Only the break-glass account may reset another admin's (or the CEO's) password:
+     otherwise one Sub Admin can take over another's account, or the CEO's, and
+     "who did this" stops being answerable. Impersonation already refuses the CEO. */
+  if ((hasRole(u.role, ADMIN_ROLES) || u.role === 'ceo') && auth.role !== 'super_admin' && auth.userId !== u.id) {
     throw reject('Only platform support can reset an administrator password', 403, 'forbidden')
   }
 

@@ -292,7 +292,7 @@ const validKey = (key) => typeof key === 'string' && key.length >= 8 && key.leng
  *  balance + emd_locked never drifts from the ledger. A retry with the same
  *  `idempotencyKey` returns the original answer instead of locking again. */
 export async function fundEmd({ buyerId, catalogueId, lotIds, method = 'wallet', idempotencyKey = null }) {
-  if (!buyerId || !catalogueId || !Array.isArray(lotIds) || lotIds.length === 0
+  if (typeof buyerId !== 'string' || typeof catalogueId !== 'string' || !buyerId || !catalogueId || !Array.isArray(lotIds) || lotIds.length === 0
       || lotIds.some((id) => typeof id !== 'string')) {
     throw fail('buyerId, catalogueId and a non-empty lotIds array are required', 400, 'invalid_request')
   }

@@ -33,7 +33,7 @@
    version bumps and cache invalidations.
 --------------------------------------------------------------------------- */
 import { pool } from '../db/pool.mjs'
-import { ENTITIES, toColumns } from './entities.mjs'
+import { ENTITIES, toColumns, fieldSpec } from './entities.mjs'
 import { hasRole, isStaff, ADMIN_ROLES, ROLES, ANONYMOUS_ROLES } from '../auth/roles.mjs'
 import { readSetting, DEFAULT_FINANCE_CONFIG } from '../services/settings.mjs'
 import { assertEligibleBidder, assertValidRate } from '../auction/bidding.mjs'
@@ -153,6 +153,7 @@ const CATALOGUE_RANK = { draft: 0, upcoming: 1, live: 2, closed: 3 }
 /* Fields only a signer may change on an approval (FB-068). */
 const APPROVAL_DECISION_COLS = ['status', 'decided_by', 'decided_at', 'decision_note', 'info_note', 'info_asked_at']
 const APPROVAL_DECIDED = new Set(['approved', 'refused'])
+const APPROVAL_REQUEST_COLS = ['kind', 'ref_id', 'amount', 'summary', 'reason', 'requested_by', 'requested_at', 'payload']
 
 /* Maker-checker (FB-028): the person who raised a request cannot decide it, and
    the decider columns are stamped by the server. */
@@ -226,6 +227,9 @@ export async function authorizeOps(ops, auth) {
 const IMPERSONATION_BLOCKED_ENTITIES = new Set([
   'depositClaims', 'withdrawalRequests', 'refundRequests', 'bankAccounts', 'emdExemptionRequests',
   'passwordResets', 'users',
+  /* An auto-bid is a standing instruction to bid, and /api/bids already refuses a
+     borrowed session; approvals and forfeitures are decisions about other people's money. */
+  'autoBids', 'emdForfeitures', 'ceoApprovals',
 ])
 
 async function authorizeOne(ctx, original, i) {
@@ -463,6 +467,7 @@ function staffRules(ctx, op, prior, entity) {
   if (entity === 'ceoApprovals') row = approvalRules(ctx, row, prior)
 
   if (MAKER_CHECKER[entity] && prior) row = makerChecker(ctx, entity, row, prior)
+  else if (MAKER_CHECKER[entity] && !prior && entity !== 'ceoApprovals') row = makerCheckerOnInsert(ctx, entity, row)
 
   if (entity === 'withdrawalRequests' && prior) {
     /* Second signature on large withdrawals: the processor is not the reviewer. */
@@ -503,8 +508,26 @@ function approvalRules(ctx, row, prior) {
         detail: `${prior.kind} ${prior.summary ?? ''}`.slice(0, 500), severity: 'warning' })
     }
   }
-  /* Requests are immutable apart from the decision fields. */
+  /* Requests are immutable apart from the decision fields. Once a decision is being
+     made or has been made, what was asked cannot be rewritten: publishGate trusts
+     an approved row's kind, ref and amount, so re-pointing one would reuse a real
+     approval for a different catalogue. The columns are dropped, not refused, so a
+     client that re-posts the whole row keeps working. */
+  if (isDecision.length || APPROVAL_DECIDED.has(prior.status)) {
+    return dropColumns('ceoApprovals', row, APPROVAL_REQUEST_COLS)
+  }
   return row
+}
+
+/** A row inserted already in a decided state (a forfeiture created as `applied`)
+ *  is a raise and a decision in one step. Below the threshold that is the owner's
+ *  documented policy; at or above it the same two-person rule applies as to an
+ *  update, so skipping the "pending" state cannot skip the second person. */
+function makerCheckerOnInsert(ctx, entity, row) {
+  const rule = MAKER_CHECKER[entity]
+  if (!rule.decided.includes(row.status)) return row
+  ctx.effects.checks.push({ type: 'makerChecker', rule, prior: { amount: row.amount }, actor: ctx.auth.userId })
+  return { ...row, [camel(rule.decider)]: ctx.auth.userId, [camel(rule.at)]: new Date().toISOString() }
 }
 
 function makerChecker(ctx, entity, row, prior) {
@@ -856,7 +879,7 @@ const rowKey = (entity, row) => {
 function validateRow(entity, row) {
   const spec = ENTITIES[entity]
   for (const [field, value] of Object.entries(row)) {
-    const def = spec.fields[field]
+    const def = fieldSpec(spec, field)
     if (!def || value === undefined || value === null) continue
     const type = def[1]
     if (type === 'json') {
@@ -891,7 +914,7 @@ function dropColumns(entity, row, columns) {
   const banned = new Set(columns)
   const out = {}
   for (const [field, value] of Object.entries(row ?? {})) {
-    const col = spec.fields[field]?.[0] ?? field
+    const col = fieldSpec(spec, field)?.[0] ?? field
     if (banned.has(col)) continue
     out[field] = value
   }

@@ -22,7 +22,10 @@ export function registerMoneyRoutes(app) {
   app.post('/api/bids', requireAuth, refuseWhenImpersonated, requireGoodStanding,
     rateLimit({ name: 'bid', limit: 120, windowMs: 60_000, key: byUserOrIp }),
     route(async (req, res) => {
-      res.json(await placeBid({ ...req.body, bidderId: req.auth.userId }))
+      /* The bid type is the server's to record: only the auto-bidder places 'auto' or 'proxy'
+       bids, and a hand-placed bid must not claim to be one (it would skip the
+       leader-cannot-outbid-themselves rule). */
+      res.json(await placeBid({ ...req.body, type: 'manual', bidderId: req.auth.userId }))
     }))
 
   app.post('/api/emd/fund', requireAuth, refuseWhenImpersonated, requireGoodStanding, route(async (req, res) => {

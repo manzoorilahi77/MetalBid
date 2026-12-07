@@ -30,7 +30,9 @@ const B = 'bool'      // JS boolean -> TINYINT(1)
 const D = 'datetime'  // ISO string -> DATETIME(3) in UTC
 
 /** camelCase field -> [column, type?]. Fields absent here are silently dropped. */
-export const ENTITIES = {
+/* Null prototype: an entity named "constructor" or "toString" must read as unknown,
+   not resolve to something inherited from Object. */
+export const ENTITIES = Object.assign(Object.create(null), {
   lots: {
     table: 'lots', key: ['id'], writableBy: ['exec_manager', 'auction_manager', 'seller', 'sub_admin', 'super_admin'],
     fields: {
@@ -392,6 +394,12 @@ export const ENTITIES = {
       contactPhone: ['contact_phone'], builtIn: ['built_in', B], active: ['active', B],
     },
   },
+})
+
+/** The [column, type] of a writable field, or undefined. Own properties only, so a
+ *  field called "constructor" is simply not writable. */
+export function fieldSpec(entity, field) {
+  return Object.hasOwn(entity.fields, field) ? entity.fields[field] : undefined
 }
 
 /** Convert one camelCase row to its column form, dropping anything unlisted. */
@@ -400,7 +408,7 @@ export function toColumns(entityName, row) {
   if (!entity) throw new Error(`unknown entity: ${entityName}`)
   const out = {}
   for (const [field, value] of Object.entries(row)) {
-    const spec = entity.fields[field]
+    const spec = fieldSpec(entity, field)
     if (!spec) continue // not writable — dropped, never passed through
     const [column, type] = spec
     if (value === undefined) continue

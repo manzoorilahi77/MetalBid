@@ -12,14 +12,15 @@
 --------------------------------------------------------------------------- */
 import { randomUUID } from 'node:crypto'
 import { pool } from '../db/pool.mjs'
-import { env } from '../config/env.mjs'
+import { env, PRODUCTION } from '../config/env.mjs'
 import { toDbDateTime } from '../lib/time.mjs'
 import { creditWallet } from '../auction/bidding.mjs'
 import { writeAudit } from '../lib/records.mjs'
 
 const fail = (status, code, message) => Object.assign(new Error(message), { status, code, expected: true })
 
-export const demoMoneyEnabled = () => (process.env.DEMO_MONEY ?? env.DEMO_MONEY) === '1'
+/** Simulated money exists for demonstrations only: the flag is ignored outright in production. */
+export const demoMoneyEnabled = () => !PRODUCTION && (process.env.DEMO_MONEY ?? env.DEMO_MONEY) === '1'
 export const DEMO_TOPUP_MIN = 10_000
 export const DEMO_TOPUP_MAX = 1_000_000
 

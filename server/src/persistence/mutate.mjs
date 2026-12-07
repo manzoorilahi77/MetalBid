@@ -222,6 +222,9 @@ export async function saveWallet(wallet) {
  *  omitted is a lot the buyer un-shortlisted. */
 export async function saveSelection(selection) {
   const { buyerId, catalogueId } = selection
+  if (typeof buyerId !== 'string' || typeof catalogueId !== 'string' || !buyerId || !catalogueId) {
+    throw Object.assign(new Error('buyerId and catalogueId are required'), { status: 400, code: 'invalid_request', expected: true })
+  }
   const lotIds = Array.isArray(selection.lotIds) ? selection.lotIds.filter((x) => typeof x === 'string') : []
   /* `emdFundedLotIds` from the client is deliberately ignored (FB-003): a lot is
      funded only when emd_holds says so, and only fundEmd and the scheduler write

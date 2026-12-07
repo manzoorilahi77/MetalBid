@@ -23,6 +23,11 @@
 /** Every open connection. Bounded so a leak or an attack cannot exhaust memory. */
 const subscribers = new Set()
 const MAX_SUBSCRIBERS = 500
+/** One address may hold at most this many streams, so a single client cannot use up
+ *  the global cap and shut every other watcher out. Generous enough for an office
+ *  behind one NAT address. */
+const MAX_PER_IP = 60
+const perIp = new Map()
 
 /** A short backlog so a client that reconnects after a blip does not miss the
  *  close it was watching for. Replayed by `Last-Event-ID`. */
@@ -86,8 +91,8 @@ function send(sub, event) {
  * that has been silent for a minute or two, and a comment line is the cheapest
  * thing that keeps it open.
  */
-export function subscribe({ req, res, userId, role, catalogueId, lastEventId }) {
-  if (subscribers.size >= MAX_SUBSCRIBERS) {
+export function subscribe({ req, res, userId, role, catalogueId, lastEventId, ip = null }) {
+  if (subscribers.size >= MAX_SUBSCRIBERS || (ip && (perIp.get(ip) ?? 0) >= MAX_PER_IP)) {
     res.status(503).json({ error: 'unavailable', message: 'Too many live connections — try again shortly' })
     return null
   }
@@ -100,8 +105,9 @@ export function subscribe({ req, res, userId, role, catalogueId, lastEventId }) 
   res.setHeader('X-Accel-Buffering', 'no')
   res.flushHeaders?.()
 
-  const sub = { res, userId, role, catalogueId: catalogueId ?? null }
+  const sub = { res, userId, role, catalogueId: catalogueId ?? null, ip }
   subscribers.add(sub)
+  if (ip) perIp.set(ip, (perIp.get(ip) ?? 0) + 1)
 
   /* Tell the client how long to wait before reconnecting, then replay anything
      it missed while it was away. */
@@ -122,17 +128,25 @@ export function subscribe({ req, res, userId, role, catalogueId, lastEventId }) 
       sub.res.write(`: ping ${Date.now()}\n\n`)
     } catch {
       clearInterval(heartbeat)
-      subscribers.delete(sub)
+      release(sub)
     }
   }, 25_000)
   heartbeat.unref?.()
 
   const detach = () => {
     clearInterval(heartbeat)
-    subscribers.delete(sub)
+    release(sub)
   }
   req.on('close', detach)
   return detach
+}
+
+/** Forget one subscriber and give its address back. Safe to call twice. */
+function release(sub) {
+  if (!subscribers.delete(sub) || !sub.ip) return
+  const left = (perIp.get(sub.ip) ?? 1) - 1
+  if (left > 0) perIp.set(sub.ip, left)
+  else perIp.delete(sub.ip)
 }
 
 /** For the health endpoint — a stuck stream is invisible until you count it. */
@@ -145,4 +159,5 @@ export function closeAll() {
     try { sub.res.end() } catch { /* already gone */ }
   }
   subscribers.clear()
+  perIp.clear()
 }

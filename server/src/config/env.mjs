@@ -22,5 +22,7 @@ export const env = Object.fromEntries(
 )
 
 /** True only when the API is started for a real deployment (NODE_ENV=production).
- *  Gates the stricter rate limits and the production-only startup warnings. */
-export const PRODUCTION = env.NODE_ENV === 'production'
+ *  Read from the process environment first because hosts such as cPanel set it there
+ *  and not in the .env file; a file-only check would silently fail open to the
+ *  relaxed development limits. */
+export const PRODUCTION = (process.env.NODE_ENV ?? env.NODE_ENV) === 'production'
