@@ -18,7 +18,7 @@
 --------------------------------------------------------------------------- */
 import { pool } from '../db/pool.mjs'
 import { toDbDateTime } from '../lib/time.mjs'
-import { hashRefreshToken, newRefreshToken, newId, REFRESH_TTL_SECONDS } from './tokens.mjs'
+import { hashRefreshToken, newRefreshToken, newId, REFRESH_TTL_SECONDS, IMPERSONATION_TTL_SECONDS } from './tokens.mjs'
 
 /** Is any session in this family still live? An access token carries its
  *  family id; once sign-out (or a password change, or reuse detection) revokes
@@ -40,7 +40,8 @@ export async function issueSession({ userId, ip, userAgent, familyId = null, imp
   const token = newRefreshToken()
   const id = newId('sess')
   const now = new Date()
-  const expires = new Date(now.getTime() + REFRESH_TTL_SECONDS * 1000)
+  const ttl = impersonatedBy ? IMPERSONATION_TTL_SECONDS : REFRESH_TTL_SECONDS
+  const expires = new Date(now.getTime() + ttl * 1000)
 
   await pool.execute(
     `INSERT INTO sessions (id, user_id, impersonated_by, token_hash, family_id, issued_at, expires_at, user_agent, ip)
@@ -86,13 +87,17 @@ export async function rotateSession({ token, ip, userAgent }) {
 
     if (new Date(row.expires_at).getTime() <= Date.now()) {
       await conn.rollback()
-      return { ok: false, reason: 'expired' }
+      return { ok: false, reason: 'expired', userId: row.user_id, impersonatedBy: row.impersonated_by ?? null }
     }
 
     const now = new Date()
     const next = newRefreshToken()
     const nextId = newId('sess')
-    const expires = new Date(now.getTime() + REFRESH_TTL_SECONDS * 1000)
+    /* A borrowed session keeps the end time it started with; refreshing must not
+       turn thirty minutes of support into a standing login. */
+    const expires = row.impersonated_by
+      ? new Date(row.expires_at)
+      : new Date(now.getTime() + REFRESH_TTL_SECONDS * 1000)
 
     await conn.execute(
       `UPDATE sessions SET revoked_at = ?, revoked_reason = 'rotated', last_used_at = ?
@@ -114,6 +119,14 @@ export async function rotateSession({ token, ip, userAgent }) {
   } finally {
     conn.release()
   }
+}
+
+/** Who borrowed the session this refresh token belongs to, or null. Read before
+ *  the token is revoked so the end of a borrowed session can be audited. */
+export async function impersonatorOf(token) {
+  const [[row]] = await pool.execute(
+    'SELECT impersonated_by, user_id FROM sessions WHERE token_hash = ? LIMIT 1', [hashRefreshToken(token)])
+  return row?.impersonated_by ? { impersonatedBy: row.impersonated_by, userId: row.user_id } : null
 }
 
 /** Sign out one device. */

@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 import { pool, closePool } from '../../src/db/pool.mjs'
 import { authorizeOps } from '../../src/persistence/policy.mjs'
 import { applyMutations } from '../../src/persistence/mutate.mjs'
-import { issueTemporaryPassword } from '../../src/auth/authService.mjs'
+import { issueTemporaryPassword, impersonate, refresh, logout } from '../../src/auth/authService.mjs'
 import { subscribe, closeAll } from '../../src/realtime/bus.mjs'
 import { saveSettingChecked, withinWithdrawalWindow } from '../../src/services/settings.mjs'
 import { toDbDateTime } from '../../src/lib/time.mjs'
@@ -149,4 +149,41 @@ test('the window is read in Indian time: start inclusive, end exclusive', () => 
   assert.equal(withinWithdrawalWindow(cfg, ist(15, 0)), false)
   assert.equal(withinWithdrawalWindow(cfg, ist(10, 59)), false)
   assert.equal(withinWithdrawalWindow({ ...cfg, days: [2] }, ist(12, 0)), false)
+})
+
+/* ---- support (impersonation) sessions are short and end on their own ---- */
+
+const startSupportSession = () => impersonate({
+  auth: SUB, userId: ids.users.buyerRich, reason: 'Checking the wallet screen for a support case',
+  ip: '127.0.0.1', userAgent: 'test',
+})
+const auditActions = async () => (await pool.query("SELECT action FROM audit_events ORDER BY at, id"))[0].map((r) => r.action)
+
+test('a support session lasts at most the impersonation limit, far less than a normal sign-in', async () => {
+  const bundle = await startSupportSession()
+  const seconds = (new Date(bundle.refreshExpiresAt).getTime() - Date.now()) / 1000
+  assert.ok(seconds > 0 && seconds <= 1800 + 5, `expected <= 30 min, got ${seconds}s`)
+  assert.ok((await auditActions()).includes('impersonation.start'))
+})
+
+test('refreshing a support session never extends it', async () => {
+  const bundle = await startSupportSession()
+  const again = await refresh({ refreshToken: bundle.refreshToken, ip: '127.0.0.1', userAgent: 'test' })
+  assert.equal(again.refreshExpiresAt, bundle.refreshExpiresAt)
+})
+
+test('an expired support session cannot be refreshed and the expiry is on the audit trail', async () => {
+  const bundle = await startSupportSession()
+  await pool.query("UPDATE sessions SET expires_at = ? WHERE impersonated_by IS NOT NULL", [toDbDateTime(Date.now() - 1000)])
+  await assert.rejects(refresh({ refreshToken: bundle.refreshToken, ip: '127.0.0.1', userAgent: 'test' }), code('session_expired'))
+  assert.ok((await auditActions()).includes('impersonation.expired'))
+})
+
+test('returning from a support session is audited', async () => {
+  const bundle = await startSupportSession()
+  await logout({ refreshToken: bundle.refreshToken, userId: ids.users.buyerRich })
+  const actions = await auditActions()
+  assert.ok(actions.includes('impersonation.end'))
+  const row = await one("SELECT actor_id FROM audit_events WHERE action = 'impersonation.end'")
+  assert.equal(row.actor_id, ids.users.subAdmin)
 })

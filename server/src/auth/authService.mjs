@@ -22,7 +22,7 @@ import { PRODUCTION } from '../config/env.mjs'
 import { toDbDateTime } from '../lib/time.mjs'
 import { hashPassword, verifyPassword, needsRehash, passwordProblem, generateTempPassword } from './password.mjs'
 import { signAccessToken, accessTtlFor, newId } from './tokens.mjs'
-import { issueSession, rotateSession, revokeByToken, revokeAllForUser, listSessions, revokeSessionById } from './sessions.mjs'
+import { issueSession, rotateSession, revokeByToken, revokeAllForUser, listSessions, revokeSessionById, impersonatorOf } from './sessions.mjs'
 import { invalidateUser, invalidateSessions } from './middleware.mjs'
 import { notifyUser, writeAudit } from '../lib/records.mjs'
 import { isAnonymous, ADMIN_ROLES, hasRole } from './roles.mjs'
@@ -176,6 +176,10 @@ export async function refresh({ refreshToken, ip, userAgent }) {
       invalidateSessions()
       console.warn(`[auth] refresh token reuse for user ${result.userId} — family ${result.familyId} revoked`)
     }
+    if (result.reason === 'expired' && result.impersonatedBy) {
+      await auditImpersonation('impersonation.expired', result.impersonatedBy, result.userId,
+        'The borrowed session reached its time limit and was not renewed')
+    }
     throw reject('Your session has expired. Sign in again.', 401, 'session_expired')
   }
 
@@ -214,6 +218,15 @@ export async function refresh({ refreshToken, ip, userAgent }) {
 
 const IMPERSONATION_BLOCKED_ROLES = ['super_admin', 'sub_admin', 'ceo']
 
+/** One audit line for the end of a borrowed session. The administrator is the
+ *  actor: it is their access that is ending. */
+async function auditImpersonation(action, adminId, targetId, detail) {
+  const conn = await pool.getConnection()
+  try {
+    await writeAudit(conn, { actorId: adminId, action, target: targetId, severity: 'info', detail })
+  } finally { conn.release() }
+}
+
 export async function impersonate({ auth, userId, reason, ip, userAgent }) {
   if (!hasRole(auth.role, ADMIN_ROLES)) throw reject('Your role cannot sign in as another account', 403, 'forbidden')
   if (auth.impersonatedBy) throw reject('Return to your own account before signing in as someone else', 409, 'invalid_request')
@@ -239,7 +252,7 @@ export async function impersonate({ auth, userId, reason, ip, userAgent }) {
   try {
     await writeAudit(conn, {
       actorId: auth.userId, action: 'impersonation.start', target: user.id, severity: 'warning',
-      detail: `${auth.userId} (${auth.role}) opened a session as ${user.id} (${user.role}). Reason: ${why}`,
+      detail: `${auth.userId} (${auth.role}) opened a session as ${user.id} (${user.role}) until ${session.expiresAt.toISOString()}. Reason: ${why}`,
     })
     await notifyUser(conn, user.id, 'security', 'Support opened your account',
       'A ferroBid administrator signed in to your account to help with a request. They cannot move money or change your password from that session.')
@@ -259,8 +272,12 @@ export async function logout({ refreshToken, userId, everywhere = false }) {
     return { ok: true, sessionsEnded: n }
   }
   if (refreshToken) {
+    const borrowed = await impersonatorOf(refreshToken)
     const done = await revokeByToken(refreshToken)
     invalidateSessions()
+    if (done && borrowed) {
+      await auditImpersonation('impersonation.end', borrowed.impersonatedBy, borrowed.userId, 'The administrator returned to their own account')
+    }
     return { ok: true, sessionsEnded: done ? 1 : 0 }
   }
   return { ok: true, sessionsEnded: 0 }

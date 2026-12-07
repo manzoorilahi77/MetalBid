@@ -42,6 +42,10 @@ export const STAFF_ACCESS_TTL_SECONDS = Number(env.STAFF_ACCESS_TTL_SECONDS ?? 3
 const STAFF = new Set(['field_exec', 'exec_manager', 'auction_manager', 'finance_admin', 'sub_admin', 'super_admin', 'ceo'])
 export const accessTtlFor = (role) => (STAFF.has(role) ? STAFF_ACCESS_TTL_SECONDS : ACCESS_TTL_SECONDS)
 export const REFRESH_TTL_SECONDS = Number(env.REFRESH_TTL_SECONDS ?? 2_592_000)  // 30 days
+/* A borrowed session is for answering one support question, not for living in.
+   Its lifetime is fixed when it starts and is never extended by refreshing, so
+   it ends on its own even if the administrator forgets to return. */
+export const IMPERSONATION_TTL_SECONDS = Number(env.IMPERSONATION_TTL_SECONDS ?? 1800)  // 30 min
 
 const b64url = (buf) => Buffer.from(buf).toString('base64url')
 const fromB64url = (s) => Buffer.from(s, 'base64url')
