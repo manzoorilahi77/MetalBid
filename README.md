@@ -20,6 +20,7 @@ Docs/                       documentation (start at Docs/README.md)
   architecture/             how the system works today: overview, auction and money, database
   audit/                    FB-001…FB-076 audit, client decisions D1–D10, readiness reports, test scripts
   specs/                    approved screen and role specification
+  history/                  superseded requirements, early feature designs and prompts (kept for reference)
 prototype_v2/ferrobid/      web app (see its README)
 server/                     API, migrations, seed scripts, integration tests (see its README)
 .github/workflows/          CI and Pages workflows (not changed by development work)
@@ -86,6 +87,7 @@ node scripts/smoke-auth.mjs --url http://localhost:4000   # live security checkl
 
 | Need | Read |
 |---|---|
+| Every folder and file, and how the main flows connect | `Docs/architecture/repository-guide.md` |
 | How the system is put together | `Docs/architecture/overview.md` |
 | Bidding, auto-bid, EMD, wallets, invoices, RFQ | `Docs/architecture/auction-and-money.md` |
 | Tables, migrations, seeding | `Docs/architecture/database.md` |
@@ -95,6 +97,7 @@ node scripts/smoke-auth.mjs --url http://localhost:4000   # live security checkl
 | Web app conventions | `prototype_v2/ferrobid/README.md`, `ARCHITECTURE.md` |
 | What was audited, decided and fixed | `Docs/audit/` (index in `Docs/README.md`) |
 | Approved screens and roles | `Docs/specs/` |
+| Superseded requirements and early designs | `Docs/history/` |
 
 ## Known limitations
 

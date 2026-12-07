@@ -32,12 +32,12 @@ MetalBid/
 │   ├── architecture/             this folder: how the system works today
 │   ├── audit/                    FB-001…FB-076 audit, decisions D1–D10, readiness reports, test scripts
 │   ├── specs/                    approved screen/role specification
-│   └── plans/, prompt/, superpowers/, refactor-decisions/, v1.*/…   historical planning records
+│   └── history/                  superseded requirements, feature designs, prompts, refactor decisions
 ├── prototype_v2/ferrobid/        the web app
 │   ├── src/
 │   │   ├── main.tsx, App.tsx     entry point and the route tree (roles → layouts → pages)
-│   │   ├── pages/<role>/         one folder per role: buyer, seller, field, exec, auction, finance, ceo, sub, admin, cms, profile, rfq, shared
-│   │   ├── pages/*.tsx           pages shared by several roles or public (Home, Browse, AuctionDetail, BiddingRoom, Legal, Help…)
+│   │   ├── pages/<role>/         one folder per role: buyer, seller, field, exec, auction, finance, ceo, sub, admin, cms, profile, rfq (helpers shared within a role live in that folder's shared.tsx)
+│   │   ├── pages/*.tsx           pages shared by several roles or public (Browse, AuctionDetail, BiddingRoom, Legal, Help…)
 │   │   ├── layout/               Chrome (header, nav, footer), role navigation tables
 │   │   ├── components/           reusable UI (ui.tsx kit, domain.tsx cards, gates, error boundary)
 │   │   ├── store/                Zustand store: store.ts, slices/*, seed, constants, demo access

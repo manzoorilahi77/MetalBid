@@ -10,7 +10,7 @@
 
 ## Global Constraints
 
-- Design spec: `docs/superpowers/specs/2026-08-08-field-inspection-catalogue-assignment-design.md` — every task below implements a section of it; consult it for the "why."
+- Design spec: `Docs/history/feature-designs/2026-08-08-field-inspection-catalogue-assignment-design.md` — every task below implements a section of it; consult it for the "why."
 - **App root:** the actual app lives at `prototype_v2/ferrobid/` (nested under the git repo root). All file paths in this plan are relative to the git repo root, e.g. `prototype_v2/ferrobid/src/types.ts`. Run all `npm`/`node` commands from inside `prototype_v2/ferrobid/`.
 - **No backend, mock data only.** This is a clickable prototype — all state lives in the in-memory Zustand store (`src/store/store.ts`), seeded from `src/data/mock/*.json`. Do not add API calls, persistence beyond `localStorage` (already used for theme/role), or a backend of any kind.
 - **No test framework exists.** This plan substitutes the skill's usual "write failing test → make it pass" cycle with what this repo actually has: for logic-only changes (types, store actions, the mock generator), the verification step is `npm run build` (runs `tsc -b && vite build` — a real, strict type-check) plus a targeted `node -e` inspection of generated JSON where relevant. For UI-facing changes, the verification step is a manual click-through against `npm run dev` (Vite dev server, default `http://localhost:5173/`). Follow each task's steps literally — they are the closest equivalent this repo has to a test cycle.

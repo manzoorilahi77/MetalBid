@@ -16,7 +16,7 @@
 - No changes to `#/buyermarketplace` (`src/pages/buyer/Marketplace.tsx`) or the existing buyer `AuctionDetail.tsx` (`#/catalogue/:id` under the buyer app).
 - No role-branching on `#/home/marketplace` — it always behaves as the guest experience.
 - No live-ticking countdown (`useNow`) — `isLive`/status is computed once per render via `Date.now()`.
-- Full spec: `docs/superpowers/specs/2026-08-09-guest-marketplace-real-data-design.md`.
+- Full spec: `Docs/history/feature-designs/2026-08-09-guest-marketplace-real-data-design.md`.
 
 ---
 
