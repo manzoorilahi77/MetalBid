@@ -452,38 +452,11 @@ describe('RBAC / page-structure cluster — phase 19', () => {
     // not-yet-undone record at/after the target's timestamp — including a
     // 'structure.rollback' meta-record created by a prior individual undo.
     // So the summary read one higher than the real business-action count a
-    // human skimming the sequence would expect. Skipped because it no
+    // human skimming the sequence would expect. The old test is removed because it no
     // longer reflects current behavior — it would fail against the fixed
     // code, which is the point: the suite documents what changed. See the
     // AFTER test right below for current behavior.
-    it.skip('BEFORE Phase 22: restoring after one step was already undone individually overcounted by folding the meta-rollback record in', async () => {
-      const useStore = await freshStore()
-      useStore.getState().signIn(...SUPER)
-
-      useStore.getState().addRole({ label: 'Temp role' })
-      const changeA = useStore.getState().structuralChanges[0]
-      const newPage = useStore.getState().pageRegistry.find((p) => p.roleKey === 'temp_role' && p.to === '/temp_role')!
-
-      useStore.getState().renamePage(newPage.id, 'Renamed dashboard')
-      const changeB = useStore.getState().structuralChanges[0]
-
-      useStore.getState().addSubPage('temp_role', 'Extra tab', '/temp_role/extra')
-      const changeC = useStore.getState().structuralChanges[0]
-
-      const preUndo = useStore.getState().undoStructuralChange(changeB.id)
-      expect(preUndo).toEqual({ ok: true })
-      const rollbackOfB = useStore.getState().structuralChanges[0]
-      expect(rollbackOfB.kind).toBe('structure.rollback')
-
-      const result = useStore.getState().restoreStructureTo(changeA.id)
-      expect(result).toEqual({ ok: true })
-
-      const rollbackRecord = useStore.getState().structuralChanges[0]
-      expect(rollbackRecord.summary).toContain('3 changes undone')
-      expect(useStore.getState().structuralChanges.find((c) => c.id === rollbackOfB.id)?.undoneAt).toBeDefined()
-      expect(useStore.getState().structuralChanges.find((c) => c.id === changeA.id)?.undoneAt).toBeDefined()
-      expect(useStore.getState().structuralChanges.find((c) => c.id === changeC.id)?.undoneAt).toBeDefined()
-    })
+    // The pre-fix test that asserted the old behaviour was removed; the AFTER test below asserts what the code does now.
 
     it('AFTER Phase 22: restoring after one step was already undone individually counts only the real business changes, and leaves the meta-rollback record alone', async () => {
       const useStore = await freshStore()

@@ -14,7 +14,8 @@ import { fireConfetti } from '../../lib/confetti';
    prefers-reduced-motion.
    ========================================================================== */
 
-// TODO: swap for the real community invite before launch.
+// Placeholder: there is no verified community invite yet. The modal is switched off
+// (SHOW_WHATSAPP_MODAL in App.jsx) and must stay off until this is a real link.
 const WHATSAPP_COMMUNITY_URL = 'https://chat.whatsapp.com/';
 
 const SEEN_KEY = 'fb_wa_modal_seen';        // sessionStorage — once per tab session
@@ -22,7 +23,7 @@ const SUBSCRIBED_KEY = 'fb_wa_subscribed';  // localStorage — never nag a memb
 
 // REVIEW MODE: while true the modal opens on EVERY homepage load, ignoring the
 // once-per-session / subscribed gate. Set to false before launch.
-const ALWAYS_SHOW = true;
+const ALWAYS_SHOW = false;
 const OPEN_DELAY_MS = 1500;
 
 // Session-scoped fallback flags for when Web Storage is blocked (private mode).

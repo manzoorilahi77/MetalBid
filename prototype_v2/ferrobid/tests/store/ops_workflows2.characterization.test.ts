@@ -257,19 +257,7 @@ describe('ops workflows — phase 12', () => {
       expect(useStore.getState().notifications.some((n) => n.title === 'AUC-P12-L assigned to you')).toBe(false)
     })
 
-    it.skip('BEFORE Phase 28c: publishCatalogue accepted a call from a buyer, with no role check at all', async () => {
-      const useStore = await freshStore()
-      useStore.getState().signIn('buy@gmail.com', 'FerroBid@Dev2026')
-      const baseLot = useStore.getState().lots[0]
-      const baseCat = useStore.getState().catalogues[0]
-      const lotA = cloneLot(baseLot, { id: 'lot-p12-e', catalogueId: null as unknown as string, status: 'pending_inspection', inspectionWaived: false, overrides: undefined })
-      useStore.setState((s) => ({ lots: [...s.lots, lotA] }))
-      const draftCat: Catalogue = { ...baseCat, id: 'cat-p12-nogate', code: 'AUC-P12-NG', status: 'draft', lotIds: [], assignedFieldExecId: 'u-field-1' }
-
-      useStore.getState().publishCatalogue(draftCat, ['lot-p12-e'], {})
-
-      expect(useStore.getState().lots.find((l) => l.id === 'lot-p12-e')!.catalogueId).toBe('cat-p12-nogate')
-    })
+    // The pre-fix test that asserted the old behaviour was removed; the AFTER test below asserts what the code does now.
 
     it('AFTER Phase 28c: publishCatalogue refuses a caller who is not Operations or a Sub Admin', async () => {
       const useStore = await freshStore()

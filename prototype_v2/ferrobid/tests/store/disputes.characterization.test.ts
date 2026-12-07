@@ -252,20 +252,7 @@ describe('disputes', () => {
   // for a fix in Phase 22 (see the passing test right below). Skipped
   // because it no longer reflects current behavior — it would fail against
   // the fixed code, which is the point: the suite documents what changed.
-  it.skip('BEFORE Phase 22: resolveDispute with refund_due propagated raiseRefund\'s refusal for exec_manager and left the ticket untouched', async () => {
-    const useStore = await freshStore()
-    useStore.getState().signIn('buy@gmail.com', 'FerroBid@Dev2026')
-    useStore.getState().createDispute('Test', 'other', 'body')
-    const id = useStore.getState().disputes[0].id
-    useStore.getState().switchRole('exec_manager')
-    const startRefunds = useStore.getState().refundRequests.length
-
-    const result = useStore.getState().resolveDispute(id, 'refund_due', 'agreed', 5_000)
-
-    expect(result).toEqual({ ok: false, error: 'Only Finance can raise a refund' })
-    expect(useStore.getState().disputes.find((d) => d.id === id)!.status).toBe('open')
-    expect(useStore.getState().refundRequests.length).toBe(startRefunds)
-  })
+  // The pre-fix test that asserted the old behaviour was removed; the AFTER test below asserts what the code does now.
 
   it('AFTER Phase 22: resolveDispute with refund_due succeeds for exec_manager — raiseRefund\'s carve-out now includes them, matching SUPPORT_ROLES\' existing intent', async () => {
     const useStore = await freshStore()

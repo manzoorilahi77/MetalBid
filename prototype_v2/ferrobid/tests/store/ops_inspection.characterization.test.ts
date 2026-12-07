@@ -42,19 +42,7 @@ describe('ops / inspection pipeline', () => {
     expect(useStore.getState().lots.find((l) => l.id === lot.id)!.status).toBe('inspected')
   })
 
-  it.skip('BEFORE Phase 28c: submitInspection accepted a report from a buyer, with no role check at all', async () => {
-    const useStore = await freshStore()
-    useStore.getState().signIn('buy@gmail.com', 'FerroBid@Dev2026')
-    const lot = useStore.getState().lots.find((l) => l.status === 'pending_inspection')!
-
-    useStore.getState().submitInspection(
-      lot.id,
-      { measuredQty: lot.indicativeQty, uom: lot.uom, condition: 'good', notes: 'ok', checklist: [], photoCount: 0, inspectorId: '', status: 'verified' },
-      'verified',
-    )
-
-    expect(useStore.getState().lots.find((l) => l.id === lot.id)!.status).toBe('inspected')
-  })
+  // The pre-fix test that asserted the old behaviour was removed; the AFTER test below asserts what the code does now.
 
   it('AFTER Phase 28c: submitInspection refuses a caller who is not a Field Executive, Operations or a Sub Admin', async () => {
     const useStore = await freshStore()

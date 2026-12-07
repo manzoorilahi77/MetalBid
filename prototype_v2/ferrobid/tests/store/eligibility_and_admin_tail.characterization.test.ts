@@ -324,18 +324,10 @@ describe('phase 16b / Phase 22 — setUserStanding', () => {
   // buyer here (rather than relying on freshStore's unauthenticated
   // default) so the test deterministically demonstrates "any caller", not
   // an accident of which role happened to be left in localStorage by an
-  // earlier test in this file. Skipped because it no longer reflects
+  // earlier test in this file. The old test is removed because it no longer reflects
   // current behavior — it would fail against the fixed code, which is the
   // point: the suite documents what changed.
-  it.skip('BEFORE Phase 22: any signed-in role, including buyer, could set another account\'s standing', async () => {
-    const useStore = await freshStore()
-    useStore.getState().signIn(BUYER_EMAIL, PASSWORD)
-    const target = useStore.getState().users.find((u) => u.role === 'buyer' && u.email !== useStore.getState().currentUser?.email)!
-    useStore.getState().setUserStanding(target.id, 'good', undefined)
-    expect(useStore.getState().users.find((u) => u.id === target.id)!.standing).toBe('good')
-    const notif = useStore.getState().notifications.find((n) => n.userId === target.id && n.title === 'Your account standing has been restored')
-    expect(notif?.body).toBe('Full access is back. Nothing further is needed from you.')
-  })
+  // The pre-fix test that asserted the old behaviour was removed; the AFTER test below asserts what the code does now.
 
   it('AFTER Phase 22: refuses a caller who is not sub_admin/super_admin', async () => {
     const useStore = await freshStore()

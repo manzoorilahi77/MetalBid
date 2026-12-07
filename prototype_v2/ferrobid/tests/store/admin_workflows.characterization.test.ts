@@ -315,30 +315,10 @@ describe('admin workflows — phase 14', () => {
        call was called and its result discarded: the underlying forfeiture
        silently stayed stuck at 'awaiting_ceo' and the buyer's EMD was never
        released, while the CEO saw what looked like a normal refusal.
-       Skipped because it no longer reflects current behavior — it would
+       The old test is removed because it no longer reflects current behavior — it would
        fail against the fixed code, which is the point: the suite documents
        what changed. See the AFTER test right below for current behavior. */
-    it.skip('BEFORE Phase 22: decideCeoApproval refusing an EMD forfeiture as the literal CEO left the forfeiture stuck at awaiting_ceo', async () => {
-      const useStore = await freshStore()
-      useStore.getState().signIn('finance@gmail.com', 'FerroBid@Dev2026')
-      const lot = useStore.getState().lots[0]
-      const buyer = useStore.getState().users.find((u) => u.role === 'buyer')!
-      const ceoFrom = useStore.getState().financeConfig.ceoForfeitureFrom
-      useStore.setState((s) => ({
-        lots: s.lots.map((l) => (l.id === lot.id ? { ...l, preBidEmd: ceoFrom } : l)),
-        wallets: s.wallets.map((w) => (w.userId === buyer.id ? { ...w, emdLocked: ceoFrom } : w)),
-        emdForfeitures: [],
-      }))
-      useStore.getState().raiseEmdForfeiture(lot.id, buyer.id, 'Buyer defaulted on payment')
-      const forfeiture = useStore.getState().emdForfeitures[0]
-      const ceoReq = useStore.getState().ceoApprovals.find((a) => a.kind === 'emd_forfeiture' && a.refId === forfeiture.id)!
-      useStore.getState().signIn('ceo@gmail.com', 'FerroBid@Dev2026')
-
-      useStore.getState().decideCeoApproval(ceoReq.id, false)
-
-      expect(useStore.getState().ceoApprovals.find((a) => a.id === ceoReq.id)!.status).toBe('refused')
-      expect(useStore.getState().emdForfeitures.find((f) => f.id === forfeiture.id)!.status).toBe('awaiting_ceo')
-    })
+    // The pre-fix test that asserted the old behaviour was removed; the AFTER test below asserts what the code does now.
 
     it('AFTER Phase 22: decideCeoApproval refusing an EMD forfeiture as the literal CEO actually waives it — no more silent stuck state', async () => {
       const useStore = await freshStore()
