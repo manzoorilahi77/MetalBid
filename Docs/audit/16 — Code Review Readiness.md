@@ -68,8 +68,10 @@ Run on the local isolated stack only (test MySQL, never the live site):
 |---|---|
 | `tsc -b` (web) | clean |
 | `vitest run` (web) | 535 passed, 8 skipped (one new test: CSV formula guard) |
-| `npm run build`, `npm run check:bundle` | see final results in the hand-over message |
-| `npm run test:integration` (server) | 330/330 before the payout-window change; re-run results in the hand-over message |
+| `npm run build`, `npm run check:bundle` | build succeeds (chunk-size warning only); bundle check clean |
+| `npm run test:integration` (server) | 333/333 (323 existing + 7 security + 3 payout window) |
+| Migrations and demo seed | `db:migrate` reports 20 files, 0 new; `seed-demo.mjs` completes on the audit database |
+| Smoke test of the new code on a spare port | health/home public; finance, bids and uploads refuse anonymous callers; entity `constructor` rejected; Sub Admin cannot reset the CEO password; buyer sign-in and read model work |
 | Route table parity (method + path + guard) | identical before/after the restructure |
 
 Work that was reviewed by reading only, not by an automated test: the wording of the legal page, the layout of the inspection upload form on small screens, and the architecture documents.
