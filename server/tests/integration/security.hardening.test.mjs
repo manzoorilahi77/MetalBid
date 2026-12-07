@@ -19,6 +19,7 @@ import { authorizeOps } from '../../src/persistence/policy.mjs'
 import { applyMutations } from '../../src/persistence/mutate.mjs'
 import { issueTemporaryPassword } from '../../src/auth/authService.mjs'
 import { subscribe, closeAll } from '../../src/realtime/bus.mjs'
+import { saveSettingChecked, withinWithdrawalWindow } from '../../src/services/settings.mjs'
 import { toDbDateTime } from '../../src/lib/time.mjs'
 import { resetDb, ids } from './helpers/reset.mjs'
 
@@ -113,4 +114,39 @@ test('one address cannot hold more than its share of live streams', () => {
   assert.equal(blocked.statusCode, 503)
   /* A different address is unaffected. */
   assert.ok(subscribe({ req: mkReq(), res: mkRes(), userId: null, role: 'guest', ip: '10.9.9.10' }))
+})
+
+test('a withdrawal cannot be requested outside the configured window, whatever the client says', async () => {
+  await pool.query("INSERT INTO bank_accounts (id, user_id, bank_name, ifsc, account_holder_name, last4, account_number_masked, status, created_at) VALUES ('ba-w', ?, 'B', 'HDFC0000001', 'N', '1', '*1', 'verified', ?)",
+    [ids.users.buyerRich, toDbDateTime(Date.now())])
+  const request = (id) => up('withdrawalRequests', { id, amount: 500, bankAccountId: 'ba-w', requestedAt: new Date().toISOString() })
+
+  /* A window that is never open: no weekdays at all. */
+  await saveSettingChecked({ auth: SUB, key: 'withdrawalWindow', value: { days: [], startHour: 9, startMinute: 0, endHour: 17, endMinute: 0 } })
+  await assert.rejects(mutate(BUYER, [request('wr-closed')]), code('outside_withdrawal_window'))
+  assert.equal(await one("SELECT id FROM withdrawal_requests WHERE id = 'wr-closed'"), undefined)
+
+  /* Every day, all day (23:59 is the latest end the setting allows). */
+  await saveSettingChecked({ auth: SUB, key: 'withdrawalWindow', value: { days: [0, 1, 2, 3, 4, 5, 6], startHour: 0, startMinute: 0, endHour: 23, endMinute: 59 } })
+  await mutate(BUYER, [request('wr-open')])
+  assert.ok(await one("SELECT id FROM withdrawal_requests WHERE id = 'wr-open'"))
+})
+
+test('saving the withdrawal window keeps its weekdays and rejects bad ones', async () => {
+  const base = { startHour: 11, startMinute: 0, endHour: 15, endMinute: 0 }
+  const saved = await saveSettingChecked({ auth: SUB, key: 'withdrawalWindow', value: { ...base, days: [3, 1, 3] } })
+  assert.deepEqual(saved.days ?? (await one("SELECT value FROM app_settings WHERE setting_key = 'withdrawalWindow'")).value.days, [1, 3])
+  for (const days of [undefined, 'mon', [7], [-1], [1.5], [0, 1, 2, 3, 4, 5, 6, 0]]) {
+    await assert.rejects(saveSettingChecked({ auth: SUB, key: 'withdrawalWindow', value: { ...base, days } }), code('invalid_request'))
+  }
+})
+
+test('the window is read in Indian time: start inclusive, end exclusive', () => {
+  const cfg = { days: [1], startHour: 11, startMinute: 0, endHour: 15, endMinute: 0 }
+  const ist = (h, m) => Date.UTC(2026, 11, 7, h, m) - 330 * 60_000 /* Monday 7 Dec 2026 */
+  assert.equal(withinWithdrawalWindow(cfg, ist(11, 0)), true)
+  assert.equal(withinWithdrawalWindow(cfg, ist(14, 59)), true)
+  assert.equal(withinWithdrawalWindow(cfg, ist(15, 0)), false)
+  assert.equal(withinWithdrawalWindow(cfg, ist(10, 59)), false)
+  assert.equal(withinWithdrawalWindow({ ...cfg, days: [2] }, ist(12, 0)), false)
 })

@@ -35,7 +35,7 @@
 import { pool } from '../db/pool.mjs'
 import { ENTITIES, toColumns, fieldSpec } from './entities.mjs'
 import { hasRole, isStaff, ADMIN_ROLES, ROLES, ANONYMOUS_ROLES } from '../auth/roles.mjs'
-import { readSetting, DEFAULT_FINANCE_CONFIG } from '../services/settings.mjs'
+import { readSetting, DEFAULT_FINANCE_CONFIG, withinWithdrawalWindow } from '../services/settings.mjs'
 import { assertEligibleBidder, assertValidRate } from '../auction/bidding.mjs'
 import { gstinProblem, panProblem, ifscProblem, gstinPanMismatch, normalizeId, panOfGstin } from '../lib/identifiers.mjs'
 
@@ -395,6 +395,7 @@ function customerRules(ctx, op, prior, entity) {
   /* 6e. Withdrawals must pay out to the caller's own account. */
   if (entity === 'withdrawalRequests' && !prior) {
     ctx.effects.checks.push({ type: 'ownBankAccount', id: row.bankAccountId, userId: auth.userId })
+    ctx.effects.checks.push({ type: 'withdrawalWindow' })
   }
 
   /* 6f. A dispute's history is append-only for the customer. */
@@ -738,6 +739,14 @@ export async function runChecks(conn, checks, effects) {
       if (!c.id) throw deny('Choose a verified payout account', 'bank_account_required')
       const [[acc]] = await conn.query('SELECT user_id FROM bank_accounts WHERE id = ?', [c.id])
       if (!acc || acc.user_id !== c.userId) throw deny('That payout account is not yours', 'bank_account_not_yours')
+    } else if (c.type === 'withdrawalWindow') {
+      /* Payouts are processed in a fixed IST window (set by an administrator).
+         The web app already stops a request outside it; this makes the server
+         agree. With no window configured there is nothing to enforce. */
+      const window = await readSetting('withdrawalWindow', conn)
+      if (window && !withinWithdrawalWindow(window, Date.now())) {
+        throw deny('Withdrawals can only be requested during the processing window', 'outside_withdrawal_window')
+      }
     } else if (c.type === 'autoBid') {
       assertValidRate(c.maxRate)
       const [[lot]] = await conn.query(

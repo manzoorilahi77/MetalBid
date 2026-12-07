@@ -12,6 +12,7 @@ import { pool } from '../db/pool.mjs'
 import { ADMIN_ROLES, hasRole, isStaff } from '../auth/roles.mjs'
 import { invalid } from '../http/validate.mjs'
 import { writeAudit } from '../lib/records.mjs'
+import { IST_OFFSET_MINUTES } from '../lib/time.mjs'
 
 const forbidden = (message) =>
   Object.assign(new Error(message), { status: 403, code: 'forbidden', expected: true })
@@ -75,6 +76,17 @@ function validateFinanceConfig(value, current) {
   return Object.fromEntries(Object.keys(FINANCE_RULES).map((k) => [k, merged[k]]))
 }
 
+/** Is this instant inside the configured withdrawal window? Same rule as the web
+ *  app's `withinWithdrawalWindow`: IST weekday, start inclusive, end exclusive. */
+export function withinWithdrawalWindow(config, nowMs) {
+  if (!config || !Array.isArray(config.days)) return false
+  const ist = new Date(nowMs + IST_OFFSET_MINUTES * 60_000)
+  const minutes = ist.getUTCHours() * 60 + ist.getUTCMinutes()
+  const start = config.startHour * 60 + config.startMinute
+  const end = config.endHour * 60 + config.endMinute
+  return config.days.includes(ist.getUTCDay()) && minutes >= start && minutes < end
+}
+
 function validateWithdrawalWindow(value) {
   const f = ['startHour', 'startMinute', 'endHour', 'endMinute']
   if (!value || typeof value !== 'object') throw invalid('withdrawalWindow must be an object')
@@ -88,7 +100,14 @@ function validateWithdrawalWindow(value) {
   if (value.startHour * 60 + value.startMinute >= value.endHour * 60 + value.endMinute) {
     throw invalid('The window must end after it starts')
   }
-  return Object.fromEntries(f.map((k) => [k, value[k]]))
+  /* Weekdays as 0 (Sunday) to 6, the same numbering the web app uses. Dropping
+     this field would leave a window nobody can ever be inside, or one that
+     crashes the clients that read it. An empty list means withdrawals are off. */
+  const days = value.days
+  if (!Array.isArray(days) || days.length > 7 || days.some((d) => !Number.isInteger(d) || d < 0 || d > 6)) {
+    throw invalid('days must be a list of weekday numbers 0 (Sunday) to 6')
+  }
+  return { ...Object.fromEntries(f.map((k) => [k, value[k]])), days: [...new Set(days)].sort((a, b) => a - b) }
 }
 
 /** Contact details shown on the public site (D10). Every field is optional and
