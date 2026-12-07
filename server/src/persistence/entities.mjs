@@ -190,7 +190,7 @@ export const ENTITIES = Object.assign(Object.create(null), {
   },
   invoices: {
     /* Read-only through /api/mutate: invoices are issued, cancelled and reissued
-       only by the server (api/invoices.mjs) - FB-053. */
+       only by the server (finance/invoices.mjs) - FB-053. */
     table: 'invoices', key: ['id'], writableBy: [],
     fields: {
       number: ['number'], kind: ['kind'], partyId: ['party_id'], catalogueId: ['catalogue_id'],

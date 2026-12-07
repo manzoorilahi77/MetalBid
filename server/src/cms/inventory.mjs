@@ -419,7 +419,7 @@ export const SECTIONS = [
    rewrites the copy makes it impossible to tell which change broke what.
 
    `number_label` blocks are captions ONLY. The figure beside them is queried,
-   never stored here — see the no-figures rule in api/cms.mjs.
+   never stored here — see the no-figures rule in cms/handlers.mjs.
 --------------------------------------------------------------------------- */
 
 const block = (pageKey, sectionKey, blockKey, kind, value, order = 0) =>

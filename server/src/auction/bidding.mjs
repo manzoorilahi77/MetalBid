@@ -79,7 +79,6 @@ export async function assertEligibleBidder(conn, { bidderId, lot, cat }) {
   }
 }
 
-/** Place a bid. Returns the accepted bid and the lot as it now stands. */
 /** The jump rules in force for a lot: its own, else its catalogue's, else the
  *  platform's. 0 / null means "no rule". */
 async function jumpRules(conn, lot, cat) {
@@ -91,6 +90,11 @@ async function jumpRules(conn, lot, cat) {
   }
 }
 
+/** Place a bid. Returns the accepted bid and the lot as it now stands.
+ *
+ *  Everything happens in one transaction under a row lock on the lot, so two
+ *  simultaneous bids are judged one after the other and a bid can never be
+ *  accepted against a price that has already moved. */
 export async function placeBid({ lotId, bidderId, rate, type = 'manual', confirmed = false }) {
   if (typeof lotId !== 'string' || !lotId || typeof bidderId !== 'string' || !bidderId) {
     throw fail('lotId, bidderId and a numeric rate are required', 400, 'invalid_request')

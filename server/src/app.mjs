@@ -121,7 +121,7 @@ export function createApp() {
       console.error(`[api] [${req.id}]`, err)
     }
     /* A 500 says nothing about itself in production, and a database error is
-       never echoed (api/errors.mjs): a driver message in a response body is a map
+       never echoed (http/errors.mjs): a driver message in a response body is a map
        of the system. */
     res.status(status).json({ ...body, requestId: req.id })
   })

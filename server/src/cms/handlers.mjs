@@ -6,7 +6,7 @@
    validate the request, check who is allowed to make it — and hands off to
    src/cms/service.mjs for everything else. src/cms/repository.mjs is the only
    file that runs a query. Every function here keeps its exact exported name,
-   parameter shape and return shape; server.mjs calls these exactly as before
+   parameter shape and return shape; routes/cms.routes.mjs calls these exactly as before
    and needs no changes.
 
    Reads are public and cheap; writes belong to the Sub Admin. That split is

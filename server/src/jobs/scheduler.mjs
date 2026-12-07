@@ -364,7 +364,7 @@ async function closeOneLot(lotId, config) {
 }
 
 /** FB-001: the bidding rules, re-applied at award time inside the close
- *  transaction. Mirrors assertEligibleBidder in api/bidding.mjs. */
+ *  transaction. Mirrors assertEligibleBidder in auction/bidding.mjs. */
 async function stillEligible(conn, bidderId, lot) {
   const [[u]] = await conn.query(
     'SELECT role, status, standing, kyc_status FROM users WHERE id = ?', [bidderId])

@@ -1,11 +1,11 @@
 /* ---------------------------------------------------------------------------
    CMS service — Phase 24.
 
-   The business rules that used to sit inline in src/api/cms.mjs, now reading
+   The business rules that used to sit inline in cms/handlers.mjs, now reading
    and writing through repository.mjs instead of `pool` directly. This is the
    layer that knows WHAT a publish means (draft becomes version N+1, pricing
    and legal wait for the CEO) and WHY a toggle can be refused (locked, or a
-   draft would go dark) — src/api/cms.mjs only knows how to validate a
+   draft would go dark) — cms/handlers.mjs only knows how to validate a
    request and check who is allowed to make it.
 
    Two rules enforced here rather than documented and hoped for — carried over

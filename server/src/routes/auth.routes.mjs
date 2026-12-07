@@ -14,7 +14,7 @@ export function registerAuthRoutes(app) {
      being protected is the guess rate. `countFailuresOnly` is what keeps it from
      also punishing success: an office behind one NAT address signs in all day,
      and only wrong passwords should count toward a lockout. The durable half of
-     this lives in the database — see the IP failure count in api/auth.mjs, which
+     this lives in the database — see the IP failure count in auth/authService.mjs, which
      survives a restart. */
   const loginLimit = rateLimit({
     name: 'login',

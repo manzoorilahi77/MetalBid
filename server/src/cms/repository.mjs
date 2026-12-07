@@ -3,7 +3,7 @@
 
    The ONLY file under src/cms/ that touches `pool` or writes SQL. Every
    function here is a direct lift of a query that used to live inline in
-   src/api/cms.mjs — same text, same pool.query vs pool.execute choice, same
+   cms/handlers.mjs — same text, same pool.query vs pool.execute choice, same
    transaction boundaries. service.mjs is the only caller; nothing here knows
    about HTTP, auth, or the no-figures rule.
 --------------------------------------------------------------------------- */

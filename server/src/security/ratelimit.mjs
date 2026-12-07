@@ -10,7 +10,7 @@
    doubles every limit. Neither matters at this scale; both would if the API is
    ever load-balanced, at which point the login limiter is the one to move to
    the database first — and it already half-lives there, because
-   `login_attempts` is the durable record the throttle in api/auth.mjs reads.
+   `login_attempts` is the durable record the throttle in auth/authService.mjs reads.
 
    The window is fixed rather than sliding: cheaper, and the difference only
    shows at the boundary, where a determined caller gets 2× the limit across two
