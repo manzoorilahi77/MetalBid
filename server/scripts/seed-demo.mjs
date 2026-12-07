@@ -17,15 +17,15 @@
    shows them as one-click buttons). Passwords exist only in this isolated
    database and in a `VITE_DEMO=1` build.
 --------------------------------------------------------------------------- */
-import { pool, closePool } from '../src/db.mjs'
-import { env } from '../src/env.mjs'
-import { toDbDateTime } from '../src/time.mjs'
+import { pool, closePool } from '../src/db/pool.mjs'
+import { env } from '../src/config/env.mjs'
+import { toDbDateTime } from '../src/lib/time.mjs'
 import { hashPassword } from '../src/auth/password.mjs'
-import { creditWallet, fundEmd, placeBid } from '../src/api/bidding.mjs'
+import { creditWallet, fundEmd, placeBid } from '../src/auction/bidding.mjs'
 import { tick } from '../src/jobs/scheduler.mjs'
-import { issueInvoice } from '../src/api/invoices.mjs'
-import * as rfq from '../src/api/rfq.mjs'
-import { settleLot } from '../src/api/autobid.mjs'
+import { issueInvoice } from '../src/finance/invoices.mjs'
+import * as rfq from '../src/services/rfq.mjs'
+import { settleLot } from '../src/auction/autobid.mjs'
 
 const HOST = process.env.DB_HOST ?? env.DB_HOST
 if (!['127.0.0.1', 'localhost', '::1'].includes(HOST)) {
@@ -174,7 +174,6 @@ for (const l of pastIntake) {
 /* ------------------------------ money, EMD, bidding ------------------------------ */
 let n = 0
 const key = (p) => `${p}-seed-${(n += 1).toString().padStart(4, '0')}`
-const BUYERS = ['u-buyer-9', 'u-buyer-2', 'u-buyer-3']
 for (const [buyer, amount] of [['u-buyer-9', 900_000], ['u-buyer-2', 700_000], ['u-buyer-3', 500_000]]) {
   const claim = `dep-seed-${buyer}`
   await pool.query(
@@ -278,7 +277,7 @@ const buyerAuth = { userId: 'u-buyer-9', role: 'buyer' }
 const r1 = await rfq.createRfq({ auth: buyerAuth, body: { title: '100 MT HMS 1&2 scrap, delivered Ballari', metal: 'HMS 1&2', category: 'ferrous', quantity: 100, uom: 'MT', deliveryLocation: 'Ballari, Karnataka', targetRate: 35500, quoteWithinDays: 6, notes: 'Clean, no hollow sections. Weighbridge slip at loading.' } })
 await rfq.submitQuote({ auth: { userId: P, role: 'seller' }, rfqId: r1.id, body: { rate: 35200, availableQty: 100, leadTimeDays: 4, note: 'Stock at Peenya yard, loading within 4 days.' } })
 await rfq.submitQuote({ auth: { userId: T, role: 'seller' }, rfqId: r1.id, body: { rate: 35800, availableQty: 60, leadTimeDays: 7 } })
-const r2 = await rfq.createRfq({ auth: { userId: 'u-buyer-2', role: 'buyer' }, body: { title: '30 MT cast iron borings for the foundry', metal: 'CI borings', category: 'ferrous', quantity: 30, uom: 'MT', deliveryLocation: 'Hubballi, Karnataka', quoteWithinDays: 4 } })
+await rfq.createRfq({ auth: { userId: 'u-buyer-2', role: 'buyer' }, body: { title: '30 MT cast iron borings for the foundry', metal: 'CI borings', category: 'ferrous', quantity: 30, uom: 'MT', deliveryLocation: 'Hubballi, Karnataka', quoteWithinDays: 4 } })
 const r3 = await rfq.createRfq({ auth: { userId: 'u-buyer-3', role: 'buyer' }, body: { title: '10 MT MS plate cut-offs', metal: 'MS plate', category: 'ferrous', quantity: 10, uom: 'MT', deliveryLocation: 'Mysuru, Karnataka', quoteWithinDays: 3 } })
 await rfq.submitQuote({ auth: { userId: P, role: 'seller' }, rfqId: r3.id, body: { rate: 37800, availableQty: 10, leadTimeDays: 2 } })
 const [[q3]] = await pool.query('SELECT id FROM rfq_quotes WHERE rfq_id = ?', [r3.id])

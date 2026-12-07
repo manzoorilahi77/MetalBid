@@ -14,10 +14,10 @@
    * **No figure is ever typed into copy.** `assertNoFigures`.
    * **Pricing and legal need the CEO.** `CEO_SIGNED_PAGES`.
 --------------------------------------------------------------------------- */
-import { toDbDateTime } from '../time.mjs'
+import { toDbDateTime } from '../lib/time.mjs'
 import { newId } from '../auth/tokens.mjs'
 import { hasRole, CEO_ROLES } from '../auth/roles.mjs'
-import { invalid } from '../api/validate.mjs'
+import { invalid } from '../http/validate.mjs'
 import * as repo from './repository.mjs'
 
 export const deny = (message) =>

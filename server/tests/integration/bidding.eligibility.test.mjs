@@ -7,8 +7,8 @@
 --------------------------------------------------------------------------- */
 import { test, before, beforeEach, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { pool, closePool } from '../../src/db.mjs'
-import { placeBid } from '../../src/api/bidding.mjs'
+import { pool, closePool } from '../../src/db/pool.mjs'
+import { placeBid } from '../../src/auction/bidding.mjs'
 import { resetDb, ids, giveHold } from './helpers/reset.mjs'
 
 before(async () => { await resetDb() })

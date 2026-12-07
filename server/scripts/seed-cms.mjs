@@ -15,8 +15,8 @@
    the copy the site already shows; once a person has edited one, the seed file
    is out of date by definition and must not win.
 --------------------------------------------------------------------------- */
-import { pool, closePool } from '../src/db.mjs'
-import { toDbDateTime } from '../src/time.mjs'
+import { pool, closePool } from '../src/db/pool.mjs'
+import { toDbDateTime } from '../src/lib/time.mjs'
 import { newId } from '../src/auth/tokens.mjs'
 import { SECTIONS, BLOCKS } from '../src/cms/inventory.mjs'
 

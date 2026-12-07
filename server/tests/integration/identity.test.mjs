@@ -15,19 +15,19 @@
 --------------------------------------------------------------------------- */
 import { test, before, beforeEach, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { pool, closePool } from '../../src/db.mjs'
-import { toDbDateTime } from '../../src/time.mjs'
-import * as auth from '../../src/api/auth.mjs'
-import * as reg from '../../src/api/registration.mjs'
+import { pool, closePool } from '../../src/db/pool.mjs'
+import { toDbDateTime } from '../../src/lib/time.mjs'
+import * as auth from '../../src/auth/authService.mjs'
+import * as reg from '../../src/auth/registration.mjs'
 import { outbox } from '../../src/notify/provider.mjs'
 import { authenticate, enforcePasswordChange, refuseWhenImpersonated, invalidateAllUsers, invalidateSessions }
   from '../../src/auth/middleware.mjs'
 import { signAccessToken } from '../../src/auth/tokens.mjs'
-import { setPasswordDirect } from '../../src/api/auth.mjs'
-import { authorizeOps } from '../../src/api/policy.mjs'
-import { applyMutations } from '../../src/api/mutate.mjs'
-import { placeBid } from '../../src/api/bidding.mjs'
-import { gstinProblem, panProblem, ifscProblem, gstinPanMismatch } from '../../src/api/identifiers.mjs'
+import { setPasswordDirect } from '../../src/auth/authService.mjs'
+import { authorizeOps } from '../../src/persistence/policy.mjs'
+import { applyMutations } from '../../src/persistence/mutate.mjs'
+import { placeBid } from '../../src/auction/bidding.mjs'
+import { gstinProblem, panProblem, ifscProblem, gstinPanMismatch } from '../../src/lib/identifiers.mjs'
 import { resetDb, ids } from './helpers/reset.mjs'
 
 before(async () => { await resetDb() })

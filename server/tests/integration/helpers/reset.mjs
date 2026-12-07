@@ -9,8 +9,8 @@
    Safe only because this points at a disposable local test database — see
    ../setup.env.mjs and server/.env.test. Never run against a real database.
 --------------------------------------------------------------------------- */
-import { pool } from '../../../src/db.mjs'
-import { toDbDateTime } from '../../../src/time.mjs'
+import { pool } from '../../../src/db/pool.mjs'
+import { toDbDateTime } from '../../../src/lib/time.mjs'
 
 const HOUR = 3_600_000
 const DAY = 24 * HOUR

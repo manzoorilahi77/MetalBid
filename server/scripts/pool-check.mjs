@@ -1,7 +1,7 @@
 /* Read-only pool verification. Runs a burst of concurrent SELECTs and reports
    how many server connections we actually occupied. Writes nothing. */
-import { pool, query, POOL_SIZE, closePool } from '../src/db.mjs'
-import { formatIst, fromDbDateTime } from '../src/time.mjs'
+import { query, POOL_SIZE, closePool } from '../src/db/pool.mjs'
+import { formatIst, fromDbDateTime } from '../src/lib/time.mjs'
 
 const status = async (name) => Number((await query(`SHOW STATUS LIKE '${name}'`))[0]?.Value ?? -1)
 const globalVar = async (name) => (await query(`SHOW VARIABLES LIKE '${name}'`))[0]?.Value

@@ -8,11 +8,11 @@
 --------------------------------------------------------------------------- */
 import { test, before, beforeEach, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { pool, closePool } from '../../src/db.mjs'
-import { authorizeOps } from '../../src/api/policy.mjs'
-import { applyMutations } from '../../src/api/mutate.mjs'
-import { saveSettingChecked } from '../../src/api/settings.mjs'
-import { toDbDateTime } from '../../src/time.mjs'
+import { pool, closePool } from '../../src/db/pool.mjs'
+import { authorizeOps } from '../../src/persistence/policy.mjs'
+import { applyMutations } from '../../src/persistence/mutate.mjs'
+import { saveSettingChecked } from '../../src/services/settings.mjs'
+import { toDbDateTime } from '../../src/lib/time.mjs'
 import { resetDb, ids } from './helpers/reset.mjs'
 
 before(async () => { await resetDb() })

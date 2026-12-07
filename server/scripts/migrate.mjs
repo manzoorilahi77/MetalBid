@@ -9,8 +9,8 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { pool, closePool } from '../src/db.mjs'
-import { toDbDateTime, nowUtc, formatIst } from '../src/time.mjs'
+import { pool, closePool } from '../src/db/pool.mjs'
+import { toDbDateTime, nowUtc, formatIst } from '../src/lib/time.mjs'
 
 /** Strip full-line `--` comments, then split on ';'. Adequate because we author
  *  every migration here; it would need a real lexer if `--` could appear inside

@@ -4,14 +4,14 @@
 --------------------------------------------------------------------------- */
 import { test, before, beforeEach, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { pool, closePool } from '../../src/db.mjs'
-import { toDbDateTime } from '../../src/time.mjs'
-import { placeBid } from '../../src/api/bidding.mjs'
-import { settleLot, settleForOps } from '../../src/api/autobid.mjs'
-import { authorizeOps } from '../../src/api/policy.mjs'
-import { applyMutations } from '../../src/api/mutate.mjs'
-import { getBuyerData } from '../../src/api/buyer.mjs'
-import { getHomeData } from '../../src/api/home.mjs'
+import { pool, closePool } from '../../src/db/pool.mjs'
+import { toDbDateTime } from '../../src/lib/time.mjs'
+import { placeBid } from '../../src/auction/bidding.mjs'
+import { settleLot, settleForOps } from '../../src/auction/autobid.mjs'
+import { authorizeOps } from '../../src/persistence/policy.mjs'
+import { applyMutations } from '../../src/persistence/mutate.mjs'
+import { getBuyerData } from '../../src/readmodels/buyer.mjs'
+import { getHomeData } from '../../src/readmodels/home.mjs'
 import { resetDb, ids, giveHold } from './helpers/reset.mjs'
 
 before(async () => { await resetDb() })

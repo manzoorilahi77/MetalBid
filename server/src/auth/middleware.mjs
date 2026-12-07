@@ -13,7 +13,7 @@
    cache is keyed by user and cleared on any write that changes standing, so a
    suspension takes effect within seconds rather than within fifteen minutes.
 --------------------------------------------------------------------------- */
-import { pool } from '../db.mjs'
+import { pool } from '../db/pool.mjs'
 import { verifyAccessToken } from './tokens.mjs'
 import { familyStatus } from './sessions.mjs'
 import { hasRole } from './roles.mjs'

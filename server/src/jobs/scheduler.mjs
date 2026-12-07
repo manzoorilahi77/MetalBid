@@ -34,13 +34,13 @@
    ever diverge, this file is the one that decides, exactly as bidding.mjs is
    the authority for a bid.
 --------------------------------------------------------------------------- */
-import { pool } from '../db.mjs'
-import { toDbDateTime } from '../time.mjs'
+import { pool } from '../db/pool.mjs'
+import { toDbDateTime } from '../lib/time.mjs'
 import { newId } from '../auth/tokens.mjs'
 import { pruneSessions } from '../auth/sessions.mjs'
-import { pruneLoginAttempts } from '../api/auth.mjs'
-import { computeTax, resolveRates, stateOfGstin } from '../api/tax.mjs'
-import { expireRfqs } from '../api/rfq.mjs'
+import { pruneLoginAttempts } from '../auth/authService.mjs'
+import { computeTax, resolveRates, stateOfGstin } from '../finance/tax.mjs'
+import { expireRfqs } from '../services/rfq.mjs'
 import { publish } from '../realtime/bus.mjs'
 
 const LOCK_NAME = 'ferrobid:scheduler'

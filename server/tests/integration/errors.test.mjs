@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { describeError } from '../../src/api/errors.mjs'
+import { describeError } from '../../src/http/errors.mjs'
 
 test('FB-024 — a duplicate key is a 409 and never names the key', () => {
   const r = describeError(Object.assign(new Error("Duplicate entry 'INV-1' for key 'uq_invoices_number'"), { code: 'ER_DUP_ENTRY' }))

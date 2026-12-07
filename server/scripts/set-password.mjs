@@ -22,10 +22,10 @@
          to run when NODE_ENV=production, because a known password on every
          staff role is exactly the thing this whole change exists to remove.
 --------------------------------------------------------------------------- */
-import { pool, closePool } from '../src/db.mjs'
-import { toDbDateTime } from '../src/time.mjs'
+import { pool, closePool } from '../src/db/pool.mjs'
+import { toDbDateTime } from '../src/lib/time.mjs'
 import { hashPassword, passwordProblem, generateTempPassword } from '../src/auth/password.mjs'
-import { env } from '../src/env.mjs'
+import { env } from '../src/config/env.mjs'
 
 /* The prototype's DEMO_LOGINS, as email -> the seeded account that holds that
    role. Kept here rather than imported: this is a .mjs script and that is a

@@ -1,8 +1,8 @@
 /* FB-012 / FB-072 — what a file may be attached to, and what counts as a file. */
 import { test, before, beforeEach, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { pool, closePool } from '../../src/db.mjs'
-import { storeUpload, listUploads, deleteUpload } from '../../src/api/uploads.mjs'
+import { pool, closePool } from '../../src/db/pool.mjs'
+import { storeUpload, listUploads, deleteUpload } from '../../src/services/uploads.mjs'
 import { resetDb, ids } from './helpers/reset.mjs'
 
 before(async () => { await resetDb() })

@@ -8,12 +8,12 @@
 --------------------------------------------------------------------------- */
 import { test, before, beforeEach, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { pool, closePool } from '../../src/db.mjs'
-import { fundEmd, creditWallet, placeBid } from '../../src/api/bidding.mjs'
-import { saveSelection, saveWallet } from '../../src/api/mutate.mjs'
+import { pool, closePool } from '../../src/db/pool.mjs'
+import { fundEmd, creditWallet, placeBid } from '../../src/auction/bidding.mjs'
+import { saveSelection, saveWallet } from '../../src/persistence/mutate.mjs'
 import { tick } from '../../src/jobs/scheduler.mjs'
-import { toDbDateTime } from '../../src/time.mjs'
-import { resetDb, ids, giveHold } from './helpers/reset.mjs'
+import { toDbDateTime } from '../../src/lib/time.mjs'
+import { resetDb, ids } from './helpers/reset.mjs'
 
 before(async () => { await resetDb() })
 beforeEach(async () => { await resetDb() })
@@ -313,7 +313,7 @@ test('wallet invariants hold after 200 randomized fund / replay / credit operati
 
 /* ===================== simulated top-up (demo money only) ===================== */
 
-import { simulateTopUp } from '../../src/api/demoMoney.mjs'
+import { simulateTopUp } from '../../src/finance/demoMoney.mjs'
 
 test('demo money — off by default: a production-style server answers 404 and nothing changes', async () => {
   delete process.env.DEMO_MONEY

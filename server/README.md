@@ -1,7 +1,7 @@
 # FerroBid API
 
-Node + Express + MySQL backend. The frontend prototype lives in
-`../prototype_v2/ferrobid`.
+Node + Express + MySQL backend. The web app lives in `../prototype_v2/ferrobid`.
+For how the server is organised see `../Docs/architecture/overview.md`.
 
 ## Run
 
@@ -76,7 +76,7 @@ opposite directions depending on who is asking:
 | finance | hidden — Finance moves money against cleared prices, never the floor | n/a |
 | sub / admin / ceo | hidden — their own screens never read it, and the screens that do (exec/Settlement, auction/Results) sit under layouts that fetch it themselves | n/a |
 
-The column list and the mapper live together in `src/api/dto.mjs`, and the
+The column list and the mapper live together in `src/readmodels/dto.mjs`, and the
 choice is made by importing `LOT_COLUMNS` or `LOT_COLUMNS_WITH_RESERVE`.
 `toLot` emits `reserveRate` only when the column was actually selected, so a
 public query cannot leak it even if someone forgets. A rule enforced by
@@ -173,10 +173,10 @@ each action by **object reference** (every action updates immutably, so a
 changed row is a new object and untouched rows keep their identity), and posts
 the rows that changed to `POST /api/mutate`. One mechanism, all 127 actions.
 
-`src/api/entities.mjs` is a strict whitelist for **shape**: an unknown entity is
+`src/persistence/entities.mjs` is a strict whitelist for **shape**: an unknown entity is
 rejected, and an unknown column is dropped rather than passed through.
 
-`src/api/policy.mjs` is the other half - **permission** - and it is what
+`src/persistence/policy.mjs` is the other half - **permission** - and it is what
 `entities.mjs` used to say was missing. Every op in a batch is checked twice:
 
 1. **Role.** `writableBy`, already recorded on every entity, is now enforced. A
@@ -427,7 +427,7 @@ whatever the hosting provider does by default.
 
 **The database server's clock is EDT, not IST**, and we do not change server
 config. Every instant is stored UTC in `DATETIME(3)` and converted to IST for
-display by `src/time.mjs`. Two rules follow, and both are enforced by
+display by `src/lib/time.mjs`. Two rules follow, and both are enforced by
 convention rather than by the schema:
 
 - never use `TIMESTAMP` columns — they are re-read through the session timezone

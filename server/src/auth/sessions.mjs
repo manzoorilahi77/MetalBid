@@ -16,8 +16,8 @@
    Everything here writes DATETIME(3) through toDbDateTime, never NOW(): the
    database server's clock is EDT (see time.mjs).
 --------------------------------------------------------------------------- */
-import { pool } from '../db.mjs'
-import { toDbDateTime } from '../time.mjs'
+import { pool } from '../db/pool.mjs'
+import { toDbDateTime } from '../lib/time.mjs'
 import { hashRefreshToken, newRefreshToken, newId, REFRESH_TTL_SECONDS } from './tokens.mjs'
 
 /** Is any session in this family still live? An access token carries its

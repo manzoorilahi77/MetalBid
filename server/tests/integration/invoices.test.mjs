@@ -5,12 +5,12 @@
 --------------------------------------------------------------------------- */
 import { test, before, beforeEach, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { pool, closePool } from '../../src/db.mjs'
-import { toDbDateTime } from '../../src/time.mjs'
-import { computeTax, financialYear, stateOfGstin } from '../../src/api/tax.mjs'
-import { issueInvoice, cancelInvoice, reissueInvoice } from '../../src/api/invoices.mjs'
-import { saveTaxRule, listTaxRules } from '../../src/api/taxRules.mjs'
-import { authorizeOps } from '../../src/api/policy.mjs'
+import { pool, closePool } from '../../src/db/pool.mjs'
+import { toDbDateTime } from '../../src/lib/time.mjs'
+import { computeTax, financialYear, stateOfGstin } from '../../src/finance/tax.mjs'
+import { issueInvoice, cancelInvoice, reissueInvoice } from '../../src/finance/invoices.mjs'
+import { saveTaxRule, listTaxRules } from '../../src/finance/taxRules.mjs'
+import { authorizeOps } from '../../src/persistence/policy.mjs'
 import { resetDb, ids } from './helpers/reset.mjs'
 
 before(async () => { await resetDb() })

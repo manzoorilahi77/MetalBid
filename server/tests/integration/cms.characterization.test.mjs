@@ -7,9 +7,9 @@
 --------------------------------------------------------------------------- */
 import { test, before, beforeEach, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { pool, closePool } from '../../src/db.mjs'
-import { toDbDateTime } from '../../src/time.mjs'
-import * as cms from '../../src/api/cms.mjs'
+import { pool, closePool } from '../../src/db/pool.mjs'
+import { toDbDateTime } from '../../src/lib/time.mjs'
+import * as cms from '../../src/cms/handlers.mjs'
 import { resetDb, ids } from './helpers/reset.mjs'
 
 const subAdmin = { userId: ids.users.subAdmin, role: 'sub_admin' }

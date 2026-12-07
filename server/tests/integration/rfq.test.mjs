@@ -3,9 +3,9 @@
 --------------------------------------------------------------------------- */
 import { test, before, beforeEach, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { pool, closePool } from '../../src/db.mjs'
-import { toDbDateTime } from '../../src/time.mjs'
-import * as rfq from '../../src/api/rfq.mjs'
+import { pool, closePool } from '../../src/db/pool.mjs'
+import { toDbDateTime } from '../../src/lib/time.mjs'
+import * as rfq from '../../src/services/rfq.mjs'
 import { tick } from '../../src/jobs/scheduler.mjs'
 import { resetDb, ids } from './helpers/reset.mjs'
 
@@ -200,7 +200,7 @@ test('RFQ — the scheduler expires a requirement past its deadline and tells th
 })
 
 /* ---------------------------- terms acceptance (FB-041) ---------------------------- */
-import { acceptCatalogueTerms, termsAcceptedBy } from '../../src/api/terms.mjs'
+import { acceptCatalogueTerms, termsAcceptedBy } from '../../src/auction/terms.mjs'
 
 test('terms — acceptance is stored per buyer and catalogue, once, and comes back on the next load', async () => {
   const cat = ids.catalogues.liveForward

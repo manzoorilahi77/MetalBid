@@ -7,7 +7,7 @@
    transaction boundaries. service.mjs is the only caller; nothing here knows
    about HTTP, auth, or the no-figures rule.
 --------------------------------------------------------------------------- */
-import { pool } from '../db.mjs'
+import { pool } from '../db/pool.mjs'
 
 /* ================================ reads ==================================== */
 

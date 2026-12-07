@@ -1,12 +1,12 @@
 /* FB-051 / FB-052 — what each desk's data endpoint returns. */
 import { test, before, beforeEach, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { pool, closePool } from '../../src/db.mjs'
-import { getFinanceData } from '../../src/api/finance.mjs'
-import { getAuctionData } from '../../src/api/auction.mjs'
-import { getExecData } from '../../src/api/exec.mjs'
-import { getCeoData } from '../../src/api/admin.mjs'
-import { toDbDateTime } from '../../src/time.mjs'
+import { pool, closePool } from '../../src/db/pool.mjs'
+import { getFinanceData } from '../../src/readmodels/finance.mjs'
+import { getAuctionData } from '../../src/readmodels/auction.mjs'
+import { getExecData } from '../../src/readmodels/exec.mjs'
+import { getCeoData } from '../../src/readmodels/admin.mjs'
+import { toDbDateTime } from '../../src/lib/time.mjs'
 import { resetDb, ids } from './helpers/reset.mjs'
 
 before(async () => { await resetDb() })
@@ -47,10 +47,9 @@ test('FB-051 — the Auction Manager and the Operation Manager receive the CEO a
 })
 
 /* ======================= FB-011 / FB-020 public disclosure ======================= */
-import { getHomeData } from '../../src/api/home.mjs'
-import { getBuyerData } from '../../src/api/buyer.mjs'
-import { placeBid } from '../../src/api/bidding.mjs'
-import { giveHold } from './helpers/reset.mjs'
+import { getHomeData } from '../../src/readmodels/home.mjs'
+import { getBuyerData } from '../../src/readmodels/buyer.mjs'
+import { placeBid } from '../../src/auction/bidding.mjs'
 
 test('FB-011 — the public bootstrap lists no buyers or staff, no bidder handle and no real leader id', async () => {
   await placeBid({ lotId: ids.lots.fwd, bidderId: ids.users.buyerRich, rate: 30_000 })

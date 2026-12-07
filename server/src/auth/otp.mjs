@@ -10,9 +10,9 @@
      · asking for another code replaces the old one and is itself rate-limited
 --------------------------------------------------------------------------- */
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto'
-import { pool } from '../db.mjs'
-import { env } from '../env.mjs'
-import { toDbDateTime } from '../time.mjs'
+import { pool } from '../db/pool.mjs'
+import { env } from '../config/env.mjs'
+import { toDbDateTime } from '../lib/time.mjs'
 import { newId } from './tokens.mjs'
 
 export const OTP_TTL_MINUTES = 10

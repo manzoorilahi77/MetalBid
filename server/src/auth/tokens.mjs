@@ -23,7 +23,7 @@
    secret is a fallback that reaches production.
 --------------------------------------------------------------------------- */
 import { createHmac, randomBytes, timingSafeEqual, createHash } from 'node:crypto'
-import { env } from '../env.mjs'
+import { env } from '../config/env.mjs'
 
 const SECRET = env.AUTH_SECRET
 if (!SECRET || SECRET.length < 32) {

@@ -53,7 +53,7 @@ if (DRY) {
   process.exit(0)
 }
 
-const { pool, closePool } = await import('../src/db.mjs')
+const { pool, closePool } = await import('../src/db/pool.mjs')
 const conn = await pool.getConnection()
 await conn.beginTransaction()
 try {

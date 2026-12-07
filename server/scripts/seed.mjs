@@ -20,7 +20,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { toDbDateTime, formatIst } from '../src/time.mjs'
+import { toDbDateTime, formatIst } from '../src/lib/time.mjs'
 
 const DRY = process.argv.includes('--dry-run')
 const here = dirname(fileURLToPath(import.meta.url))
@@ -615,7 +615,7 @@ if (DRY) {
 
 /* -------------------------------- write ---------------------------------- */
 
-const { pool, closePool } = await import('../src/db.mjs')
+const { pool, closePool } = await import('../src/db/pool.mjs')
 const conn = await pool.getConnection()
 await conn.beginTransaction()
 try {

@@ -13,7 +13,7 @@
 
    A real driver is one more branch in `deliver`; nothing else changes.
 --------------------------------------------------------------------------- */
-import { env } from '../env.mjs'
+import { env } from '../config/env.mjs'
 
 const PRODUCTION = (process.env.NODE_ENV ?? env.NODE_ENV) === 'production'
 
