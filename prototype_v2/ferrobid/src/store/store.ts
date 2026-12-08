@@ -802,9 +802,12 @@ const storedRole: Role = (() => {
 
 /* Computed once at module load: the withdrawal rows reference the account rows,
    and the statement references both, so all three have to agree. */
-const seededBankAccounts = seedBankAccounts()
-const seededDepositClaims = seedDepositClaims()
-const seededWithdrawals = seedWithdrawals()
+/* The generated desk rows come first; `seed.*` adds whatever the loaded seed itself
+   carries. In every normal build those three JSON files are empty, so nothing changes —
+   only the offline demo build (demoIdentities.ts) puts rows there, for the demo accounts. */
+const seededBankAccounts = [...seedBankAccounts(), ...seed.bankAccounts]
+const seededDepositClaims = [...seedDepositClaims(), ...seed.depositClaims]
+const seededWithdrawals = [...seedWithdrawals(), ...seed.withdrawalRequests]
 /* The settlements are computed from the decided lots, so the two have to agree. */
 const seededLots = seedSellerDecisions()
 const seededCommissionSettlements = seedCommissionSettlements(seededLots)
