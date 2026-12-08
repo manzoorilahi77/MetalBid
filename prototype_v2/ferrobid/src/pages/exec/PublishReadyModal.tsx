@@ -8,7 +8,7 @@
    schedule screen, so every rule there (all lots approved, CEO threshold,
    who is recorded) applies unchanged — this is only a second doorway.
 --------------------------------------------------------------------------- */
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Upload } from 'lucide-react'
 import { Button, Modal, Segmented } from '../../components/ui'
@@ -17,6 +17,24 @@ import { catalogueReserveValue } from '../../lib/money'
 import { fmtDateTime, inrCompact, num } from '../../lib/format'
 
 type Mode = 'now' | 'schedule'
+
+/** For any screen that approves lots. Call `offerIfReady(lotId)` right after a
+ *  successful approval or bypass: if that was the last unapproved lot of a
+ *  still-private catalogue, `prompt` (render it once, anywhere in the page)
+ *  opens the publish window. Does nothing for a lot that is not in a catalogue
+ *  yet, or for a catalogue that still has lots waiting. */
+export function usePublishOffer(): { offerIfReady: (lotId: string) => void; prompt: ReactNode } {
+  const [catalogueId, setCatalogueId] = useState<string | null>(null)
+  const offerIfReady = (lotId: string) => {
+    const st = useStore.getState()
+    const cid = st.lots.find((x) => x.id === lotId)?.catalogueId
+    const cat = cid ? st.catalogues.find((c) => c.id === cid) : undefined
+    if (!cat || cat.status !== 'draft') return
+    const catLots = st.lots.filter((x) => x.catalogueId === cat.id)
+    if (catLots.length > 0 && catLots.every((x) => x.status === 'approved')) setCatalogueId(cat.id)
+  }
+  return { offerIfReady, prompt: <PublishReadyModal catalogueId={catalogueId} onClose={() => setCatalogueId(null)} /> }
+}
 
 export function PublishReadyModal({ catalogueId, onClose }: { catalogueId: string | null; onClose: () => void }) {
   const cat = useStore((s) => s.catalogues.find((c) => c.id === catalogueId))

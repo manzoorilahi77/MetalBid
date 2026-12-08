@@ -12,6 +12,7 @@ import { PageHeader, Button, Chip, StatusChip, Stat, cx } from '../../components
 import { useStore } from '../../store/store'
 import { num } from '../../lib/format'
 import type { Lot } from '../../types'
+import { usePublishOffer } from './PublishReadyModal'
 
 type ColKey = 'pending' | 'inspected' | 'approved' | 'live' | 'resolved' | 'attention'
 
@@ -37,6 +38,7 @@ export default function Pipeline() {
   const resolveFlaggedLot = useStore((s) => s.resolveFlaggedLot)
   const decideLot = useStore((s) => s.decideLot)
   const pushToast = useStore((s) => s.pushToast)
+  const { offerIfReady, prompt: publishPrompt } = usePublishOffer()
 
   const draftCatalogues = catalogues.filter((c) => c.status === 'draft')
 
@@ -91,8 +93,9 @@ export default function Pipeline() {
             <Button size="sm" variant="success" className="flex-1"
               onClick={() => {
                 const res = decideLot(l.id, 'approved')
+                if (res.ok) offerIfReady(l.id)
                 pushToast(res.ok
-                  ? { kind: 'success', title: `${l.lotNo} approved`, body: 'Cleared for auction, pending the rest of its catalogue.' }
+                  ? { kind: 'success', title: `${l.lotNo} approved`, body: l.catalogueId ? 'Cleared for auction, pending the rest of its catalogue.' : 'Cleared for auction, but it is not in a catalogue yet. Add it in Catalogue builder to publish it.' }
                   : { kind: 'danger', title: 'Not approved', body: res.error })
               }}>
               Approve
@@ -264,6 +267,7 @@ export default function Pipeline() {
           </div>
         </div>
       </div>
+      {publishPrompt}
     </Page>
   )
 }

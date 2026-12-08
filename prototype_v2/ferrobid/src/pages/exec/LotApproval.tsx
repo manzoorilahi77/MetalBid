@@ -21,7 +21,7 @@ import { useStore } from '../../store/store'
 import { num, fmtDate, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import type { Lot } from '../../types'
-import { PublishReadyModal } from './PublishReadyModal'
+import { usePublishOffer } from './PublishReadyModal'
 
 /** Yard → seller firm (pipeline lots carry no sellerId — derive from the yard). */
 const YARD_SELLER: Record<string, string> = {
@@ -77,8 +77,7 @@ export default function LotApproval() {
   const [tab, setTab] = useState<Tab>('inspected')
   const [target, setTarget] = useState<{ lot: Lot; outcome: Outcome } | null>(null)
   const [reason, setReason] = useState('')
-  // set once the lot just decided was the last one a draft catalogue was waiting on
-  const [publishOffer, setPublishOffer] = useState<string | null>(null)
+  const { offerIfReady: offerPublishIfReady, prompt: publishPrompt } = usePublishOffer()
 
   const queue = lots.filter((l) => l.status === 'inspected')
   /* Bypass applies before a yard visit has happened, so it is a different list:
@@ -115,17 +114,6 @@ export default function LotApproval() {
 
   const close = () => { setTarget(null); setReason('') }
 
-  /** If this decision cleared the last unapproved lot of a still-private
-   *  catalogue, offer to publish it right now instead of leaving it to be found. */
-  const offerPublishIfReady = (lot: Lot) => {
-    const st = useStore.getState()
-    const catalogueId = st.lots.find((x) => x.id === lot.id)?.catalogueId
-    const cat = catalogueId ? st.catalogues.find((c) => c.id === catalogueId) : undefined
-    if (!cat || cat.status !== 'draft') return
-    const catLots = st.lots.filter((x) => x.catalogueId === cat.id)
-    if (catLots.length > 0 && catLots.every((x) => x.status === 'approved')) setPublishOffer(cat.id)
-  }
-
   const confirm = () => {
     if (!target) return
     const { lot, outcome } = target
@@ -137,7 +125,7 @@ export default function LotApproval() {
       pushToast({ kind: 'danger', title: 'Not recorded', body: res.error })
       return
     }
-    if (outcome === 'bypass') offerPublishIfReady(lot)
+    if (outcome === 'bypass') offerPublishIfReady(lot.id)
     pushToast(outcome === 'bypass'
       ? { kind: 'warning', title: `${lot.lotNo} bypassed`, body: 'Accepted without a yard visit. Logged at warning severity and marked on the lot.' }
       : outcome === 'flagged'
@@ -148,9 +136,9 @@ export default function LotApproval() {
 
   const approve = (l: Lot) => {
     const res = decideLot(l.id, 'approved')
-    if (res.ok) offerPublishIfReady(l)
+    if (res.ok) offerPublishIfReady(l.id)
     pushToast(res.ok
-      ? { kind: 'success', title: `${l.lotNo} approved`, body: `${l.grade} is cleared for auction, pending the rest of its catalogue.` }
+      ? { kind: 'success', title: `${l.lotNo} approved`, body: l.catalogueId ? `${l.grade} is cleared for auction, pending the rest of its catalogue.` : `${l.grade} is cleared for auction, but it is not in a catalogue yet. Add it in Catalogue builder to publish it.` }
       : { kind: 'danger', title: 'Not approved', body: res.error })
   }
 
@@ -409,7 +397,7 @@ export default function LotApproval() {
           </div>
         )}
       </Modal>
-      <PublishReadyModal catalogueId={publishOffer} onClose={() => setPublishOffer(null)} />
+      {publishPrompt}
     </Page>
   )
 }
