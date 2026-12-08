@@ -4,7 +4,7 @@ import { Check, ChevronLeft, ClipboardCheck, MapPin, Phone } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import { Button, Chip, EmptyState, PhotoThumb, StatusChip, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
-import { fmtDate, num } from '../../lib/format'
+import { fmtDate, fmtDateWithTime, num } from '../../lib/format'
 
 const CHECK_ITEMS = [
   'Material matches declared grade',
@@ -118,7 +118,7 @@ export default function FieldLotDetail() {
                 </div>
                 <div className="num text-sm font-semibold mt-2">Measured {num(r.measuredQty)} {r.uom}</div>
                 <div className="num text-[11px] text-ink-faint mt-0.5">
-                  {fmtDate(r.date)} · {r.photoCount} photo{r.photoCount === 1 ? '' : 's'} · {r.checklist.filter((c) => c.ok).length}/{r.checklist.length} checks
+                  {fmtDateWithTime(r.date)} · {r.photoCount} photo{r.photoCount === 1 ? '' : 's'} · {r.checklist.filter((c) => c.ok).length}/{r.checklist.length} checks
                 </div>
                 {r.notes && <div className="text-xs text-ink-muted mt-2 italic">{r.notes}</div>}
               </div>

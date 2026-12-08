@@ -85,6 +85,10 @@ export const fmtDate = (iso: string): string =>
 export const fmtDateTime = (iso: string): string =>
   new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true })
 
+/* Date with the year plus a 12-hour clock time, e.g. "16 Dec 2026, 03:42 pm". */
+export const fmtDateWithTime = (iso: string): string =>
+  `${fmtDate(iso)}, ${new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}`
+
 export const fmtTime = (iso: string): string =>
   new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
 
