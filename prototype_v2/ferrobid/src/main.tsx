@@ -4,6 +4,7 @@ import App from './App'
 import { flushNow, installServerActions, startPersistence } from './api/persist'
 import { useHomeData } from './api/useHomeData'
 import { bootstrapSession } from './api/auth'
+import { LOCAL_DEMO } from './api/client'
 import { useStore } from './store/store'
 import Guest1Gate from './guest1/Guest1Gate'
 import './index.css'
@@ -75,8 +76,10 @@ document.documentElement.classList.toggle('dark', storedTheme === 'dark')
 /* Persist every store change to the database, and route the two writes the
    server must own (placing a bid, funding EMD) through it. Started before the
    first render so no action can slip through unsaved. */
-startPersistence()
-installServerActions()
+if (!LOCAL_DEMO) {
+  startPersistence()
+  installServerActions()
+}
 
 /* A queued batch is 120ms from being sent; a tab closed inside that window would
    lose it. sendBeacon is not used because the batch may exceed its size cap. */

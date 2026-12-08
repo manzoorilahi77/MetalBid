@@ -23,7 +23,7 @@
    this carries is the shared, public state of a sale.
 --------------------------------------------------------------------------- */
 import { useEffect } from 'react'
-import { API_BASE } from './client'
+import { API_BASE, LOCAL_DEMO } from './client'
 import { hydrateStore } from './persist'
 import type { Lot, Catalogue, LotStatus, CatalogueStatus } from '../types'
 
@@ -64,6 +64,7 @@ export function useLiveStream(catalogueId?: string): void {
     /* An environment without EventSource — a test runner, an old embedded
        browser — simply gets no live updates rather than a crash. */
     if (typeof EventSource === 'undefined') return
+    if (LOCAL_DEMO) return
 
     const url = new URL(`${API_BASE}/api/stream`)
     if (catalogueId) url.searchParams.set('catalogueId', catalogueId)

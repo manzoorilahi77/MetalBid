@@ -2,7 +2,7 @@ import {
   signIn as remoteSignIn, signOut as remoteSignOut, fetchMe,
   impersonate as remoteImpersonate, endImpersonation as remoteEndImpersonation,
 } from '../../api/auth'
-import { readImpersonatorSnapshot } from '../../api/client'
+import { LOCAL_DEMO, readImpersonatorSnapshot } from '../../api/client'
 import { withoutPersisting } from '../../api/persist'
 import { uid, genBidderId, genSellerId } from '../../lib/format'
 import {
@@ -112,6 +112,12 @@ export const createSessionSlice = (
     return { ok: true, role }
   },
   signInRemote: async (identifier, password) => {
+    /* Offline demo build: there is no server to ask, so use the local sign-in
+       over the bundled mock accounts. Never true in a normal build. */
+    if (LOCAL_DEMO) {
+      const res = get().signIn(identifier, password)
+      return res.ok ? { ok: true, role: res.role } : { ok: false, error: res.error }
+    }
     const result = await remoteSignIn(identifier, password)
     if (!result.ok || !result.role) return { ok: false, error: result.error }
 

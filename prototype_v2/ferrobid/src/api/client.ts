@@ -31,6 +31,13 @@
 export const API_BASE: string =
   (import.meta.env?.VITE_API_URL as string | undefined) ?? 'http://localhost:4000'
 
+/* Offline demo build (`npm run dev:demo`): the store is filled from the bundled
+   mock JSON and there is no API. Every network call refuses immediately so the
+   screens never wait on, or complain about, a server that is not there. Unset
+   in every normal build. Own check rather than SEEDED_LOCALLY: that one is also
+   true under Node, where the persistence tests need the real client. */
+export const LOCAL_DEMO: boolean = import.meta.env?.VITE_LOCAL_SEED === '1'
+
 const REFRESH_KEY = 'ferrobid.refresh'
 
 export class ApiError extends Error {
@@ -208,6 +215,7 @@ async function authHeaders(): Promise<Record<string, string>> {
 }
 
 async function request<T>(path: string, init: RequestInit, retry = true): Promise<T> {
+  if (LOCAL_DEMO) throw new ApiError('Offline demo — no server', 0)
   let res: Response
   try {
     res = await fetch(`${API_BASE}${path}`, {

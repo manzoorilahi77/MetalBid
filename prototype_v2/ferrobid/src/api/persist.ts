@@ -24,7 +24,7 @@
 --------------------------------------------------------------------------- */
 import { useSyncExternalStore } from 'react'
 import { useStore } from '../store/store'
-import { ApiError, apiPost } from './client'
+import { ApiError, LOCAL_DEMO, apiPost } from './client'
 
 /* Store slice -> the entity name the server registry knows it by. Slices absent
    here are never persisted: `toasts`, `paused`, `now`, `theme` and the rest are
@@ -249,6 +249,9 @@ type StoreState = ReturnType<typeof useStore.getState>
 type StoreUpdate = Partial<StoreState> | ((state: StoreState) => Partial<StoreState>)
 
 export function hydrateStore(updater: StoreUpdate): void {
+  /* Offline demo: the bundled mock data is the whole truth, and the only
+     hydrations that run are the failed fetches' 'server offline' flags. */
+  if (LOCAL_DEMO) return
   hydrating = true
   /* zustand's setState takes a partial; its exported type resolves to the full
      State here, so the cast is at the boundary rather than at every call site. */

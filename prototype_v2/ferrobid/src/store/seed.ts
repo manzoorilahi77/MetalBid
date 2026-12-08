@@ -33,6 +33,7 @@ import depositClaimsJson from '../data/mock/depositClaims.json'
 import withdrawalRequestsJson from '../data/mock/withdrawalRequests.json'
 import companyBankAccountsJson from '../data/mock/companyBankAccounts.json'
 import { defaultEmdDeadline } from '../lib/emd'
+import { applyDemoHistory } from './demoIdentities'
 import type {
   Announcement, AppNotification, AuditEvent, AutoBidSetting, BankAccount, Bid,
   BuyerLotSelection, Catalogue, CompanyBankAccount, DemandDraft, DeliveryOrder, DepositClaim,
@@ -85,7 +86,16 @@ export interface SeedData {
   companyBankAccounts: CompanyBankAccount[]
 }
 
+/* Offline demo build only — see demoIdentities.ts. Not `SEEDED_LOCALLY`, which
+   is also true under Node, where the scripts must see the unmodified JSON. */
+const DEMO_BUILD: boolean = import.meta.env?.VITE_LOCAL_SEED === '1'
+
 export function loadSeed(): SeedData {
+  const seed = loadRawSeed()
+  return DEMO_BUILD ? applyDemoHistory(seed) : seed
+}
+
+function loadRawSeed(): SeedData {
   if (!SEEDED_LOCALLY) {
     return {
       catalogues: [], lots: [], users: [], bids: [], wallets: [],

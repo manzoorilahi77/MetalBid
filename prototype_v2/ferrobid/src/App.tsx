@@ -9,6 +9,7 @@ import {
   RequireAuth, RequireRole,
   ADMIN_ROLES, AUCTION_CONTROL_ROLES, CEO_ROLES, EXEC_ROLES, FINANCE_ROLES, FIELD_ROLES,
 } from './components/RequireRole'
+import { LOCAL_DEMO } from './api/client'
 import { useBuyerData } from './api/useBuyerData'
 import { useSellerData } from './api/useSellerData'
 import { useFieldData } from './api/useFieldData'
@@ -199,6 +200,7 @@ function CatalogueDetailLayout() {
  *  server fills it, so a failed fetch means blank screens — say why, rather than
  *  letting an empty database read as a quiet marketplace. */
 function OfflineNotice({ message }: { message: string }) {
+  if (LOCAL_DEMO) return null
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-4">
       <div className="card p-3 text-xs text-ink-muted border-warning/40 bg-warning-soft/10">
