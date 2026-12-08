@@ -144,8 +144,21 @@ function applyDemoExtras(seed: SeedData): SeedData {
   }
 }
 
+/** The demo seller opens as an already-verified seller: the mock JSON carries
+ *  the account as a fresh, unverified one (kyc "none"), which would land the
+ *  client demo on "complete your seller verification" instead of the workspace
+ *  the handed-over history belongs to. */
+function verifyDemoSeller(seed: SeedData): SeedData {
+  return {
+    ...seed,
+    users: seed.users.map((u) =>
+      u.id === SELLER ? { ...u, kycStatus: 'verified', sellerVerified: true } : u,
+    ),
+  }
+}
+
 export function applyDemoHistory(seed: SeedData): SeedData {
-  let next = seed
+  let next = verifyDemoSeller(seed)
   for (const [from, to] of Object.entries(DEMO_HISTORY_HANDOVER)) {
     const ids = new Set(next.users.map((u) => u.id))
     if (!ids.has(from) || !ids.has(to)) continue
