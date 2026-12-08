@@ -16,3 +16,6 @@ node_modules/
 # Uploaded files - inspection photos, KYC documents, CMS media.
 # Real user content, never in the repo. UPLOAD_DIR in server/.env points here.
 server/var/
+
+# Impeccable design-tool local cache
+.impeccable/
