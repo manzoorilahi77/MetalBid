@@ -20,7 +20,7 @@ import {
 } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { fmtDateTime, inr, inrCompact, num, relTime } from '../../lib/format'
-import { emdDeadlineMs, emdOpensAtMs } from '../../lib/emd'
+import { EMD_MODE_LABEL, emdDeadlineMs, emdModeOf, emdOpensAtMs } from '../../lib/emd'
 import { useNow } from '../../lib/useTick'
 import { AuctionIdentity, ReasonModal, ScopeNote, SectionTitle, isAwaitingPublish, useAuctionRows, type AuctionRow } from './shared'
 import type { Catalogue } from '../../types'
@@ -391,12 +391,13 @@ export default function AuctionSchedule() {
           {[...liveNow, ...scheduled].map((r) => (
             <div key={r.cat.id} className="p-4 flex flex-wrap items-center gap-4">
               <AuctionIdentity row={r} to={`/auction/rooms/${r.cat.id}`} />
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-2 text-sm">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-x-6 gap-y-2 text-sm">
                 {[
                   ['Opens', fmtDateTime(r.cat.startsAt)],
                   ['Closes', fmtDateTime(r.cat.endsAt)],
                   ['Anti-snipe', `${r.cat.antiSnipeMinutes} min`],
                   ['Bid validity', `${r.cat.bidValidityDays} days`],
+                  ['EMD', EMD_MODE_LABEL[emdModeOf(r.cat)]],
                 ].map(([k, v]) => (
                   <div key={k}>
                     <div className="text-[10px] font-bold uppercase tracking-wider text-ink-faint">{k}</div>

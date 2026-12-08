@@ -22,12 +22,12 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AlertTriangle, ArrowUp, ArrowDown, EyeOff, X, FileText, Paperclip, CheckCircle2 } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import {
-  PageHeader, Tabs, Button, Chip, Field, Input, Select, EmptyState, PhotoThumb, cx,
+  PageHeader, Tabs, Button, Chip, Field, Input, Segmented, Select, EmptyState, PhotoThumb, cx,
 } from '../../components/ui'
 import { useStore } from '../../store/store'
-import { defaultEmdDeadline } from '../../lib/emd'
+import { defaultEmdDeadline, EMD_MODE_LABEL } from '../../lib/emd'
 import { inr, inrCompact, num, uid, fmtDateTime, fmtDate } from '../../lib/format'
-import type { Catalogue, CatalogueDocument, Lot, Uom } from '../../types'
+import type { Catalogue, CatalogueDocument, EmdMode, Lot, Uom } from '../../types'
 
 type Step = 's1' | 's2' | 's3' | 's4'
 const STEPS: Step[] = ['s1', 's2', 's3', 's4']
@@ -108,6 +108,7 @@ export default function CatalogueBuilder() {
   const [auctionType, setAuctionType] = useState<Catalogue['type']>('forward')
   const [antiSnipe, setAntiSnipe] = useState('5')
   const [validityDays, setValidityDays] = useState('7')
+  const [emdMode, setEmdMode] = useState<EmdMode>('pre')
   const [termsSetId, setTermsSetId] = useState(termsSets[0]?.id ?? 'ts-standard')
 
   // step 3 — documents
@@ -318,6 +319,7 @@ export default function CatalogueBuilder() {
       region: region || YARD_REGION[firstLot.yard] || 'Jamshedpur, JH',
       antiSnipeMinutes: Number(antiSnipe),
       bidValidityDays: Number(validityDays) || 7,
+      emdMode,
       lotIds: selectedIds,
       documents: [
         { id: uid('doc'), name: `${code} — Catalogue.pdf`, type: 'pdf', size: '2.4 MB' },
@@ -587,6 +589,13 @@ export default function CatalogueBuilder() {
           <Field label="Bid validity (days)" hint="H1 offers remain binding for this many days after close">
             <Input type="number" value={validityDays} onChange={(e) => setValidityDays(e.target.value)} />
           </Field>
+          <Field label="EMD payment" className="md:col-span-2 xl:col-span-2"
+            hint={emdMode === 'pre'
+              ? 'Buyers fund EMD before bidding opens, by the EMD deadline.'
+              : 'Buyers bid without funding first; EMD is collected from the winner after the auction closes.'}>
+            <Segmented<EmdMode> options={[{ key: 'pre', label: 'Pre-paid EMD' }, { key: 'post', label: 'Post-paid EMD' }]}
+              value={emdMode} onChange={setEmdMode} />
+          </Field>
           <Field label="Terms & conditions set">
             <Select value={termsSetId} onChange={(e) => setTermsSetId(e.target.value)}>
               {termsSets.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.version})</option>)}
@@ -696,6 +705,7 @@ export default function CatalogueBuilder() {
                 <Chip tone="steel"><span className="num">{code}</span></Chip>
                 {auctionType === 'tender' ? <Chip tone="steel">Sealed tender</Chip> : <Chip tone="ember" pulse>Forward e-auction</Chip>}
                 <Chip tone="neutral">As-is-where-is</Chip>
+                <Chip tone={emdMode === 'post' ? 'warning' : 'success'}>{EMD_MODE_LABEL[emdMode]}</Chip>
               </div>
               <h2 className="font-display text-2xl font-bold mt-2">{title.trim() || 'Untitled catalogue'}</h2>
               <div className="text-sm text-ink-muted mt-1">

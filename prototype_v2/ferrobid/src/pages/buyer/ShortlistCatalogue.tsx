@@ -10,7 +10,7 @@ import {
 } from '../../components/ui'
 import { EmdExemptionControl } from '../../components/EmdExemption'
 import { useStore, selectionSummary, catalogueUiStatus, latestEmdExemptionRequest } from '../../store/store'
-import { emdBlockedMessage, emdDeadlineMs, emdOpensAtMs, emdWindowClosed, emdWindowNotOpen } from '../../lib/emd'
+import { EMD_MODE_LABEL, emdBlockedMessage, emdDeadlineMs, emdModeOf, emdOpensAtMs, emdWindowClosed, emdWindowNotOpen } from '../../lib/emd'
 import { fmtDate, fmtDateTime, inr, inrCompact, inrWords, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import type { Bid, Lot } from '../../types'
@@ -134,6 +134,7 @@ export default function ShortlistCatalogue() {
         actions={
           <div className="flex items-center gap-2">
             <StatusChip status={ui} />
+            <Chip tone={emdModeOf(cat) === 'post' ? 'warning' : 'neutral'}>{EMD_MODE_LABEL[emdModeOf(cat)]}</Chip>
             {readOnly && <Chip tone="success"><Lock size={12} /> EMD funded — read only</Chip>}
             {!readOnly && notOpen && <Chip tone="neutral"><Lock size={12} /> EMD not open yet</Chip>}
             {!readOnly && deadlinePassed && (
