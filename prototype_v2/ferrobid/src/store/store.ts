@@ -45,6 +45,8 @@ import { createContentPublishingSlice } from './slices/contentPublishingSlice'
 import { createMasterDataSlice } from './slices/masterDataSlice'
 import { createMiscSlice } from './slices/miscSlice'
 import { createSubAdminSlice } from './slices/subAdminSlice'
+import { createAccessSlice } from './slices/accessSlice'
+import { EMPTY_POLICY } from '../lib/access'
 import type {
   AuditEvent, BankAccount, BankStatementLine, Bid, BidType, BidVoidRequest, Catalogue,
   CeoApprovalRequest, CommissionSettlement, ContentDraft, DeliveryOrder, DepositClaim,
@@ -892,6 +894,7 @@ export const useStore = create<State>((set, get) => {
     invoices: seedInvoices(),
     ceoApprovals: SEEDED_LOCALLY ? seededCeoApprovals : [],
     ceoDelegation: null,
+    accessPolicy: EMPTY_POLICY,
 
     /* Super Admin — the shape of the platform, seeded from what ships. The role
        and page registries stay seeded in every mode: navigation is built from
@@ -929,6 +932,7 @@ export const useStore = create<State>((set, get) => {
     ...createMasterDataSlice(set, get, helpers),
     ...createMiscSlice(set, get, helpers),
     ...createSubAdminSlice(set, get, helpers),
+    ...createAccessSlice(set, get, helpers),
   }
 })
 

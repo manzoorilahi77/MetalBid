@@ -84,7 +84,7 @@ const COMPOSITE_KEYS: Record<string, string[]> = {
 }
 
 /** Settings that are single documents rather than rows. */
-const SETTING_SLICES = ['financeConfig', 'withdrawalWindow', 'ceoDelegation'] as const
+const SETTING_SLICES = ['financeConfig', 'withdrawalWindow', 'ceoDelegation', 'accessPolicy'] as const
 
 type Row = Record<string, unknown>
 type Op = { entity: string; op: 'upsert' | 'delete'; row: Row }

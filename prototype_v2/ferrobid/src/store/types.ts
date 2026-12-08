@@ -5,6 +5,7 @@
    from store.ts's original `interface State`.
 --------------------------------------------------------------------------- */
 import type {
+  AccessPolicy, AccessSettings, UserAccessExtension, UserAccessOverride,
   AccountStatus, ActionReview, ActionVerdict, Announcement, AppNotification, AuditEvent, AutoBidSetting, BankAccount, BankStatementLine, Bid, BidType, BidVoidRequest, BuyerLotSelection,
   CancellationRequest, Catalogue, CeoApprovalKind, CeoApprovalRequest, CeoDelegation, CommissionSettlement, CompanyBankAccount, ContentDraft, DemandDraft, DeliveryOrder, DepositClaim, Dispute, DisputeOutcome,
   EmdExemptionRequest, EmdForfeiture, FinanceConfig, HandoverNote, RefundSource, InspectionReport, InspectionSlot, Invoice, LiftingChecklistItem, Lot,
@@ -101,6 +102,9 @@ export interface State {
   ceoApprovals: CeoApprovalRequest[]
   /** Who may sign that queue besides the CEO, and until when. One at a time. */
   ceoDelegation: CeoDelegation | null
+  /** Who may open which section and do what — role defaults and named
+   *  people's exceptions. Empty means every role is on its defaults. */
+  accessPolicy: AccessPolicy
 
   /* --- Super Admin: the shape of the platform ---
      Structure, not business data. Every one of these can be changed and rolled
@@ -390,4 +394,11 @@ export interface State {
   /** Leave the next shift what they need to know. */
   saveHandoverNote: (body: string) => { ok: boolean; error?: string }
   audit: (action: string, target: string, detail: string, severity?: 'info' | 'warning' | 'critical') => void
+
+  /* --- Access: role defaults and per-person exceptions (Sub/Super Admin) --- */
+  saveRoleAccess: (role: Role, input: { permissions: string[]; settings: AccessSettings; reason: string }) => { ok: boolean; error?: string }
+  resetRoleAccess: (role: Role, reason: string) => { ok: boolean; error?: string }
+  saveUserAccess: (userId: string, input: { overrides: UserAccessOverride[]; extended: UserAccessExtension; reason: string; until?: string }) =>
+    { ok: boolean; error?: string }
+  clearUserAccess: (userId: string, reason: string) => { ok: boolean; error?: string }
 }

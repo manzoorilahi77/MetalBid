@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { ROLE_HOME, ROLE_LABEL, pageMatches, topNavFrom, useStore } from '../store/store'
 import type { TopNavLink } from '../store/store'
+import { useNavPages } from '../lib/useAccess'
 import type { Role } from '../types'
 import { inrCompact, relTime } from '../lib/format'
 import { AppComingSoonModal, Avatar, Chip, cx } from '../components/ui'
@@ -210,7 +211,7 @@ function TopNavLinkView({ link, role, pathname }: { link: TopNavLink; role: Role
 
 function TopNav() {
   const role = useStore((s) => s.role)
-  const pages = useStore((s) => s.pageRegistry)
+  const pages = useNavPages()
   const me = useStore((s) => s.currentUser)
   const wallets = useStore((s) => s.wallets)
   const theme = useStore((s) => s.theme)

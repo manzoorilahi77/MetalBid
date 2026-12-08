@@ -19,6 +19,8 @@ import { useFinanceData } from './api/useFinanceData'
 import { useSubAdminData, useSuperAdminData, useCeoData } from './api/useAdminData'
 import { useTick } from './lib/useTick'
 import { subNavFrom, useStore, visiblePages } from './store/store'
+import { useNavPages } from './lib/useAccess'
+import { useMyAccess } from './api/useMyAccess'
 
 /* public + shared */
 import Browse from './pages/Browse'
@@ -141,7 +143,7 @@ import Audit from './pages/admin/Audit'
  *  renders, so the two surfaces can't drift out of sync — and so a tab renamed,
  *  reordered or hidden in the Super Admin's Page manager moves both at once. */
 function useSubNavItems(role: Role) {
-  const pages = useStore((s) => s.pageRegistry)
+  const pages = useNavPages()
   /* For a role with categories this strip is scoped to the one we are inside,
      so the top bar picks the category and this picks the page within it. */
   const { pathname } = useLocation()
@@ -155,7 +157,7 @@ function useSubNavItems(role: Role) {
  *  tab strip stays put across all of its top-level destinations. */
 function SharedLayout() {
   const role = useStore((s) => s.role)
-  const pages = useStore((s) => s.pageRegistry)
+  const pages = useNavPages()
   const { pathname } = useLocation()
   const items = useSubNavItems(role)
   const fromTopNav = visiblePages(pages, role).some((p) => p.inTop && p.to === pathname)
@@ -212,7 +214,7 @@ function OfflineNotice({ message }: { message: string }) {
 
 function WorkspaceChrome({ owner, notice }: { owner: Role; notice?: string | null }) {
   const role = useStore((s) => s.role)
-  const pages = useStore((s) => s.pageRegistry)
+  const pages = useNavPages()
   const { pathname } = useLocation()
   const theirs = visiblePages(pages, role).some((p) => p.to === pathname)
   return (
@@ -358,6 +360,9 @@ function NotFound() {
 
 function Engine() {
   useTick()
+  /* The signed-in person's slice of the access policy, for roles that do not
+     load the whole of it with their workspace. */
+  useMyAccess()
   return null
 }
 
@@ -493,7 +498,7 @@ export default function App() {
             </Route>
           </Route>
 
-          <Route element={<RequireRole allow={EXEC_ROLES} />}>
+          <Route element={<RequireRole allow={EXEC_ROLES} module="ops" />}>
             <Route element={<ExecLayout />}>
               <Route path="/exec" element={<Pipeline />} />
               <Route path="/exec/approvals" element={<LotApproval />} />
@@ -504,7 +509,7 @@ export default function App() {
             </Route>
           </Route>
 
-          <Route element={<RequireRole allow={AUCTION_CONTROL_ROLES} />}>
+          <Route element={<RequireRole allow={AUCTION_CONTROL_ROLES} module="auction" />}>
             <Route element={<AuctionLayout />}>
               <Route path="/auction" element={<AuctionDashboard />} />
               <Route path="/auction/schedule" element={<AuctionSchedule />} />
@@ -521,7 +526,7 @@ export default function App() {
           </Route>
 
           {/* Finance — money in → held → out → records, in that order */}
-          <Route element={<RequireRole allow={FINANCE_ROLES} />}>
+          <Route element={<RequireRole allow={FINANCE_ROLES} module="finance" />}>
             <Route element={<FinanceLayout />}>
               <Route path="/finance" element={<FinanceDashboard />} />
               <Route path="/finance/pnl" element={<ProfitLoss />} />

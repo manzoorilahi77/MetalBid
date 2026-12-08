@@ -292,5 +292,6 @@ export async function loadSettings() {
     financeConfig: of('financeConfig'),
     withdrawalWindow: of('withdrawalWindow'),
     ceoDelegation: of('ceoDelegation'),
+    accessPolicy: of('accessPolicy'),
   }
 }

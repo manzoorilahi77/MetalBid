@@ -1,0 +1,75 @@
+/* Unit tests for auth/access.mjs — no database: the pure parts only. */
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+
+const { isLentModule, viewsOnModule, validateAccessPolicyChange, EMPTY_POLICY } = await import('../../src/auth/accessPolicy.mjs')
+
+const reason = 'Covering the desk this month'
+const roleOf = (map) => async (ids) => Object.fromEntries(ids.map((id) => [id, map[id]]))
+
+test('a person lent one finance section may read the finance module', () => {
+  const policy = { version: 1, roles: {}, users: { u1: { overrides: [{ key: 'finance.refunds:view', mode: 'grant' }], extended: {}, reason } } }
+  assert.equal(isLentModule(policy, { userId: 'u1', role: 'auction_manager' }, 'finance', '2026-12-08'), true)
+  assert.equal(isLentModule(policy, { userId: 'u2', role: 'auction_manager' }, 'finance', '2026-12-08'), false)
+})
+
+test('an expired loan no longer opens the module', () => {
+  const policy = { version: 1, roles: {}, users: { u1: { overrides: [{ key: 'finance.refunds:view', mode: 'grant' }], extended: {}, reason, until: '2026-12-01' } } }
+  assert.equal(isLentModule(policy, { userId: 'u1', role: 'auction_manager' }, 'finance', '2026-12-08'), false)
+})
+
+test('a role-level loan opens the module for everyone holding the role', () => {
+  const policy = { version: 1, roles: { finance_admin: { permissions: ['auction.results:view'], settings: {}, reason } }, users: {} }
+  assert.deepEqual([...viewsOnModule(policy, { userId: 'x', role: 'finance_admin' }, 'auction', '2026-12-08')], ['auction.results:view'])
+})
+
+test('customers and personal desks are never lent', () => {
+  const policy = { version: 1, roles: {}, users: { b1: { overrides: [{ key: 'finance.refunds:view', mode: 'grant' }], extended: {}, reason } } }
+  assert.equal(isLentModule(policy, { userId: 'b1', role: 'buyer' }, 'finance', '2026-12-08'), false)
+  assert.equal(isLentModule(policy, { userId: 'b1', role: 'auction_manager' }, 'ceo', '2026-12-08'), false)
+})
+
+const grantDoc = (userId, extra = {}) => ({
+  version: 1, rev: 1, roles: {}, users: { [userId]: { overrides: [{ key: 'finance.refunds:view', mode: 'grant' }], extended: {}, reason, ...extra } },
+})
+
+test('a Super Admin may change anyone but a Super Admin', async () => {
+  await validateAccessPolicyChange(EMPTY_POLICY, grantDoc('c1'), { role: 'super_admin', userId: 's' }, roleOf({ c1: 'ceo' }))
+  await assert.rejects(validateAccessPolicyChange(EMPTY_POLICY, grantDoc('s2'), { role: 'super_admin', userId: 's' }, roleOf({ s2: 'super_admin' })))
+})
+
+test('a Sub Admin may not change a CEO, another Sub Admin, or themselves', async () => {
+  const actor = { role: 'sub_admin', userId: 'me' }
+  await assert.rejects(validateAccessPolicyChange(EMPTY_POLICY, grantDoc('c1'), actor, roleOf({ c1: 'ceo' })), /Super Admin/)
+  await assert.rejects(validateAccessPolicyChange(EMPTY_POLICY, grantDoc('s1'), actor, roleOf({ s1: 'sub_admin' })), /Super Admin/)
+  await assert.rejects(validateAccessPolicyChange(EMPTY_POLICY, grantDoc('me'), actor, roleOf({ me: 'auction_manager' })), /own access/)
+  await validateAccessPolicyChange(EMPTY_POLICY, grantDoc('a1'), actor, roleOf({ a1: 'auction_manager' }))
+})
+
+test('a Sub Admin may not grant impersonation or a limit above ₹5 lakh', async () => {
+  const actor = { role: 'sub_admin', userId: 'me' }
+  await assert.rejects(validateAccessPolicyChange(EMPTY_POLICY, grantDoc('f1', { extended: { caps: { impersonate: true } } }), actor, roleOf({ f1: 'finance_admin' })), /Log in as/)
+  await assert.rejects(validateAccessPolicyChange(EMPTY_POLICY, grantDoc('f1', { extended: { limits: { refund: '25l' } } }), actor, roleOf({ f1: 'finance_admin' })), /5 lakh/)
+  await validateAccessPolicyChange(EMPTY_POLICY, grantDoc('f1', { extended: { limits: { refund: '1l' } } }), actor, roleOf({ f1: 'finance_admin' }))
+})
+
+test('a Sub Admin may not edit the Sub Admin or CEO role', async () => {
+  const doc = { version: 1, rev: 1, roles: { ceo: { permissions: ['ceo.dashboard:view'], settings: {}, reason } }, users: {} }
+  await assert.rejects(validateAccessPolicyChange(EMPTY_POLICY, doc, { role: 'sub_admin', userId: 'me' }, roleOf({})), /Super Admin/)
+})
+
+test('a customer never holds a staff screen', async () => {
+  await assert.rejects(validateAccessPolicyChange(EMPTY_POLICY, grantDoc('b1'), { role: 'super_admin', userId: 's' }, roleOf({ b1: 'buyer' })), /Customer/)
+})
+
+test('malformed documents are refused', async () => {
+  await assert.rejects(validateAccessPolicyChange(EMPTY_POLICY, { version: 2 }, { role: 'super_admin' }, roleOf({})), /version 1/)
+  const noReason = { version: 1, rev: 1, roles: {}, users: { a: { overrides: [], extended: {}, reason: '' } } }
+  await assert.rejects(validateAccessPolicyChange(EMPTY_POLICY, noReason, { role: 'super_admin' }, roleOf({ a: 'buyer' })), /reason/)
+})
+
+test('a save from a stale copy is refused as a conflict', async () => {
+  const stored = { ...grantDoc('a1'), rev: 5 }
+  await assert.rejects(validateAccessPolicyChange(stored, { ...grantDoc('a2'), rev: 1 }, { role: 'super_admin', userId: 's' }, roleOf({ a2: 'auction_manager' })), /changed since/)
+  await validateAccessPolicyChange(stored, { ...grantDoc('a1'), rev: 7 }, { role: 'super_admin', userId: 's' }, roleOf({ a1: 'auction_manager' }))
+})

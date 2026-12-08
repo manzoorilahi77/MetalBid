@@ -5,10 +5,12 @@
    Admin account and an "Invite teammate" button that created nothing. This
    creates real accounts with real credentials, any number of them.
 
-   Every Sub Admin account is identical — the same full menu, the same powers.
-   There are deliberately no per-account permission templates: work is divided
-   by *assignment*, on the work queue, not by capability. That is why this
-   screen shows what each one has handled rather than what each one may do.
+   Every Sub Admin account starts identical — the same full menu, the same
+   powers — and work is divided by *assignment*, on the work queue. That is why
+   this screen shows what each one has handled rather than what each one may do.
+   Where one of them genuinely needs more or less, a Super Admin sets it as a
+   named exception on User accounts › User access (see lib/access.ts), with a
+   reason and an end date — not as a template here.
 
    The CEO is notified when an account is created. They do not approve it.
 --------------------------------------------------------------------------- */

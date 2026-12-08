@@ -45,6 +45,13 @@ async function loadOperational() {
   }
 }
 
+/* The access policy goes to the two admin desks only — they are the ones who
+   edit it. Everyone else reads their own slice from /api/access/me. */
+async function loadAccessPolicyDoc() {
+  const settings = await loadSettings()
+  return settings.accessPolicy ?? { version: 1, roles: {}, users: {} }
+}
+
 /* The platform's own shape: roles, the page registry, the structural change
    log, password resets, and the master reference data. Both admin roles read
    this — Financial config, Master data, Page manager, Change history and
@@ -114,7 +121,7 @@ async function loadStructure() {
 
 export async function getSubAdminData() {
   const [operational, structure] = [await loadOperational(), await loadStructure()]
-  return { serverTime: new Date().toISOString(), ...operational, ...structure }
+  return { serverTime: new Date().toISOString(), ...operational, ...structure, accessPolicy: await loadAccessPolicyDoc() }
 }
 
 /* Super Admin reads everything Sub Admin does, plus nothing extra today — the
@@ -124,7 +131,7 @@ export async function getSubAdminData() {
    narrower read here. */
 export async function getSuperAdminData() {
   const [operational, structure] = [await loadOperational(), await loadStructure()]
-  return { serverTime: new Date().toISOString(), ...operational, ...structure }
+  return { serverTime: new Date().toISOString(), ...operational, ...structure, accessPolicy: await loadAccessPolicyDoc() }
 }
 
 /* ---------------------------------------------------------------------------

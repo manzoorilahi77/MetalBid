@@ -12,6 +12,8 @@
      requireAuth            any account
      requireSelfOrRole      your own record, or a role whose job includes it
      requireRole(...)       a named set of roles
+     requireRoleOrLent(m, …) a named set of roles, or anyone an admin has lent a
+                            section of module m to (auth/access.mjs)
      requireGoodStanding    plus: not a defaulter (money and bidding only)
 
    Vite dev serves the frontend on 5173; this runs on PORT (4000 by default), so
@@ -38,6 +40,7 @@ import * as auth from './api/auth.mjs'
 import * as cms from './api/cms.mjs'
 import * as uploads from './api/uploads.mjs'
 import { authorizeOps } from './api/policy.mjs'
+import { myAccess, requireRoleOrLent } from './auth/access.mjs'
 
 import {
   authenticate, requireAuth, requireRole, requireSelfOrRole, requireGoodStanding,
@@ -242,15 +245,15 @@ app.get('/api/field/:userId',
 /* No :userId — the Operation Manager's scope is the whole pipeline, not a
    subset keyed on who is asking. Which is exactly why the role check matters:
    there is no ownership to fall back on. */
-app.get('/api/exec', requireRole('exec_manager', ADMIN_ROLES), route(async (_req, res) => {
+app.get('/api/exec', requireRoleOrLent('ops', 'exec_manager', ADMIN_ROLES), route(async (_req, res) => {
   res.json(await getExecData())
 }))
 
-app.get('/api/auction', requireRole(AUCTION_CONTROL_ROLES), route(async (_req, res) => {
+app.get('/api/auction', requireRoleOrLent('auction', AUCTION_CONTROL_ROLES), route(async (_req, res) => {
   res.json(await getAuctionData())
 }))
 
-app.get('/api/finance', requireRole('finance_admin', 'ceo', ADMIN_ROLES), route(async (_req, res) => {
+app.get('/api/finance', requireRoleOrLent('finance', 'finance_admin', 'ceo', ADMIN_ROLES), route(async (_req, res) => {
   res.json(await getFinanceData())
 }))
 
@@ -316,7 +319,14 @@ app.post('/api/selections', requireAuth, route(async (req, res) => {
 /* Platform settings — rates, windows, delegation. The company's top role holds
    these; see the roles decision in the Content Atlas. */
 app.post('/api/settings/:key', requireRole(ADMIN_ROLES), route(async (req, res) => {
-  res.json(await saveSetting(req.params.key, req.body?.value))
+  res.json(await saveSetting(req.params.key, req.body?.value, req.auth))
+}))
+
+/* The caller's own slice of the access policy: their role's saved defaults and
+   their own exceptions. Every account may read its own; nobody reads another's
+   here — the admins get the whole document with their workspace. */
+app.get('/api/access/me', requireAuth, route(async (req, res) => {
+  res.json(await myAccess(req.auth))
 }))
 
 /* ================================= CMS ==================================== */

@@ -56,6 +56,9 @@ function applyCommon(payload: Record<string, unknown>, seededUsers: User[]) {
     /* Delegation is legitimately null — "nobody is standing in for the CEO" —
        so it is set whenever the key is present, not only when truthy. */
     ...('ceoDelegation' in payload ? { ceoDelegation: payload.ceoDelegation } : {}),
+    /* The whole access policy — only the two admin endpoints return it, and
+       only an admin edits it, so replacing it wholesale is safe here. */
+    ...(payload.accessPolicy ? { accessPolicy: payload.accessPolicy } : {}),
   }
 }
 

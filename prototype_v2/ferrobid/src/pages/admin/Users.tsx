@@ -19,12 +19,14 @@
    history behind every decision the account was part of — intact and readable.
 --------------------------------------------------------------------------- */
 import { useState } from 'react'
-import { Check, Copy, History, KeyRound, LogIn, Power, Search, ShieldCheck } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Check, Copy, History, KeyRound, LogIn, Power, Search, ShieldCheck, SlidersHorizontal } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Page } from '../../layout/Chrome'
 import {
-  Avatar, Button, Chip, Field, Input, Modal, PageHeader, Segmented, Select, Stat, Textarea, cx,
+  Avatar, Button, Chip, Field, Input, Modal, PageHeader, Segmented, Select, Stat, Tabs, Textarea, cx,
 } from '../../components/ui'
+import { AccessChangesTab, PermissionReferenceTab, RolePermissionsTab, UserAccessTab } from './AccessControl'
+import { activeUserRecord, isManagedRole } from '../../lib/access'
 import { IMPERSONATION_BLOCKED_ROLES, ROLE_HOME, ROLE_LABEL, useStore } from '../../store/store'
 import { fmtDate, inrCompact, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
@@ -120,6 +122,23 @@ export default function Users() {
   const [resetting, setResetting] = useState(false)
   const [edit, setEdit] = useState<ReturnType<typeof startEdit> | null>(null)
 
+  /* Accounts is the roster this screen always was; the other four tabs are who
+     may do what — role defaults, one person's exceptions, the full reference,
+     and the record of every change. The tab lives in the URL so a link (or the
+     no-access panel) can land on the right one. */
+  const [params, setParams] = useSearchParams()
+  type UsersTab = 'accounts' | 'roles' | 'people' | 'reference' | 'changes'
+  const tab = (['accounts', 'roles', 'people', 'reference', 'changes'].includes(params.get('tab') ?? '') ? params.get('tab') : 'accounts') as UsersTab
+  const accessUser = params.get('user')
+  const setTab = (t: UsersTab, user?: string) => {
+    const next = new URLSearchParams(params)
+    next.set('tab', t)
+    if (user) next.set('user', user); else next.delete('user')
+    setParams(next, { replace: true })
+  }
+  const accessPolicy = useStore((s) => s.accessPolicy)
+  const exceptionsLive = Object.keys(accessPolicy.users).filter((id) => activeUserRecord(accessPolicy, id, now)).length
+
   /* The break-glass developer role never appears here — see BREAK_GLASS_ID's
      comment in constants.ts. Whoever is working this list, staff or Sub
      Admin, sees the same roster: buyers, sellers and ferroBid's own teams. */
@@ -150,8 +169,21 @@ export default function Users() {
     <Page>
       <PageHeader
         title="User & account control"
-        sub="Every buyer, seller and ferroBid team account on the platform — KYC, standing, exposure and sign-in state in one roster. Accounts are suspended, never deleted."
+        sub="Every buyer, seller and ferroBid team account on the platform — KYC, standing, exposure and sign-in state in one roster, and who may open and do what. Accounts are suspended, never deleted."
       />
+      <Tabs className="mb-6" value={tab} onChange={(t) => setTab(t)}
+        tabs={[
+          { key: 'accounts', label: 'Accounts', count: visibleUsers.length },
+          { key: 'roles', label: 'Role permissions', count: Object.keys(accessPolicy.roles).length || undefined },
+          { key: 'people', label: 'User access', count: exceptionsLive || undefined },
+          { key: 'reference', label: 'Permission reference' },
+          { key: 'changes', label: 'Access changes' },
+        ]} />
+      {tab === 'roles' && <RolePermissionsTab />}
+      {tab === 'people' && <UserAccessTab key={accessUser ?? 'none'} initialUserId={accessUser} />}
+      {tab === 'reference' && <PermissionReferenceTab />}
+      {tab === 'changes' && <AccessChangesTab />}
+      {tab === 'accounts' && (<>
       <div className="grid grid-cols-2 lg:grid-cols-6 gap-3 mb-6">
         <Stat label="Total accounts" value={visibleUsers.length} />
         <Stat label="Verified buyers" value={buyers.filter((u) => u.kycStatus === 'verified').length} tone="success" />
@@ -217,7 +249,14 @@ export default function Users() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-2.5"><Chip tone={roleChipToneFor(u.role)}>{ROLE_LABEL[u.role] ?? u.role}</Chip></td>
+                  <td className="px-4 py-2.5">
+                    <div className="flex flex-wrap gap-1.5">
+                      <Chip tone={roleChipToneFor(u.role)}>{ROLE_LABEL[u.role] ?? u.role}</Chip>
+                      {activeUserRecord(accessPolicy, u.id, now) && (
+                        <Chip tone="ember"><SlidersHorizontal size={11} /> exceptions</Chip>
+                      )}
+                    </div>
+                  </td>
                   <td className="px-4 py-2.5 num text-ink-muted">
                     {isMarketRole(u.role) ? (u.bidderId ?? u.sellerId ?? '—') : <span className="italic text-ink-faint">n/a — staff</span>}
                   </td>
@@ -243,6 +282,11 @@ export default function Users() {
                           <LogIn size={14} /> Log in as
                         </Button>
                       )}
+                      {isManagedRole(u.role) && (
+                        <Button variant="ghost" size="sm" onClick={() => setTab('people', u.id)} title="Role permissions and this person’s exceptions">
+                          <SlidersHorizontal size={14} /> Access
+                        </Button>
+                      )}
                       <Button variant="ghost" size="sm"
                         onClick={() => { setManaged(u); setEdit(startEdit(u)); setNewStanding(u.standing); setReason(''); setResetMode('auto'); setManual(''); touch(u.id) }}>
                         Manage
@@ -263,6 +307,7 @@ export default function Users() {
         <Link to="/admin/blacklist" className="text-ember font-semibold hover:underline">permanent ban</Link> is the one exception:
         it always needs the CEO's signature first, whoever raises it.
       </div>
+      </>)}
 
       {/* ------------------------------ manage ------------------------------ */}
       <Modal open={!!managed} onClose={() => setManaged(null)} title={managed ? `Manage — ${managed.firm}` : ''} wide>

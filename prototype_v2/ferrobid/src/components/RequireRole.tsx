@@ -21,9 +21,12 @@
      written here in the same shape, next to each other, to be checked against
      auth/roles.mjs by eye.
 --------------------------------------------------------------------------- */
-import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
+import { ShieldOff } from 'lucide-react'
 import { ROLE_HOME, isAnonymousRole, useStore } from '../store/store'
 import type { Role } from '../types'
+import { borrowsModule, firstOpenPage, pathAccess, sectionForPath } from '../lib/access'
+import { useMyPermissions, useNavPages } from '../lib/useAccess'
 
 /* Mirrors of server/src/auth/roles.mjs. Kept as literals rather than imported
    from the store's capability groups, because those exist to decide which
@@ -56,11 +59,12 @@ function Resolving() {
  * Signed in as the wrong role → their own home, because they do have somewhere
  * to be; bouncing them to a 404 or a login form would be a lie about why.
  */
-export function RequireRole({ allow }: { allow: Role[] }) {
+export function RequireRole({ allow, module }: { allow: Role[]; module?: string }) {
   const role = useStore((s) => s.role)
   const currentUser = useStore((s) => s.currentUser)
   const sessionStatus = useStore((s) => s.sessionStatus)
   const { pathname, search } = useLocation()
+  const perms = useMyPermissions()
 
   /* Identity is not known yet — decide nothing. Without this every reload of a
      deep link would bounce to /login for the one round trip the restore takes,
@@ -77,9 +81,46 @@ export function RequireRole({ allow }: { allow: Role[] }) {
   if (isAnonymousRole(role)) return allow.includes(role) ? <Outlet /> : toLogin
 
   if (!currentUser) return toLogin
-  if (!allow.includes(role)) return <Navigate to={ROLE_HOME[role]} replace />
+  /* `module` names the block's module in the access catalogue. A person whose
+     role is not on the list but who has been lent a section of that module
+     (lib/access.ts → borrowedSections) is let in; which of its pages they may
+     open is the section check below. */
+  const lent = module ? borrowsModule(perms, role, module) : false
+  if (!allow.includes(role) && !lent) return <Navigate to={ROLE_HOME[role]} replace />
+
+  /* A section whose View has been taken from this person, by their role's
+     defaults or by an exception, is a closed door — say so rather than
+     bouncing them, since the page they asked for does exist. */
+  if (pathAccess(perms, pathname) === 'denied') return <NoAccess />
 
   return <Outlet />
+}
+
+/** The closed door: what this is, why, and somewhere to go instead. */
+function NoAccess() {
+  const role = useStore((s) => s.role)
+  const { pathname } = useLocation()
+  const perms = useMyPermissions()
+  const pages = useNavPages()
+  const hit = sectionForPath(pathname)
+  const next = firstOpenPage(pages, role, perms)
+  return (
+    <div className="max-w-xl mx-auto px-4 py-20 text-center">
+      <div className="mx-auto size-12 rounded-2xl bg-surface-2 border border-line grid place-items-center text-ink-muted">
+        <ShieldOff size={22} />
+      </div>
+      <h1 className="font-display text-2xl font-bold mt-4">You don’t have access to this section</h1>
+      <p className="text-ink-muted text-sm mt-2">
+        {hit ? <><span className="font-semibold text-ink">{hit.module.label} › {hit.section.label}</span> is not part of your access. </> : null}
+        A Sub Admin can add it for you from User accounts › User access.
+      </p>
+      {next && next !== pathname && (
+        <Link to={next} className="inline-flex mt-6 h-10 px-4 items-center rounded-xl bg-ember text-white text-sm font-bold hover:bg-ember-strong">
+          Go to my workspace
+        </Link>
+      )}
+    </div>
+  )
 }
 
 /**

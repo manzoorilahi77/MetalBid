@@ -954,3 +954,83 @@ export interface MasterYard {
   id: string; name: string; region: string; address: string
   contactName: string; contactPhone: string; builtIn: boolean; active: boolean
 }
+
+/* ---------------------------------------------------------------------------
+   Access policy — who may open which section and do what in it.
+
+   Each role starts from defaults that mirror the routes it already reaches (see
+   lib/access.ts). A Sub Admin or Super Admin can change a role's defaults, and
+   can give a named person exceptions on top of their role: a section added or
+   taken away, a wider data scope, a higher approval limit, a special capability.
+   Every one carries the reason it was given and, optionally, the day it ends.
+
+   Stored as one platform setting (`accessPolicy`), the same way financeConfig
+   is: a role with no entry here is on its defaults, and so is a person.
+--------------------------------------------------------------------------- */
+
+/** How far a person's work reaches: everything, their region, their yard, only
+ *  what is assigned to them, or — for customers — their own records. */
+export type AccessScope = 'all' | 'region' | 'yard' | 'assigned' | 'own'
+
+/** Money approval ceilings, as steps rather than free numbers so a limit can
+ *  be compared and capped (a Sub Admin cannot set one above ₹5 lakh). */
+export type AccessLimit = 'none' | '50k' | '1l' | '5l' | '25l' | 'unlimited'
+export type AccessLimitKind = 'refund' | 'payment' | 'withdrawal'
+
+/** Powers that are not a section: they cut across every screen. */
+export type AccessCapability = 'impersonate' | 'resetpw' | 'export' | 'unmask' | 'broadcast' | 'afterhours'
+
+export interface AccessSettings {
+  scope: AccessScope
+  regions: string[]
+  yards: string[]
+  limits: Record<AccessLimitKind, AccessLimit>
+  caps: Partial<Record<AccessCapability, boolean>>
+}
+
+export interface RoleAccessRecord {
+  /** Permission keys (`<section>:<action>`) the role holds. Replaces the
+   *  defaults wholesale once a role has been edited. */
+  permissions: string[]
+  settings: AccessSettings
+  reason: string
+  updatedAt: string
+  updatedBy: string
+}
+
+/** One exception for one person: a permission added to, or taken from, what
+ *  their role gives them. */
+export interface UserAccessOverride {
+  key: string
+  mode: 'grant' | 'remove'
+}
+
+/** The extended settings a person holds beyond their role's. Absent fields
+ *  fall through to the role. */
+export interface UserAccessExtension {
+  scope?: AccessScope
+  regions?: string[]
+  yards?: string[]
+  limits?: Partial<Record<AccessLimitKind, AccessLimit>>
+  caps?: Partial<Record<AccessCapability, boolean>>
+}
+
+export interface UserAccessRecord {
+  overrides: UserAccessOverride[]
+  extended: UserAccessExtension
+  reason: string
+  /** ISO date (YYYY-MM-DD). The day after this, the exceptions stop applying. */
+  until?: string
+  updatedAt: string
+  updatedBy: string
+}
+
+export interface AccessPolicy {
+  version: 1
+  /** Goes up by one on every save. The server refuses a save that does not
+   *  move it past the stored one — so a page holding a stale copy (or none
+   *  yet) cannot overwrite changes it never saw. */
+  rev?: number
+  roles: Partial<Record<Role, RoleAccessRecord>>
+  users: Record<string, UserAccessRecord>
+}

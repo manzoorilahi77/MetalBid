@@ -25,6 +25,9 @@
    is safe.
 --------------------------------------------------------------------------- */
 import { pool } from '../db.mjs'
+import {
+  invalidateAccessPolicy, loadAccessPolicy, rolesOfUsers, validateAccessPolicyChange,
+} from '../auth/access.mjs'
 import { ENTITIES, keyColumns, toColumns } from './entities.mjs'
 
 const MAX_OPS = 2000
@@ -177,16 +180,22 @@ export async function saveSelection(selection) {
   }
 }
 
-/** Platform settings that are single JSON documents. */
-export async function saveSetting(key, value) {
-  const allowed = ['financeConfig', 'withdrawalWindow', 'ceoDelegation']
+/** Platform settings that are single JSON documents. `auth` is the caller —
+ *  only the access policy needs it, to check the change is theirs to make. */
+export async function saveSetting(key, value, auth) {
+  const allowed = ['financeConfig', 'withdrawalWindow', 'ceoDelegation', 'accessPolicy']
   if (!allowed.includes(key)) {
     throw Object.assign(new Error(`unknown setting "${key}"`), { status: 400 })
+  }
+  if (key === 'accessPolicy') {
+    invalidateAccessPolicy()
+    await validateAccessPolicyChange(await loadAccessPolicy(), value, auth ?? {}, rolesOfUsers)
   }
   await pool.query(
     `INSERT INTO app_settings (setting_key, value, updated_at) VALUES (?, ?, ?)
      ON DUPLICATE KEY UPDATE value = VALUES(value), updated_at = VALUES(updated_at)`,
     [key, JSON.stringify(value ?? null), new Date().toISOString().slice(0, 23).replace('T', ' ')],
   )
+  if (key === 'accessPolicy') invalidateAccessPolicy()
   return { ok: true }
 }
