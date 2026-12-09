@@ -15,12 +15,14 @@ import { FileCheck2, BadgeCheck, PackageCheck } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import { PageHeader, Button, Chip, Avatar, EmptyState, Modal, Field, Textarea } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useMasked } from '../../lib/useAccess'
 import { inr, num, fmtDate, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { useCmsPage } from '../../api/useCmsPage'
 import type { DeliveryOrder } from '../../types'
 
 export default function Handover() {
+  const mask = useMasked()
   const now = useNow()
   const cms = useCmsPage('/exec/handover')
   const deliveryOrders = useStore((s) => s.deliveryOrders)
@@ -156,7 +158,7 @@ export default function Handover() {
                   <div className="flex-1 min-w-40">
                     <div className="text-sm font-semibold">{u.name}</div>
                     <div className="text-xs text-ink-muted">{u.firm} · {u.city}</div>
-                    <div className="num text-[11px] text-ink-faint">GSTIN {u.gstin}</div>
+                    <div className="num text-[11px] text-ink-faint">GSTIN {mask.gstin(u.gstin, u.id)}</div>
                   </div>
                   <Chip tone="warning">KYC pending</Chip>
                   <div className="flex gap-2">

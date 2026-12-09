@@ -30,7 +30,7 @@ import { activeUserRecord, isManagedRole } from '../../lib/access'
 import { IMPERSONATION_BLOCKED_ROLES, ROLE_HOME, ROLE_LABEL, useStore } from '../../store/store'
 import { fmtDate, inrCompact, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
-import { useMySettings } from '../../lib/useAccess'
+import { useMySettings, useMasked } from '../../lib/useAccess'
 import type { AccountStatus, Standing, User } from '../../types'
 
 /** The editable half of an account, seeded from the record. Kept as a plain
@@ -73,6 +73,7 @@ const rememberLastTouched = (id: string) => {
 }
 
 export default function Users() {
+  const mask = useMasked()
   const now = useNow()
   const nav = useNavigate()
   const users = useStore((s) => s.users)
@@ -315,12 +316,12 @@ export default function Users() {
         {managed && (
           <div className="space-y-4">
             <div className="card bg-surface-2 border-0 p-4 grid sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
-              <span className="text-ink-muted">Contact</span><span className="font-semibold">{managed.name} · <span className="num">{managed.phone}</span></span>
+              <span className="text-ink-muted">Contact</span><span className="font-semibold">{managed.name} · <span className="num">{mask.phone(managed.phone, managed.id)}</span></span>
               <span className="text-ink-muted">Email / sign-in</span><span className="num font-semibold break-all">{managed.username ?? managed.email}</span>
               <span className="text-ink-muted">Role</span><Chip tone={roleChipToneFor(managed.role)} className="w-fit">{ROLE_LABEL[managed.role]}</Chip>
               {isMarketRole(managed.role) && (
                 <>
-                  <span className="text-ink-muted">GSTIN</span><span className="num font-semibold">{managed.gstin}</span>
+                  <span className="text-ink-muted">GSTIN</span><span className="num font-semibold">{mask.gstin(managed.gstin, managed.id)}</span>
                   <span className="text-ink-muted">{managed.role === 'seller' ? 'Seller ID' : 'Bidder ID'}</span>
                   <span className="num font-semibold">{managed.bidderId ?? managed.sellerId ?? '—'}</span>
                   <span className="text-ink-muted">KYC</span><Chip tone={kycTone[managed.kycStatus]} className="w-fit">{managed.kycStatus}</Chip>
@@ -373,10 +374,10 @@ export default function Users() {
                   <Field label="Name"><Input value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></Field>
                   <Field label="Firm"><Input value={edit.firm} onChange={(e) => setEdit({ ...edit, firm: e.target.value })} /></Field>
                   <Field label="Email"><Input type="email" value={edit.email} onChange={(e) => setEdit({ ...edit, email: e.target.value })} /></Field>
-                  <Field label="Phone"><Input className="num" value={edit.phone} onChange={(e) => setEdit({ ...edit, phone: e.target.value })} /></Field>
+                  <Field label="Phone">{mask.full ? <Input className="num" value={edit.phone} onChange={(e) => setEdit({ ...edit, phone: e.target.value })} /> : <Input className="num" value={mask.phone(edit.phone, managed.id)} readOnly title="Shown masked — your access does not include unmasked personal data" />}</Field>
                   <Field label="City"><Input value={edit.city} onChange={(e) => setEdit({ ...edit, city: e.target.value })} /></Field>
                   {isMarketRole(managed.role) && (
-                    <Field label="GSTIN"><Input className="num" value={edit.gstin} onChange={(e) => setEdit({ ...edit, gstin: e.target.value })} /></Field>
+                    <Field label="GSTIN">{mask.full ? <Input className="num" value={edit.gstin} onChange={(e) => setEdit({ ...edit, gstin: e.target.value })} /> : <Input className="num" value={mask.gstin(edit.gstin, managed.id)} readOnly title="Shown masked — your access does not include unmasked personal data" />}</Field>
                   )}
                 </div>
                 <div className="flex items-center gap-2 mt-3">

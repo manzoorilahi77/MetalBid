@@ -395,7 +395,7 @@ export const CAPABILITIES: { key: AccessCapability; label: string; hint: string;
   { key: 'impersonate', label: 'Log in as another user', hint: 'Opens their account without a password. Never a Sub Admin, CEO or Super Admin account.', tier: 'Critical' },
   { key: 'resetpw', label: 'Reset other users’ passwords', hint: 'Issues a one-time password, shown once.', tier: 'Sensitive' },
   { key: 'export', label: 'Bulk export to CSV', hint: 'Download full lists, not just what is on screen.', tier: 'Sensitive' },
-  { key: 'unmask', label: 'See unmasked personal data', hint: 'Phone, PAN and bank numbers in full instead of the last four digits.', tier: 'Sensitive', recorded: true },
+  { key: 'unmask', label: 'See unmasked personal data', hint: 'Other people’s phone numbers and GSTIN (which carries their PAN) in full instead of the last four characters. Bank account numbers are never stored in full.', tier: 'Sensitive' },
   { key: 'broadcast', label: 'Send announcements to everyone', hint: 'Platform-wide notices, SMS and email.', tier: 'Standard' },
   { key: 'afterhours', label: 'Act outside 9:00–20:00', hint: 'Without it, changes are blocked out of business hours.', tier: 'Standard' },
 ]
@@ -406,12 +406,12 @@ const NO_LIMITS: Record<AccessLimitKind, AccessLimit> = { refund: 'none', paymen
 
 /* Defaults reproduce what each role could do before access control existed:
    Finance approved payments, refunds and withdrawals with no ceiling; every
-   staff role worked at any hour; the roles that could post a platform-wide
-   announcement keep that. Tighten them per role or per person from here. */
+   staff role worked at any hour and saw contact details in full; the roles
+   that could post a platform-wide announcement keep that. Tighten them per role or per person from here. */
 const DEFAULT_SETTINGS: Record<ManagedRole, AccessSettings> = {
-  field_exec: { scope: 'yard', regions: [], yards: [], limits: NO_LIMITS, caps: { afterhours: true } },
-  exec_manager: { scope: 'region', regions: [], yards: [], limits: NO_LIMITS, caps: { export: true, broadcast: true, afterhours: true } },
-  auction_manager: { scope: 'all', regions: [], yards: [], limits: NO_LIMITS, caps: { export: true, broadcast: true, afterhours: true } },
+  field_exec: { scope: 'yard', regions: [], yards: [], limits: NO_LIMITS, caps: { unmask: true, afterhours: true } },
+  exec_manager: { scope: 'region', regions: [], yards: [], limits: NO_LIMITS, caps: { export: true, unmask: true, broadcast: true, afterhours: true } },
+  auction_manager: { scope: 'all', regions: [], yards: [], limits: NO_LIMITS, caps: { export: true, unmask: true, broadcast: true, afterhours: true } },
   finance_admin: { scope: 'all', regions: [], yards: [], limits: { refund: 'unlimited', payment: 'unlimited', withdrawal: 'unlimited' }, caps: { export: true, unmask: true, afterhours: true } },
   sub_admin: { scope: 'all', regions: [], yards: [], limits: NO_LIMITS, caps: { impersonate: true, resetpw: true, export: true, unmask: true, broadcast: true, afterhours: true } },
   ceo: { scope: 'all', regions: [], yards: [], limits: { refund: 'unlimited', payment: 'unlimited', withdrawal: 'unlimited' }, caps: { export: true, unmask: true, afterhours: true } },
@@ -639,4 +639,23 @@ export function accessContextFor(policy: AccessPolicy | undefined, role: Role, u
     staff: !STAFF_EXCLUDED.includes(role),
     now,
   }
+}
+
+/* -------------------------------- masking --------------------------------- */
+
+const BULLET = '•'
+
+/** Everything but the last four characters, keeping spaces and the leading
+ *  +country code so a masked number still reads as a phone number. */
+export function maskTail(value: string | null | undefined, keep = 4): string {
+  if (!value) return value ?? ''
+  const chars = [...value]
+  let seen = 0
+  const prefix = value.startsWith('+') ? (value.match(/^\+\d+\s?/)?.[0].length ?? 0) : 0
+  for (let i = chars.length - 1; i >= prefix; i--) {
+    if (/\s/.test(chars[i])) continue
+    seen += 1
+    if (seen > keep) chars[i] = BULLET
+  }
+  return chars.join('')
 }

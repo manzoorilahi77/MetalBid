@@ -92,9 +92,9 @@ export function isLentWriter(policy, auth, entity, day) {
 /** Each role's capabilities and limits before anyone edits them — the same
  *  table as DEFAULT_SETTINGS in the frontend's lib/access.ts. */
 export const ROLE_DEFAULT_SETTINGS = {
-  field_exec: { limits: { refund: 'none', payment: 'none', withdrawal: 'none' }, caps: { afterhours: true } },
-  exec_manager: { limits: { refund: 'none', payment: 'none', withdrawal: 'none' }, caps: { export: true, broadcast: true, afterhours: true } },
-  auction_manager: { limits: { refund: 'none', payment: 'none', withdrawal: 'none' }, caps: { export: true, broadcast: true, afterhours: true } },
+  field_exec: { limits: { refund: 'none', payment: 'none', withdrawal: 'none' }, caps: { unmask: true, afterhours: true } },
+  exec_manager: { limits: { refund: 'none', payment: 'none', withdrawal: 'none' }, caps: { export: true, unmask: true, broadcast: true, afterhours: true } },
+  auction_manager: { limits: { refund: 'none', payment: 'none', withdrawal: 'none' }, caps: { export: true, unmask: true, broadcast: true, afterhours: true } },
   finance_admin: { limits: { refund: 'unlimited', payment: 'unlimited', withdrawal: 'unlimited' }, caps: { export: true, unmask: true, afterhours: true } },
   sub_admin: { limits: { refund: 'none', payment: 'none', withdrawal: 'none' }, caps: { impersonate: true, resetpw: true, export: true, unmask: true, broadcast: true, afterhours: true } },
   ceo: { limits: { refund: 'unlimited', payment: 'unlimited', withdrawal: 'unlimited' }, caps: { export: true, unmask: true, afterhours: true } },

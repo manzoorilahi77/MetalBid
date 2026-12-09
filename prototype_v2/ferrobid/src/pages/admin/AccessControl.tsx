@@ -79,8 +79,8 @@ function EnforcementNote() {
         <strong className="text-ink">What takes effect:</strong> every ticked cell. View opens the menu, the page and its
         data; Create, Edit, Approve and Void are checked by the action itself, so taking one away refuses it and lending one
         lets that person do it; Export shows or hides the download. Money approval limits, log in as, password resets,
-        platform announcements and after-hours working are enforced too. <strong className="text-ink">Recorded only, for now:</strong>{' '}
-        data scope and unmasked personal data. Locked cells are never the admin's to give — live-sale floor controls,
+        platform announcements, after-hours working and masking of other people’s phone numbers and GSTINs are enforced
+        too. <strong className="text-ink">Recorded only, for now:</strong> data scope. Locked cells are never the admin's to give — live-sale floor controls,
         bidding and EMD funding stay with their own roles.
       </div>
     </div>

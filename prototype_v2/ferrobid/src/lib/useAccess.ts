@@ -6,7 +6,7 @@
 --------------------------------------------------------------------------- */
 import { useMemo } from 'react'
 import { useStore } from '../store/store'
-import { effectivePermissions, effectiveSettings, isoDay, limitAmount, pagesForAccess } from './access'
+import { effectivePermissions, effectiveSettings, isoDay, limitAmount, maskTail, pagesForAccess } from './access'
 import type { AccessLimitKind } from '../types'
 
 export function useMyPermissions(): Set<string> {
@@ -66,4 +66,18 @@ export function useApprovalLimit(kind: AccessLimitKind): number {
   const role = useStore((s) => s.role)
   const settings = useMySettings()
   return role === 'super_admin' ? Number.POSITIVE_INFINITY : limitAmount(settings.limits[kind] ?? 'none')
+}
+
+/** Other people's phone numbers and GSTINs, masked to the last four for staff
+ *  without "See unmasked personal data". Your own details are never masked. */
+export function useMasked() {
+  const role = useStore((s) => s.role)
+  const meId = useStore((s) => s.currentUser?.id)
+  const settings = useMySettings()
+  const full = role === 'super_admin' || role === 'buyer' || role === 'seller' || !!settings.caps.unmask
+  return useMemo(() => {
+    const show = (value: string | null | undefined, ownerId?: string) =>
+      full || (ownerId && ownerId === meId) ? (value ?? '') : maskTail(value)
+    return { full, phone: show, gstin: show }
+  }, [full, meId])
 }

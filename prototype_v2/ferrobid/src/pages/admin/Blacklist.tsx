@@ -15,11 +15,13 @@ import { Ban, ShieldOff, Signature } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import { Avatar, Button, Chip, EmptyState, Field, Modal, PageHeader, Stat, Textarea } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useMasked } from '../../lib/useAccess'
 import { fmtDate, inr, inrCompact, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import type { User } from '../../types'
 
 export default function Blacklist() {
+  const mask = useMasked()
   const now = useNow()
   const users = useStore((s) => s.users)
   const wallets = useStore((s) => s.wallets)
@@ -74,7 +76,7 @@ export default function Blacklist() {
                     <span className="font-bold">{u.firm}</span>
                     <Chip tone="danger"><ShieldOff size={11} /> Barred from bidding</Chip>
                   </div>
-                  <div className="text-xs text-ink-muted mt-0.5">{u.name} · {u.city} · GSTIN <span className="num">{u.gstin}</span></div>
+                  <div className="text-xs text-ink-muted mt-0.5">{u.name} · {u.city} · GSTIN <span className="num">{mask.gstin(u.gstin, u.id)}</span></div>
                   {u.blacklistReason && (
                     <blockquote className="mt-2 text-sm text-danger bg-danger-soft rounded-xl px-3.5 py-2 border-l-2 border-danger">
                       {u.blacklistReason}
@@ -164,7 +166,7 @@ export default function Blacklist() {
                   <div className="font-semibold flex items-center gap-2 flex-wrap">
                     {u.firm} <Chip tone="danger"><Ban size={11} /> Banned</Chip>
                   </div>
-                  <div className="text-xs text-ink-muted">{u.blacklistReason ?? 'Permanent ban'} · GSTIN <span className="num">{u.gstin}</span></div>
+                  <div className="text-xs text-ink-muted">{u.blacklistReason ?? 'Permanent ban'} · GSTIN <span className="num">{mask.gstin(u.gstin, u.id)}</span></div>
                 </div>
                 <Button variant="ghost" size="sm"
                   onClick={() => {

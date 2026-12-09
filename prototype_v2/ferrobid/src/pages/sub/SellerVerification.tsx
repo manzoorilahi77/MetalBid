@@ -18,6 +18,7 @@ import {
   Avatar, Button, Chip, EmptyState, Field, Input, Modal, PageHeader, Segmented, Stat, Textarea,
 } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useMasked } from '../../lib/useAccess'
 import { fmtDate, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import type { User } from '../../types'
@@ -44,6 +45,7 @@ const DOC_REQUESTS = [
 ]
 
 export default function SellerVerification() {
+  const mask = useMasked()
   const now = useNow()
   const users = useStore((s) => s.users)
   const lots = useStore((s) => s.lots)
@@ -176,7 +178,7 @@ export default function SellerVerification() {
                   <div className="flex-1 min-w-52">
                     <div className="font-semibold text-sm">{u.firm}</div>
                     <div className="text-xs text-ink-muted mt-0.5">
-                      {u.name} · {u.city} · GSTIN <span className="num">{u.gstin}</span>
+                      {u.name} · {u.city} · GSTIN <span className="num">{mask.gstin(u.gstin, u.id)}</span>
                     </div>
                     {fp.catalogues > 0 && (
                       <div className="text-xs text-ink-faint mt-0.5">
@@ -292,9 +294,9 @@ export default function SellerVerification() {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3 text-sm">
               {[
-                ['GSTIN', open.gstin],
+                ['GSTIN', mask.gstin(open.gstin, open.id)],
                 ['City', open.city],
-                ['Phone', open.phone],
+                ['Phone', mask.phone(open.phone, open.id)],
                 ['Registered', fmtDate(open.joinedAt ?? new Date().toISOString())],
               ].map(([k, v]) => (
                 <div key={k} className="card bg-surface-2 p-3">

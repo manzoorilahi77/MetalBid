@@ -18,6 +18,7 @@ import {
   Avatar, Button, Chip, EmptyState, Field, Modal, PageHeader, ProgressBar, Select, Stat,
 } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useMasked } from '../../lib/useAccess'
 import { fmtDate, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import type { Catalogue, User } from '../../types'
@@ -27,6 +28,7 @@ import type { Catalogue, User } from '../../types'
 const OPEN_STATUSES = new Set(['draft', 'upcoming'])
 
 export default function FieldExecutives() {
+  const mask = useMasked()
   const now = useNow()
   const users = useStore((s) => s.users)
   const catalogues = useStore((s) => s.catalogues)
@@ -93,7 +95,7 @@ export default function FieldExecutives() {
             <div className="font-display font-bold">{e.name}</div>
             <div className="text-xs text-ink-muted flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5">
               <span className="inline-flex items-center gap-1"><MapPin size={11} /> {e.city}</span>
-              <span className="num inline-flex items-center gap-1"><Phone size={11} /> {e.phone}</span>
+              <span className="num inline-flex items-center gap-1"><Phone size={11} /> {mask.phone(e.phone, e.id)}</span>
             </div>
           </div>
           <div className="text-right">

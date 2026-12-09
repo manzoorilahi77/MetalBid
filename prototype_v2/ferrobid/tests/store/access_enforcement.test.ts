@@ -154,3 +154,19 @@ describe('store actions honour the policy', () => {
     expect(r.error).toMatch(/Reset other users’ passwords/)
   })
 })
+
+describe('masking personal data (phase 3)', () => {
+  it('keeps the last four characters, the country code and the spacing', async () => {
+    const { maskTail } = await import('../../src/lib/access')
+    expect(maskTail('+91 98200 41775')).toBe('+91 ••••• •1775')
+    expect(maskTail('27AAECM4321Q1ZP')).toBe('•••••••••••Q1ZP')
+    expect(maskTail('')).toBe('')
+  })
+
+  it('every staff role sees contact details in full until an admin says otherwise', async () => {
+    const { effectiveSettings } = await import('../../src/lib/access')
+    for (const role of ['field_exec', 'exec_manager', 'auction_manager', 'finance_admin', 'sub_admin', 'ceo'] as const) {
+      expect(effectiveSettings(EMPTY_POLICY, role, undefined, NOON_IST).caps.unmask, role).toBe(true)
+    }
+  })
+})

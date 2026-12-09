@@ -27,6 +27,7 @@ import {
   Avatar, Button, Chip, EmptyState, Field, Modal, PageHeader, Segmented, Select, Stat, Textarea,
 } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useMasked } from '../../lib/useAccess'
 import { fmtDateTime, num } from '../../lib/format'
 import {
   ClaimControl, LinkButton, SlaChip, WORK_ICON, WORK_LABEL, WORK_TINT, useWorkBoard, type WorkItem, type WorkKind,
@@ -36,6 +37,7 @@ import { cx } from '../../components/ui'
 type Priority = 'all' | 'mine' | 'unclaimed' | 'overdue'
 
 export default function WorkQueue() {
+  const mask = useMasked()
   const inspectionReports = useStore((s) => s.inspectionReports)
   const me = useStore((s) => s.currentUser)
   const decideSellerKyc = useStore((s) => s.decideSellerKyc)
@@ -232,10 +234,10 @@ export default function WorkQueue() {
             </div>
             <div className="grid grid-cols-2 gap-3 text-sm">
               {[
-                ['GSTIN', kycItem.user.gstin],
+                ['GSTIN', mask.gstin(kycItem.user.gstin, kycItem.user.id)],
                 ['City', kycItem.user.city],
                 ['Standing', kycItem.user.standing],
-                ['Phone', kycItem.user.phone],
+                ['Phone', mask.phone(kycItem.user.phone, kycItem.user.id)],
               ].map(([k, v]) => (
                 <div key={k} className="card bg-surface-2 p-3">
                   <div className="text-xs text-ink-faint uppercase tracking-wider font-semibold">{k}</div>
