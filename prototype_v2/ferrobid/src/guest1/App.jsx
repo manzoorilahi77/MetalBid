@@ -819,7 +819,7 @@ function Home() {
       <div className="container">
          <div className="cta-banner">
             <div className="cta-content">
-              <h2>Ready to strike while it's hot?</h2>
+              <h2>Ready to strike <span className="cta-hot">while it's hot?</span></h2>
               <p>Join India's most trusted metal auction platform today.</p>
             </div>
             <div className="cta-actions">

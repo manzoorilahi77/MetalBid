@@ -335,15 +335,16 @@ export function selectionSummary(s: Pick<State, 'selections' | 'lots'>, buyerId:
   }
 }
 
-/** True once every shortlisted lot's pre-bid EMD is funded — the catalogue is
- *  "done": lot selection AND the catalogue-level watchlist star both lock from
+/** True once ANY lot's pre-bid EMD is funded — EMD is held, so the
+ *  catalogue-level watchlist star locks from
  *  here (Browse & Shortlist, the catalogue detail page, and the EMD drill-down
  *  all read this the same way) until the lot closes. */
 export function isCatalogueEmdLocked(
   s: Pick<State, 'selections' | 'lots'>, buyerId: string | undefined, catalogueId: string,
 ): boolean {
-  const summary = selectionSummary(s, buyerId, catalogueId)
-  return summary.count > 0 && summary.shortfall === 0
+  // Any funded lot locks the star: EMD is already held against this catalogue,
+  // so it can no longer be unshortlisted until the lots close.
+  return selectionSummary(s, buyerId, catalogueId).fundedLotIds.length > 0
 }
 
 const IST_OFFSET_MS = 5.5 * 60 * 60_000

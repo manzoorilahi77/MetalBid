@@ -1058,6 +1058,48 @@
   background: var(--color-surface-2);
 }
 
+/* ─── Sign-in OTP popup ─── */
+.auth-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(20, 14, 10, 0.5);
+  backdrop-filter: blur(4px);
+}
+.auth-modal {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  padding: 32px 28px 28px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
+}
+.auth-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.auth-modal-close:hover {
+  background: var(--color-surface-2);
+  color: var(--dark);
+}
+
 .auth-otp-footer {
   margin-top: 10px;
 }

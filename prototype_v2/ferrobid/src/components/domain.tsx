@@ -2,7 +2,7 @@
 import { Link } from 'react-router-dom'
 import { Download, Layers, Lock, MapPin, Star } from 'lucide-react'
 import type { Catalogue } from '../types'
-import { useStore, catalogueUiStatus, isCatalogueShortlisted, selectionSummary } from '../store/store'
+import { useStore, catalogueUiStatus, isCatalogueEmdLocked, isCatalogueShortlisted } from '../store/store'
 import { inrCompact, relTime } from '../lib/format'
 import { emdDeadlineMs, emdDeadlineSoon, emdOpensAtMs, emdWindowClosed, emdWindowNotOpen } from '../lib/emd'
 import { categoryImageUrl } from '../data/categoryImages'
@@ -33,29 +33,38 @@ export function CatalogueCard({ cat, className, showBuyerActions }: { cat: Catal
   const emdTo = catLots.length ? Math.max(...catLots.map((l) => l.preBidEmd)) : 0
   const covers = catLots.slice(0, 3).flatMap((l) => l.photos.slice(0, 1).map((p) => ({ photo: p, category: l.category })))
   const shortlisted = isCatalogueShortlisted({ watchlist }, me?.id, cat.id)
-  const summary = selectionSummary({ selections, lots }, me?.id, cat.id)
-  // EMD already funded, or the funding deadline passed without full funding —
+  // EMD funded on ANY lot, or the funding deadline passed without full funding —
   // both freeze the star read-only (mirrors the store's toggleWatchlist
   // guard) so a missed catalogue stays visible instead of being unshortlisted
   // away. Deadline-passed fires for upcoming AND live catalogues now — going
   // live never un-misses a deadline that already passed.
-  const fundedLocked = shortlisted && summary.count > 0 && summary.shortfall === 0
+  const fundedLocked = shortlisted && isCatalogueEmdLocked({ selections, lots }, me?.id, cat.id)
   const deadlinePassed = emdWindowClosed(cat, now)
   const emdLocked = shortlisted && (fundedLocked || deadlinePassed)
   // EMD hasn't opened yet — nothing to shortlist against, so the star stays
   // locked the same way it does once the deadline's passed (mirrors the
   // store's toggleWatchlist guard).
   const notOpen = emdWindowNotOpen(cat, now)
+  const isTender = cat.type === 'tender'
+  // A tender is shortlisted while it is open too: offers and EMD happen once it is live.
+  const starVisible = ui === 'upcoming' || (isTender && (ui === 'live' || ui === 'closing'))
 
   return (
-    <div className={cx('card card-hover flex flex-col min-w-[290px]',
+    <div className={cx('card card-hover flex flex-col min-w-[290px] overflow-hidden',
+      isTender && 'border-steel/50 bg-steel-soft/30 ring-1 ring-steel/15',
       showBuyerActions && shortlisted && 'border-ember/40 bg-ember-soft/10 ring-1 ring-ember/15',
       className)}>
+      {isTender && (
+        <div className="flex items-center gap-2 bg-steel text-white px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em]">
+          <Lock size={13} /> Sealed tender
+          <span className="ml-auto normal-case tracking-normal font-medium text-white/85">One offer per lot · no live bidding</span>
+        </div>
+      )}
       <Link to={`/catalogue/${cat.id}`} className="p-4 flex flex-col gap-3 flex-1 focus-visible:outline-2 focus-visible:outline-ember">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <StatusChip status={ui} className="font-bold!" />
-            {showBuyerActions && (cat.type === 'tender' ? <Chip tone="steel" className="font-bold!">Sealed tender</Chip> : <Chip tone="neutral" className="font-bold!">Forward</Chip>)}
+            {showBuyerActions && !isTender && <Chip tone="neutral" className="font-bold!">Forward</Chip>}
           </div>
           {ui === 'live' || ui === 'closing'
             ? <Countdown endsAt={cat.endsAt} prefix="auction ends" size="sm" className="font-bold!" />
@@ -105,7 +114,7 @@ export function CatalogueCard({ cat, className, showBuyerActions }: { cat: Catal
             >
               <Star size={16} />
             </button>
-          ) : ui === 'upcoming' && (
+          ) : starVisible && (
             <button
               onClick={() => { if (!emdLocked && !notOpen) toggleWatchlist(cat.id) }}
               disabled={emdLocked || notOpen}
@@ -114,7 +123,7 @@ export function CatalogueCard({ cat, className, showBuyerActions }: { cat: Catal
               title={notOpen
                 ? `EMD funding opens ${relTime(new Date(emdOpensAtMs(cat)).toISOString(), now)}`
                 : fundedLocked
-                  ? 'EMD funded — this catalogue is read only until it closes'
+                  ? 'EMD already paid on a lot — this catalogue stays shortlisted until it closes'
                   : deadlinePassed
                     ? 'EMD deadline passed — this catalogue is read only'
                     : 'Watchlist this catalogue'}

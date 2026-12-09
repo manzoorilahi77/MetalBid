@@ -11,7 +11,13 @@
    the cut-off stay usable (their own per-lot lock, not this one); this only
    blocks picking up *new* lots after the window has shut.
 --------------------------------------------------------------------------- */
-import type { Catalogue } from '../types'
+import type { Catalogue, EmdMode } from '../types'
+
+/** Pre-paid unless the catalogue says otherwise, so every catalogue built
+ *  before the field existed keeps behaving as it does today. */
+export const emdModeOf = (cat: Pick<Catalogue, 'emdMode'>): EmdMode => cat.emdMode ?? 'pre'
+
+export const EMD_MODE_LABEL: Record<EmdMode, string> = { pre: 'Pre-paid EMD', post: 'Post-paid EMD' }
 
 /** Default lead time between the EMD cut-off and go-live. Per-catalogue
  *  `emdDeadline` overrides this — the seed sets 1–2 days depending on sale. */

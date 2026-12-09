@@ -145,7 +145,7 @@
     "assignedFieldExecId": null,
     "startsAt": "2026-07-15T06:30:00.000Z",
     "endsAt": "2026-07-16T06:51:00.000Z",
-    "emdDeadline": "2026-07-14T06:30:00.000Z",
+    "emdDeadline": "2026-07-16T05:51:00.000Z",
     "inspectionFrom": "2026-07-12T06:30:00.000Z",
     "inspectionTo": "2026-07-15T06:30:00.000Z",
     "inspectionHours": "10:00–16:00 IST",
@@ -7002,5 +7002,117 @@
     ],
     "termsSetId": "ts-standard",
     "description": "E-auction of psc sleeper & brake block scrap on as-is-where-is basis. Physical inspection completed and reports attached against each lot. Auction closed — H1 rates below are final, quantity settled on weighment."
+  },
+  {
+    "id": "cat-31",
+    "code": "AUC-2490",
+    "title": "East Coast Railway — Sealed Tender: Condemned Track Fittings & Rail Scrap",
+    "sellerId": "u-seller-3",
+    "type": "tender",
+    "status": "upcoming",
+    "assignedFieldExecId": null,
+    "startsAt": "2026-07-20T06:30:00.000Z",
+    "endsAt": "2026-07-20T10:50:00.000Z",
+    "emdDeadline": "2026-07-20T09:50:00.000Z",
+    "inspectionFrom": "2026-07-18T06:30:00.000Z",
+    "inspectionTo": "2026-07-19T18:30:00.000Z",
+    "inspectionHours": "10:00–16:00 IST",
+    "inspectionContact": {
+      "name": "B. Pradhan",
+      "phone": "+91 89178 30425",
+      "role": "SSE / Depot Material Superintendent"
+    },
+    "yardName": "Mancheswar Depot",
+    "yardAddress": "Carriage Repair Workshop, Mancheswar, Bhubaneswar, Odisha 751017",
+    "region": "Bhubaneswar, OD",
+    "antiSnipeMinutes": 3,
+    "bidValidityDays": 14,
+    "lotIds": [
+      "lot-294",
+      "lot-295",
+      "lot-296",
+      "lot-297",
+      "lot-298",
+      "lot-299"
+    ],
+    "documents": [
+      {
+        "id": "cat-31-doc-1",
+        "name": "AUC-2490 Catalogue & Annexure.pdf",
+        "type": "pdf",
+        "size": "2.4 MB"
+      },
+      {
+        "id": "cat-31-doc-2",
+        "name": "Yard Map & Gate Directions.pdf",
+        "type": "pdf",
+        "size": "810 KB"
+      },
+      {
+        "id": "cat-31-doc-3",
+        "name": "Payment Schedule & Bank Details.xlsx",
+        "type": "xlsx",
+        "size": "96 KB"
+      }
+    ],
+    "termsSetId": "ts-standard",
+    "description": "Sealed tender for condemned track fittings and rail scrap on as-is-where-is basis. One confidential offer per lot; offers are opened when the tender closes."
+  },
+  {
+    "id": "cat-32",
+    "code": "AUC-2491",
+    "title": "East Coast Railway — Live Sealed Tender: Rail Scrap, Wagon Bodies & OHE Copper",
+    "sellerId": "u-seller-3",
+    "type": "tender",
+    "status": "live",
+    "assignedFieldExecId": null,
+    "startsAt": "2026-07-16T04:30:00.000Z",
+    "endsAt": "2026-07-16T14:30:00.000Z",
+    "emdDeadline": "2026-07-16T13:30:00.000Z",
+    "inspectionFrom": "2026-07-13T06:30:00.000Z",
+    "inspectionTo": "2026-07-15T06:30:00.000Z",
+    "inspectionHours": "10:00–16:00 IST",
+    "inspectionContact": {
+      "name": "B. Pradhan",
+      "phone": "+91 89178 30425",
+      "role": "SSE / Depot Material Superintendent"
+    },
+    "yardName": "Mancheswar Depot",
+    "yardAddress": "Carriage Repair Workshop, Mancheswar, Bhubaneswar, Odisha 751017",
+    "region": "Bhubaneswar, OD",
+    "antiSnipeMinutes": 3,
+    "bidValidityDays": 14,
+    "lotIds": [
+      "lot-300",
+      "lot-301",
+      "lot-302",
+      "lot-303",
+      "lot-304",
+      "lot-305",
+      "lot-306",
+      "lot-307"
+    ],
+    "documents": [
+      {
+        "id": "cat-32-doc-1",
+        "name": "AUC-2491 Catalogue & Annexure.pdf",
+        "type": "pdf",
+        "size": "2.4 MB"
+      },
+      {
+        "id": "cat-32-doc-2",
+        "name": "Yard Map & Gate Directions.pdf",
+        "type": "pdf",
+        "size": "810 KB"
+      },
+      {
+        "id": "cat-32-doc-3",
+        "name": "Payment Schedule & Bank Details.xlsx",
+        "type": "xlsx",
+        "size": "96 KB"
+      }
+    ],
+    "termsSetId": "ts-standard",
+    "description": "Sealed tender, open now. One confidential offer per lot at or above the start rate; offers are opened when the tender closes. EMD must already be funded for a lot to offer on it."
   }
 ]

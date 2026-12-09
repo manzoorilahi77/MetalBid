@@ -22,13 +22,13 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AlertTriangle, ArrowUp, ArrowDown, EyeOff, X, FileText, Paperclip, CheckCircle2 } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import {
-  PageHeader, Tabs, Button, Chip, Field, Input, Select, EmptyState, PhotoThumb, cx,
+  PageHeader, Tabs, Button, Chip, Field, Input, Segmented, Select, EmptyState, PhotoThumb, cx,
 } from '../../components/ui'
 import { useStore } from '../../store/store'
-import { defaultEmdDeadline } from '../../lib/emd'
+import { defaultEmdDeadline, EMD_MODE_LABEL } from '../../lib/emd'
 import { useActionRefusal, useScopedLots } from '../../lib/useAccess'
 import { inr, inrCompact, num, uid, fmtDateTime, fmtDate } from '../../lib/format'
-import type { Catalogue, CatalogueDocument, Lot, Uom } from '../../types'
+import type { Catalogue, CatalogueDocument, EmdMode, Lot, Uom } from '../../types'
 
 type Step = 's1' | 's2' | 's3' | 's4'
 const STEPS: Step[] = ['s1', 's2', 's3', 's4']
@@ -111,6 +111,7 @@ export default function CatalogueBuilder() {
   const [auctionType, setAuctionType] = useState<Catalogue['type']>('forward')
   const [antiSnipe, setAntiSnipe] = useState('5')
   const [validityDays, setValidityDays] = useState('7')
+  const [emdMode, setEmdMode] = useState<EmdMode>('pre')
   const [termsSetId, setTermsSetId] = useState(termsSets[0]?.id ?? 'ts-standard')
 
   // step 3 — documents
@@ -127,10 +128,12 @@ export default function CatalogueBuilder() {
   // a waived lot flips to 'approved' but must stay visible here until it's
   // actually placed into a catalogue.
   const pool = lots.filter((l) => !l.catalogueId && (l.status === 'pending_inspection' || (l.inspectionWaived && l.status === 'approved')))
-  // A catalogue is sold on behalf of one seller, so picking a seller here is a
-  // narrowing of the pool, not a highlight — nobody else's material is shown.
-  const filtered = pool.filter((l) =>
-    (!sellerFilter || l.sellerId === sellerFilter) &&
+  // A catalogue is sold on behalf of one seller, so the seller is chosen FIRST
+  // and is the only way lots appear: nobody else's material is shown, and with
+  // no seller picked there is nothing to tick, so a mixed selection can't be
+  // built in the first place.
+  const poolOf = (sellerId: string) => pool.filter((l) => l.sellerId === sellerId)
+  const filtered = !sellerFilter ? [] : poolOf(sellerFilter).filter((l) =>
     (!metalFilter || `${l.metal} ${l.grade}`.toLowerCase().includes(metalFilter.toLowerCase())) &&
     (!yardFilter || l.yard.toLowerCase().includes(yardFilter.toLowerCase())),
   )
@@ -167,6 +170,22 @@ export default function CatalogueBuilder() {
   }
 
   /* -------------------------------- actions -------------------------------- */
+  /** Switching seller starts a new catalogue: the previous seller's lots, their
+   *  per-lot terms and any open editor are dropped, never carried across. */
+  const changeSeller = (sellerId: string) => {
+    if (sellerId === sellerFilter) return
+    if (selectedIds.length > 0) {
+      pushToast({ kind: 'info', title: 'Selection cleared', body: 'A catalogue is sold for one seller, so the lots picked for the previous seller were removed.' })
+    }
+    setSellerFilter(sellerId)
+    setSelectedIds([])
+    setOverrides({})
+    setActiveId(null)
+    setDraft(EMPTY_DRAFT)
+  }
+  const selectAllShown = () => setSelectedIds(filtered.map((l) => l.id))
+  const clearSelection = () => { setSelectedIds([]); setActiveId(null); setDraft(EMPTY_DRAFT) }
+
   const toggleLot = (id: string) => {
     // dropping the lot whose terms are open saves the edit and closes the panel
     if (selectedIds.includes(id) && id === activeId) closeLot()
@@ -321,6 +340,7 @@ export default function CatalogueBuilder() {
       region: region || YARD_REGION[firstLot.yard] || 'Jamshedpur, JH',
       antiSnipeMinutes: Number(antiSnipe),
       bidValidityDays: Number(validityDays) || 7,
+      emdMode,
       lotIds: selectedIds,
       documents: [
         { id: uid('doc'), name: `${code} — Catalogue.pdf`, type: 'pdf', size: '2.4 MB' },
@@ -375,16 +395,19 @@ export default function CatalogueBuilder() {
           <div className="space-y-4">
             <div className="card p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Field label="Seller">
-                <Select value={sellerFilter} onChange={(e) => setSellerFilter(e.target.value)}>
-                  <option value="">All sellers</option>
-                  {sellers.map((s) => <option key={s.id} value={s.id}>{s.firm}</option>)}
+                <Select value={sellerFilter} onChange={(e) => changeSeller(e.target.value)}>
+                  <option value="">Select a seller first…</option>
+                  {sellers.map((s) => {
+                    const n = poolOf(s.id).length
+                    return <option key={s.id} value={s.id} disabled={n === 0}>{s.firm} — {n} lot{n === 1 ? '' : 's'}</option>
+                  })}
                 </Select>
               </Field>
               <Field label="Metal / grade">
-                <Input placeholder="e.g. Copper, FeMn…" value={metalFilter} onChange={(e) => setMetalFilter(e.target.value)} />
+                <Input disabled={!sellerFilter} placeholder="e.g. Copper, FeMn…" value={metalFilter} onChange={(e) => setMetalFilter(e.target.value)} />
               </Field>
               <Field label="Yard">
-                <Input placeholder="e.g. VJNR Yard B" value={yardFilter} onChange={(e) => setYardFilter(e.target.value)} />
+                <Input disabled={!sellerFilter} placeholder="e.g. VJNR Yard B" value={yardFilter} onChange={(e) => setYardFilter(e.target.value)} />
               </Field>
             </div>
 
@@ -398,12 +421,27 @@ export default function CatalogueBuilder() {
               </div>
             )}
 
+            {sellerFilter && (
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                <div className="text-sm">
+                  <span className="font-semibold">{firmOf(sellerFilter)}</span>
+                  <span className="text-ink-muted"> · <span className="num">{selectedIds.length}</span> of <span className="num">{filtered.length}</span> lot{filtered.length === 1 ? '' : 's'} selected</span>
+                </div>
+                <div className="flex items-center gap-3 text-xs font-semibold">
+                  <button type="button" onClick={selectAllShown} disabled={filtered.length === 0 || selectedIds.length === filtered.length}
+                    className="text-ember hover:underline disabled:text-ink-faint disabled:no-underline">Select all</button>
+                  <button type="button" onClick={clearSelection} disabled={selectedIds.length === 0}
+                    className="text-ink-muted hover:underline disabled:text-ink-faint disabled:no-underline">Clear</button>
+                </div>
+              </div>
+            )}
+
             {filtered.length === 0 ? (
               <EmptyState
-                title="No submitted lots match"
+                title={sellerFilter ? 'No lots match' : 'Choose a seller to begin'}
                 body={sellerFilter
-                  ? `${firmOf(sellerFilter)} has no lots waiting to be catalogued. Choose another seller, or loosen the metal and yard filters.`
-                  : 'Wait for sellers to submit lots for inspection, or loosen the filters above.'}
+                  ? `${firmOf(sellerFilter)} has no lots matching these filters. Loosen the metal and yard filters, or pick another seller.`
+                  : 'A catalogue is sold for one seller. Pick the seller above, then tick which of their lots go into it.'}
               />
             ) : (
               <div className="card divide-y divide-line overflow-hidden">
@@ -590,6 +628,13 @@ export default function CatalogueBuilder() {
           <Field label="Bid validity (days)" hint="H1 offers remain binding for this many days after close">
             <Input type="number" value={validityDays} onChange={(e) => setValidityDays(e.target.value)} />
           </Field>
+          <Field label="EMD payment" className="md:col-span-2 xl:col-span-2"
+            hint={emdMode === 'pre'
+              ? 'Buyers fund EMD before bidding opens, by the EMD deadline.'
+              : 'Buyers bid without funding first; EMD is collected from the winner after the auction closes.'}>
+            <Segmented<EmdMode> options={[{ key: 'pre', label: 'Pre-paid EMD' }, { key: 'post', label: 'Post-paid EMD' }]}
+              value={emdMode} onChange={setEmdMode} />
+          </Field>
           <Field label="Terms & conditions set">
             <Select value={termsSetId} onChange={(e) => setTermsSetId(e.target.value)}>
               {termsSets.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.version})</option>)}
@@ -699,6 +744,7 @@ export default function CatalogueBuilder() {
                 <Chip tone="steel"><span className="num">{code}</span></Chip>
                 {auctionType === 'tender' ? <Chip tone="steel">Sealed tender</Chip> : <Chip tone="ember" pulse>Forward e-auction</Chip>}
                 <Chip tone="neutral">As-is-where-is</Chip>
+                <Chip tone={emdMode === 'post' ? 'warning' : 'success'}>{EMD_MODE_LABEL[emdMode]}</Chip>
               </div>
               <h2 className="font-display text-2xl font-bold mt-2">{title.trim() || 'Untitled catalogue'}</h2>
               <div className="text-sm text-ink-muted mt-1">

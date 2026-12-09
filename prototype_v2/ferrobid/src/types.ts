@@ -56,6 +56,8 @@ export interface CatalogueDocument {
   size: string
 }
 
+export type EmdMode = 'pre' | 'post'
+
 export interface Catalogue {
   id: string
   code: string // e.g. AUC-2418
@@ -84,6 +86,11 @@ export interface Catalogue {
   region: string // e.g. "Jamshedpur, JH"
   antiSnipeMinutes: number // bid in last N min extends by N min
   bidValidityDays: number
+  /** When the buyer pays EMD. 'pre' = funded before bidding opens (the default,
+   *  and how every catalogue behaves today); 'post' = collected from the winner
+   *  after close. Set by the Operation Manager in the catalogue builder. A
+   *  label for now — see `emdModeOf` in src/lib/emd.ts. Absent = 'pre'. */
+  emdMode?: EmdMode
   lotIds: string[]
   documents: CatalogueDocument[]
   termsSetId: string

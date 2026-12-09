@@ -49,7 +49,7 @@ export function EmdReminderBanner({ className }: { className?: string }) {
                 <Clock size={13} /> {countdown(emdDeadlineMs(cat) - now)} left to fund
               </span>
               <Link to="/buyer/shortlist">
-                <Button size="sm">Fund EMD</Button>
+                <Button size="sm">Fund EMD wallet</Button>
               </Link>
             </div>
           ))}

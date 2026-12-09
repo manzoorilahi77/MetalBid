@@ -48,6 +48,7 @@ export default function BuyerMarketplace() {
   const [q, setQ] = useState(params.get('q') ?? '')
   const [sort, setSort] = useState<SortKey>('default')
   const [stateFilter, setStateFilter] = useState('all')
+  const [typeFilter, setTypeFilter] = useState<'all' | 'forward' | 'tender'>('all')
 
   const setTab = (t: Tab) => {
     const next = new URLSearchParams(params)
@@ -65,6 +66,7 @@ export default function BuyerMarketplace() {
     // as 'closed' for internal role views, but buyers must never see them.
     if (cat.status === 'draft') return false
     if (stateFilter !== 'all' && stateOf(cat) !== stateFilter) return false
+    if (typeFilter !== 'all' && cat.type !== typeFilter) return false
     if (!q.trim()) return true
     const catLots = lots.filter((l) => l.catalogueId === cat.id)
     const needle = q.trim().toLowerCase()
@@ -105,14 +107,14 @@ export default function BuyerMarketplace() {
       .filter((cat) => isCatalogueShortlisted({ watchlist }, me?.id, cat.id)).length
     return { byTab, results, shortlistedCount }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [catalogues, lots, now, q, sort, tab, scope, stateFilter, watchlist, me])
+  }, [catalogues, lots, now, q, sort, tab, scope, stateFilter, typeFilter, watchlist, me])
 
   const states = useMemo(() => Array.from(new Set(catalogues.map(stateOf).filter(Boolean))).sort(), [catalogues])
 
-  const anyFilter = q.trim() !== '' || stateFilter !== 'all' || scope === 'shortlisted'
+  const anyFilter = q.trim() !== '' || stateFilter !== 'all' || typeFilter !== 'all' || scope === 'shortlisted'
 
   const clearFilters = () => {
-    setQ(''); setSort('default'); setStateFilter('all')
+    setQ(''); setSort('default'); setStateFilter('all'); setTypeFilter('all')
     const next = new URLSearchParams()
     next.set('tab', tab)
     next.set('scope', 'all')
@@ -167,7 +169,7 @@ export default function BuyerMarketplace() {
       </div>
 
       <div className="card p-4 mb-6">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Field label="Search" className="sm:col-span-2">
             <div className="relative">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none" />
@@ -185,6 +187,13 @@ export default function BuyerMarketplace() {
             <Select value={stateFilter} onChange={(e) => setStateFilter(e.target.value)}>
               <option value="all">All states</option>
               {states.map((s) => <option key={s} value={s}>{STATE_LABELS[s] ?? s}</option>)}
+            </Select>
+          </Field>
+          <Field label="Auction type">
+            <Select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as 'all' | 'forward' | 'tender')}>
+              <option value="all">All auctions &amp; tenders</option>
+              <option value="forward">Forward e-auctions</option>
+              <option value="tender">Sealed tenders</option>
             </Select>
           </Field>
           <Field label="Sort by">

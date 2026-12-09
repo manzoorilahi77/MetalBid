@@ -4,31 +4,29 @@
    column for anything flagged or rejected. The board decides lots; it no longer
    publishes catalogues â€” that moved to Auction schedule, which is the only
    screen with the buyer preview and the CEO value threshold on it. */
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ChevronLeft, ChevronRight, ShieldOff } from 'lucide-react'
+import { ArrowRight, ShieldOff } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
-import { PageHeader, Button, Chip, StatusChip, Stat, cx } from '../../components/ui'
+import { PageHeader, Button, Chip, StatusChip, Tabs, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { num } from '../../lib/format'
 import { useActionRefusal, useScopedLots, useScopedCatalogues } from '../../lib/useAccess'
 import type { Lot } from '../../types'
 
 type ColKey = 'pending' | 'inspected' | 'approved' | 'live' | 'resolved' | 'attention'
+type Stage = 'pre' | 'post'
 
-const COLS: { key: ColKey; title: string; match: (l: Lot) => boolean; amber?: boolean }[] = [
-  { key: 'pending', title: 'Pending inspection', match: (l) => l.status === 'pending_inspection' },
-  { key: 'inspected', title: 'Inspected', match: (l) => l.status === 'inspected' },
-  { key: 'approved', title: 'Approved', match: (l) => l.status === 'approved' },
-  { key: 'live', title: 'In auction', match: (l) => l.status === 'live' },
-  { key: 'resolved', title: 'Resolved', match: (l) => ['sold', 'sta', 'unsold'].includes(l.status) },
-  { key: 'attention', title: 'Attention', match: (l) => ['flagged', 'rejected'].includes(l.status), amber: true },
+const COLS: { key: ColKey; stage: Stage; title: string; match: (l: Lot) => boolean; amber?: boolean }[] = [
+  { key: 'pending', stage: 'pre', title: 'Pending inspection', match: (l) => l.status === 'pending_inspection' },
+  { key: 'inspected', stage: 'pre', title: 'Inspected', match: (l) => l.status === 'inspected' },
+  { key: 'approved', stage: 'pre', title: 'Approved', match: (l) => l.status === 'approved' },
+  { key: 'live', stage: 'pre', title: 'In auction', match: (l) => l.status === 'live' },
+  { key: 'resolved', stage: 'post', title: 'Resolved', match: (l) => ['sold', 'sta', 'unsold'].includes(l.status) },
+  { key: 'attention', stage: 'post', title: 'Attention', match: (l) => ['flagged', 'rejected'].includes(l.status), amber: true },
 ]
 
 const CARD_CAP = 8
-
-/* w-72 column + gap-4 â€” one press of an arrow lands the next column flush. */
-const COL_STEP = 288 + 16
 
 export default function Pipeline() {
   const lots = useScopedLots()
@@ -43,37 +41,19 @@ export default function Pipeline() {
 
   const draftCatalogues = catalogues.filter((c) => c.status === 'draft')
 
-  const byCol = COLS.map((c) => ({ ...c, lots: lots.filter(c.match) }))
+  /* Approved lots whose catalogue is still a private draft are the ones waiting
+     on a publish — put them first so they never hide behind the card cap. */
+  const awaitingPublish = (l: Lot) => draftCatalogues.some((c) => c.id === l.catalogueId)
+  const byCol = COLS.map((c) => {
+    const matched = lots.filter(c.match)
+    return { ...c, lots: c.key === 'approved' ? [...matched].sort((a, b) => Number(awaitingPublish(b)) - Number(awaitingPublish(a))) : matched }
+  })
 
   const measured = (l: Lot) => reports.find((r) => r.id === l.inspectionReportId)?.measuredQty ?? null
 
-  /* Six columns rarely fit, and a hidden scrollbar makes the board read as
-     "this is all there is". Track which edges have more board behind them so
-     the fades, the arrows and the hint can all say so. */
-  const scroller = useRef<HTMLDivElement>(null)
-  const track = useRef<HTMLDivElement>(null)
-  const [edge, setEdge] = useState({ left: false, right: false })
-
-  useEffect(() => {
-    const el = scroller.current
-    if (!el) return
-    const sync = () => {
-      const max = el.scrollWidth - el.clientWidth
-      setEdge({ left: el.scrollLeft > 4, right: el.scrollLeft < max - 4 })
-    }
-    sync()
-    el.addEventListener('scroll', sync, { passive: true })
-    // The scroller's own box never changes when columns fill up â€” watch the
-    // track inside it, which is what actually grows.
-    const ro = new ResizeObserver(sync)
-    ro.observe(el)
-    if (track.current) ro.observe(track.current)
-    return () => { el.removeEventListener('scroll', sync); ro.disconnect() }
-  }, [])
-
-  const nudge = (dir: -1 | 1) => scroller.current?.scrollBy({ left: dir * COL_STEP, behavior: 'smooth' })
-
-  const scrollable = edge.left || edge.right
+  const [stage, setStage] = useState<Stage>('pre')
+  const stageCols = byCol.filter((c) => c.stage === stage)
+  const stageCount = (st: Stage) => byCol.filter((c) => c.stage === st).reduce((n, c) => n + c.lots.length, 0)
 
   const actions = (col: ColKey, l: Lot) => {
     switch (col) {
@@ -105,11 +85,19 @@ export default function Pipeline() {
             </Link>
           </div>
         )
-      case 'approved':
-        // Under the catalogue-before-inspection lifecycle, a lot only reaches
-        // 'approved' after already being catalogued (or via waiver on an
-        // already-catalogue-eligible lot) â€” there's nothing actionable here.
-        return null
+      case 'approved': {
+        // Publishing lives on Auction schedule (buyer preview, schedule and the
+        // CEO value threshold all sit there), so the card hands off to it.
+        const cat = catalogues.find((c) => c.id === l.catalogueId)
+        if (!cat) return null
+        return (
+          <Link to="/auction/schedule" className="block">
+            {cat.status === 'draft'
+              ? <Button size="sm" variant="success" className="w-full">Publish <ArrowRight size={13} /></Button>
+              : <Button size="sm" variant="ghost" className="w-full">View schedule</Button>}
+          </Link>
+        )
+      }
       case 'live':
         return l.catalogueId ? (
           <Link to={`/catalogue/${l.catalogueId}`} className="block">
@@ -175,47 +163,19 @@ export default function Pipeline() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-6">
-        <Stat label="Pending inspection" value={byCol[0].lots.length} tone="steel" />
-        <Stat label="Inspected" value={byCol[1].lots.length} tone="steel" />
-        <Stat label="Approved" value={byCol[2].lots.length} tone="success" />
-        <Stat label="In auction" value={byCol[3].lots.length} tone="ember" />
-        <Stat label="Resolved" value={byCol[4].lots.length} />
-        <Stat label="Attention" value={byCol[5].lots.length} tone="warning" />
-      </div>
+      <Tabs<Stage>
+        className="mb-5"
+        value={stage}
+        onChange={setStage}
+        tabs={[
+          { key: 'pre', label: 'Pre-auction', count: stageCount('pre') },
+          { key: 'post', label: 'Post-auction', count: stageCount('post') },
+        ]}
+      />
 
-      <div className={cx('flex items-center justify-between gap-3 mb-2 transition-opacity',
-        scrollable ? 'opacity-100' : 'opacity-0 pointer-events-none')}>
-        <div className="text-xs text-ink-faint">
-          Scroll sideways for all <span className="num">{COLS.length}</span> stages
-        </div>
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => nudge(-1)} disabled={!edge.left}
-            aria-label="Scroll pipeline left"
-            className="h-7 w-7 grid place-items-center rounded-full border border-line bg-surface text-ink-muted hover:text-ink hover:border-line-strong disabled:opacity-35 disabled:hover:text-ink-muted disabled:hover:border-line transition-colors">
-            <ChevronLeft size={15} />
-          </button>
-          <button type="button" onClick={() => nudge(1)} disabled={!edge.right}
-            aria-label="Scroll pipeline right"
-            className="h-7 w-7 grid place-items-center rounded-full border border-line bg-surface text-ink-muted hover:text-ink hover:border-line-strong disabled:opacity-35 disabled:hover:text-ink-muted disabled:hover:border-line transition-colors">
-            <ChevronRight size={15} />
-          </button>
-        </div>
-      </div>
-
-      <div className="relative">
-        {/* Fades sit above the board and only on the side that still has
-            columns behind it â€” a cut-off card edge under a fade is the cue
-            that the row keeps going. */}
-        <div aria-hidden className={cx('pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-canvas to-transparent transition-opacity duration-200',
-          edge.left ? 'opacity-100' : 'opacity-0')} />
-        <div aria-hidden className={cx('pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-canvas to-transparent transition-opacity duration-200',
-          edge.right ? 'opacity-100' : 'opacity-0')} />
-
-        <div ref={scroller} className="overflow-x-auto scroll-visible pb-3 -mx-1 px-1 snap-x">
-          <div ref={track} className="flex gap-4">
-            {byCol.map((col) => (
-              <div key={col.key} className="w-72 shrink-0 snap-start">
+      <div className={cx('grid grid-cols-1 gap-4 items-start', stage === 'pre' ? 'md:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-2')}>
+        {stageCols.map((col) => (
+              <div key={col.key} className="min-w-0">
                 <div className={cx('flex items-center justify-between px-3 py-2 rounded-t-2xl border border-b-0',
                   col.amber ? 'bg-warning-soft border-warning/25' : 'bg-surface-2 border-line')}>
                   <span className={cx('text-sm font-bold', col.amber ? 'text-warning' : 'text-ink')}>{col.title}</span>
@@ -263,9 +223,7 @@ export default function Pipeline() {
                   )}
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
+        ))}
       </div>
     </Page>
   )

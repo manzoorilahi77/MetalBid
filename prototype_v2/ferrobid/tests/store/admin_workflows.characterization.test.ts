@@ -441,9 +441,9 @@ describe('admin workflows — phase 14', () => {
       useStore.getState().signIn('ceo@gmail.com', 'FerroBid@Dev2026')
       const until = new Date(useStore.getState().now + 5 * 86_400_000).toISOString().slice(0, 10)
 
-      const delegateResult = useStore.getState().delegateCeoApprovals('u-exec-1', until, 'Out of office')
+      const delegateResult = useStore.getState().delegateCeoApprovals('u-exec-2', until, 'Out of office')
       expect(delegateResult).toEqual({ ok: true })
-      expect(useStore.getState().ceoDelegation).toMatchObject({ toUserId: 'u-exec-1', until })
+      expect(useStore.getState().ceoDelegation).toMatchObject({ toUserId: 'u-exec-2', until })
 
       useStore.getState().signIn('finance@gmail.com', 'FerroBid@Dev2026')
       const req = useStore.getState().requestCeoSignoff({ kind: 'permanent_ban', refId: 'u-buyer-1', amount: 0, summary: 'Ban', reason: 'x' })!
@@ -457,7 +457,7 @@ describe('admin workflows — phase 14', () => {
       const useStore = await freshStore()
       useStore.getState().signIn('ceo@gmail.com', 'FerroBid@Dev2026')
       const until = new Date(useStore.getState().now + 5 * 86_400_000).toISOString().slice(0, 10)
-      useStore.getState().delegateCeoApprovals('u-exec-1', until, 'Out of office')
+      useStore.getState().delegateCeoApprovals('u-exec-2', until, 'Out of office')
 
       useStore.getState().clearCeoDelegation()
       expect(useStore.getState().ceoDelegation).toBeNull()
