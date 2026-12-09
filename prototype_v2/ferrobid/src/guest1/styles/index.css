@@ -1893,7 +1893,20 @@ ul {
   font-weight: 700;
   margin-bottom: 8px;
 }
-.footer-ppt-dot { color: inherit; text-decoration: none; cursor: pointer; }
+/* The full stop after "Pvt Ltd" is the Presentation link. A slightly heavier
+   glyph, plus padding cancelled by negative margin, gives a hit area of about
+   24px without moving the surrounding text. */
+.footer-ppt-dot {
+  display: inline-block;
+  padding: 8px 9px;
+  margin: -8px -9px;
+  font-size: 1.5em;
+  font-weight: 800;
+  line-height: 0.5;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
 .footer-desc {
   color: var(--text-muted);
   font-size: 11px;

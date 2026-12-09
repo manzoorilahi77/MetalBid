@@ -341,7 +341,7 @@ function FooterBottom() {
   return (
     <div className="border-t border-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-faint">
-        <span>© {year} ferroBid Technologies Pvt Ltd<a href={`${import.meta.env.BASE_URL}ppt/index.html#/deck/1`} target="_blank" rel="noopener noreferrer" aria-label="Presentation" title="Presentation" className="text-inherit no-underline">.</a> Prototype — all data is simulated.</span>
+        <span>© {year} ferroBid Technologies Pvt Ltd<a href={`${import.meta.env.BASE_URL}ppt/index.html#/deck/1`} target="_blank" rel="noopener noreferrer" aria-label="Presentation" title="Presentation" className="inline-block px-[9px] py-2 -mx-[9px] -my-2 text-[1.5em] font-extrabold leading-[0.5] text-inherit no-underline cursor-pointer">.</a> Prototype — all data is simulated.</span>
         <span>GSTIN 27AAICF9021P1ZX · CIN U74999MH2024PTC431180</span>
       </div>
     </div>
