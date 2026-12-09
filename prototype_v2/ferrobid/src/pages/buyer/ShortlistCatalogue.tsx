@@ -453,7 +453,7 @@ export default function ShortlistCatalogue() {
             pushToast({
               kind: 'success',
               title: `EMD funded for ${summary.unfundedLotIds.length} lot${summary.unfundedLotIds.length > 1 ? 's' : ''}`,
-              body: isTender ? 'Enter your tender amount below for each funded lot.' : 'You can now bid on these lots in the bidding room.',
+              body: isTender ? (cat.status === 'live' ? 'Enter your tender amount below for each funded lot.' : 'The tender amount box opens when this tender goes live.') : 'You can now bid on these lots in the bidding room.',
             })
           }
           setPayOpen(false)
