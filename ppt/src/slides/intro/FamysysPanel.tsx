@@ -16,6 +16,14 @@ export function FamysysPanel() {
       <i className="fx-orb" aria-hidden />
 
       <div className="fx-content">
+        <Reveal from="pop" delay={0.3}>
+          <p className="fx-built">
+            <FamysysMark size={40} delay={0.5} tone="light" />
+            <span>Powered by <b>Famysys</b></span>
+            <i aria-hidden />
+          </p>
+        </Reveal>
+
         <Reveal from="right" delay={0.4}>
           <div className="fx-brand">
             <span className="fx-mark">
@@ -44,13 +52,6 @@ export function FamysysPanel() {
           <p className="fx-sub">The trusted technology partner for digital transformation.</p>
         </Reveal>
 
-        <Reveal from="pop" delay={2.1}>
-          <p className="fx-built">
-            <FamysysMark size={40} delay={2.3} tone="light" />
-            <span>Powered by <b>Famysys</b></span>
-            <i aria-hidden />
-          </p>
-        </Reveal>
       </div>
     </motion.div>
   )

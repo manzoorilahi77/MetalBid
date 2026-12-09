@@ -19,7 +19,7 @@
 .fx-grid { position: absolute; inset: 0; background-image: radial-gradient(rgb(255 255 255 / .09) 1.6px, transparent 1.7px); background-size: 34px 34px; animation: fx-grid 24s linear infinite; }
 @keyframes fx-grid { to { background-position: 34px 34px; } }
 .fx-orb { position: absolute; width: 640px; height: 640px; right: -180px; top: -200px; border-radius: 50%; background: rgb(60 110 190 / .16); filter: blur(110px); animation: drift-a 16s ease-in-out infinite alternate; }
-.fx-content { position: relative; z-index: 2; height: 100%; padding: 70px 70px 56px; display: flex; flex-direction: column; justify-content: flex-start; }
+.fx-content { position: relative; z-index: 2; height: 100%; padding: 44px 70px 56px; display: flex; flex-direction: column; justify-content: flex-start; }
 .fx-brand { display: flex; align-items: center; justify-content: center; gap: 24px; }
 .fx-mark { position: relative; display: grid; place-items: center; width: 96px; height: 96px; }
 .fx-mark svg { position: relative; }
@@ -33,7 +33,7 @@
 .fx-sweep { display: block; width: 190px; height: 6px; margin-top: 26px; background: #2b6cff; transform-origin: left; }
 .fx-sub { max-width: 740px; margin: 34px 0 0; font: 400 48px/1.35 "Jost", sans-serif; color: #8fa6cc; }
 
-.fx-built { display: inline-flex; align-items: center; gap: 14px; margin: 44px 0 0; padding: 12px 26px 12px 16px; border-radius: 999px; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .22); font: 500 25px/1 "Jost", sans-serif; color: #8fa6cc; }
+.fx-built { display: inline-flex; align-items: center; gap: 14px; margin: 0 0 64px; align-self: flex-start; padding: 12px 26px 12px 16px; border-radius: 999px; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .22); font: 500 25px/1 "Jost", sans-serif; color: #8fa6cc; }
 .fx-built img { height: 38px; width: auto; }
 .fx-built b { font-weight: 600; color: #fff; }
 .fx-built i { width: 11px; height: 11px; border-radius: 50%; background: #2b6cff; animation: pulse-blue 1.8s ease-out infinite; }
