@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Bell, ChevronDown, Gavel, Lock, LogOut, Mail, Menu, Moon, Presentation, Search, Sun, User as UserIcon,
+  Bell, ChevronDown, Gavel, Lock, LogOut, Mail, Menu, Moon, Search, Sun, User as UserIcon,
   Wallet as WalletIcon, X, LifeBuoy, FileText, SlidersHorizontal,
 } from 'lucide-react'
 import { ROLE_HOME, ROLE_LABEL, pageMatches, topNavFrom, useStore } from '../store/store'
@@ -281,10 +281,6 @@ function TopNav() {
             <span className="num text-[11px] text-ink-faint hidden xl:inline">·&nbsp;EMD {inrCompact(wallet.emdLocked)}</span>
           </Link>
         )}
-        <a href={`${import.meta.env.BASE_URL}ppt/index.html#/deck/1`} target="_blank" rel="noopener noreferrer"
-          className="size-9 rounded-xl grid place-items-center text-ink-muted hover:bg-surface-2 hover:text-ink" aria-label="Presentation" title="Presentation">
-          <Presentation size={17} />
-        </a>
         <button onClick={toggleTheme} className="size-9 rounded-xl grid place-items-center text-ink-muted hover:bg-surface-2 hover:text-ink" aria-label="Toggle theme">
           {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
         </button>
@@ -387,6 +383,7 @@ function DefaultFooter() {
             <Link to="/help" className="block hover:text-ink">Help & FAQ</Link>
             <Link to="/disputes" className="block hover:text-ink">Raise a dispute</Link>
             <Link to="/legal" className="block hover:text-ink">Terms & privacy</Link>
+            <a href={`${import.meta.env.BASE_URL}ppt/index.html#/deck/1`} target="_blank" rel="noopener noreferrer" className="block hover:text-ink">Presentation</a>
             <a href="tel:+911800419000" className="block hover:text-ink num">1800-419-000 (toll free)</a>
           </div>
         </div>
@@ -431,6 +428,7 @@ function HomeFooter() {
             <a href="#/home/about-us" className="block hover:text-ink">About Us</a>
             <a href="#/home/how-it-works" className="block hover:text-ink">How it works</a>
             <a href="#/home/contact" className="block hover:text-ink">Contact Us</a>
+            <a href={`${import.meta.env.BASE_URL}ppt/index.html#/deck/1`} target="_blank" rel="noopener noreferrer" className="block hover:text-ink">Presentation</a>
           </div>
         </div>
         <div>
