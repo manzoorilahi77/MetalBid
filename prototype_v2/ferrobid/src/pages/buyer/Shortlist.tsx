@@ -20,6 +20,7 @@ export default function Shortlist() {
   const selections = useStore((s) => s.selections)
   const watchlist = useStore((s) => s.watchlist)
   const lots = useStore((s) => s.lots)
+  const bids = useStore((s) => s.bids)
   const catalogues = useStore((s) => s.catalogues)
   const wallets = useStore((s) => s.wallets)
   const emdExemptionRequests = useStore((s) => s.emdExemptionRequests)
@@ -144,6 +145,17 @@ export default function Shortlist() {
                       <span className="text-xs text-ink-faint font-semibold">Closed</span>
                     )}
 
+                    {cat.type === 'tender' ? (
+                      <div className="flex items-center gap-x-5 gap-y-1 text-sm flex-wrap">
+                        <span>
+                          <span className="num font-bold">{bids.filter((b) => b.catalogueId === cat.id && b.bidderId === me.id && b.type === 'tender' && b.status === 'valid').length}</span>
+                          <span className="text-ink-muted"> of {catLots.length} lots offered</span>
+                        </span>
+                        {bids.some((b) => b.catalogueId === cat.id && b.bidderId === me.id && b.type === 'tender' && b.status === 'valid')
+                          ? <Chip tone="success">Offers sealed</Chip>
+                          : ui === 'live' || ui === 'closing' ? <Chip tone="warning">Submit your offers</Chip> : <Chip tone="neutral">Opens with the tender</Chip>}
+                      </div>
+                    ) : (
                     <div className="flex items-center gap-x-5 gap-y-1 text-sm flex-wrap">
                       <span>
                         <span className="num font-bold">{summary.count}</span>
@@ -173,6 +185,7 @@ export default function Shortlist() {
                         <EmdExemptionControl catalogueId={cat.id} />
                       )}
                     </div>
+                    )}
 
                     <ChevronRight size={18} className="text-ink-faint shrink-0" />
                   </Link>
