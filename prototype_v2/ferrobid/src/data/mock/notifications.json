@@ -305,5 +305,35 @@
     "at": "2026-07-16T05:45:00.000Z",
     "read": false,
     "href": "/buyer/shortlist/cat-40"
+  },
+  {
+    "id": "ntf-closing-cat-49",
+    "userId": "u-buyer-1",
+    "kind": "lifecycle",
+    "title": "AUC-2507 closes in 5 minutes",
+    "body": "EMD is funded on all 4 of your lots — bid now before it closes.",
+    "at": "2026-07-16T06:29:00.000Z",
+    "read": false,
+    "href": "/buyer/shortlist/cat-49"
+  },
+  {
+    "id": "ntf-closing-cat-50",
+    "userId": "u-buyer-1",
+    "kind": "lifecycle",
+    "title": "AUC-2508 closes in 3 minutes",
+    "body": "EMD is funded on all 3 of your lots — bid now before it closes.",
+    "at": "2026-07-16T06:29:00.000Z",
+    "read": false,
+    "href": "/buyer/shortlist/cat-50"
+  },
+  {
+    "id": "ntf-closing-cat-51",
+    "userId": "u-buyer-1",
+    "kind": "lifecycle",
+    "title": "AUC-2509 closes in 2 minutes",
+    "body": "EMD is funded on all 3 of your lots — bid now before it closes.",
+    "at": "2026-07-16T06:29:00.000Z",
+    "read": false,
+    "href": "/buyer/shortlist/cat-51"
   }
 ]

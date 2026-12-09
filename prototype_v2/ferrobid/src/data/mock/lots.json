@@ -66054,5 +66054,475 @@
     "waivedBy": null,
     "waivedReason": null,
     "waivedAt": null
+  },
+  {
+    "id": "lot-450",
+    "lotNo": "LOT-01",
+    "catalogueId": "cat-49",
+    "sellerId": "u-seller-2",
+    "metal": "SS 304",
+    "category": "flat-products",
+    "grade": "304 Offcuts",
+    "indicativeQty": 17200,
+    "uom": "KG",
+    "yard": "Burma Mines Yard",
+    "description": "SS 304 coil-end offcuts and side trims, 0.5–3 mm, coils strapped",
+    "startRate": 138,
+    "increment": 1,
+    "reserveRate": 153,
+    "preBidEmd": 120000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": true,
+    "photos": [
+      {
+        "id": "lot-450-p0",
+        "label": "Overview",
+        "hue": 28
+      },
+      {
+        "id": "lot-450-p1",
+        "label": "Close-up",
+        "hue": 47
+      },
+      {
+        "id": "lot-450-p2",
+        "label": "Stack view",
+        "hue": 33
+      },
+      {
+        "id": "lot-450-p3",
+        "label": "Weighbridge",
+        "hue": 53
+      }
+    ],
+    "inspectionReportId": "ir-450",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T06:35:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-451",
+    "lotNo": "LOT-02",
+    "catalogueId": "cat-49",
+    "sellerId": "u-seller-2",
+    "metal": "SS 316",
+    "category": "flat-products",
+    "grade": "316 Offcuts",
+    "indicativeQty": 6600,
+    "uom": "KG",
+    "yard": "Burma Mines Yard",
+    "description": "SS 316L sheet offcuts, mixed sizes, mill finish, bundled on pallets",
+    "startRate": 194,
+    "increment": 5,
+    "reserveRate": 211,
+    "preBidEmd": 65000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-451-p0",
+        "label": "Overview",
+        "hue": 12
+      },
+      {
+        "id": "lot-451-p1",
+        "label": "Close-up",
+        "hue": 45
+      }
+    ],
+    "inspectionReportId": "ir-451",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T06:35:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-452",
+    "lotNo": "LOT-03",
+    "catalogueId": "cat-49",
+    "sellerId": "u-seller-2",
+    "metal": "SS 409",
+    "category": "scrap",
+    "grade": "409 Scrap",
+    "indicativeQty": 11300,
+    "uom": "KG",
+    "yard": "Burma Mines Yard",
+    "description": "SS 409 ferritic scrap, punchings and skeletons, baled",
+    "startRate": 73,
+    "increment": 2,
+    "reserveRate": 80,
+    "preBidEmd": 40000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-452-p0",
+        "label": "Overview",
+        "hue": 32
+      },
+      {
+        "id": "lot-452-p1",
+        "label": "Close-up",
+        "hue": 39
+      },
+      {
+        "id": "lot-452-p2",
+        "label": "Stack view",
+        "hue": 53
+      }
+    ],
+    "inspectionReportId": "ir-452",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T06:35:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-453",
+    "lotNo": "LOT-04",
+    "catalogueId": "cat-49",
+    "sellerId": "u-seller-2",
+    "metal": "SS 304",
+    "category": "melting-products",
+    "grade": "304 Turnings",
+    "indicativeQty": 17500,
+    "uom": "KG",
+    "yard": "Burma Mines Yard",
+    "description": "SS 304 turnings, compacted briquettes, oil ≤ 2 % as inspected",
+    "startRate": 86,
+    "increment": 5,
+    "reserveRate": 91,
+    "preBidEmd": 75000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": true,
+    "photos": [
+      {
+        "id": "lot-453-p0",
+        "label": "Overview",
+        "hue": 19
+      },
+      {
+        "id": "lot-453-p1",
+        "label": "Close-up",
+        "hue": 34
+      },
+      {
+        "id": "lot-453-p2",
+        "label": "Stack view",
+        "hue": 53
+      },
+      {
+        "id": "lot-453-p3",
+        "label": "Weighbridge",
+        "hue": 43
+      }
+    ],
+    "inspectionReportId": "ir-453",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T06:35:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-454",
+    "lotNo": "LOT-01",
+    "catalogueId": "cat-50",
+    "sellerId": "u-seller-1",
+    "metal": "MS",
+    "category": "scrap",
+    "grade": "HMS 1",
+    "indicativeQty": 101,
+    "uom": "MT",
+    "yard": "BSP Scrap Yard 3",
+    "description": "Heavy melting scrap — plate cuttings, structural offcuts, thickness ≥ 6 mm",
+    "startRate": 29700,
+    "increment": 150,
+    "reserveRate": 32350,
+    "preBidEmd": 150000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-454-p0",
+        "label": "Overview",
+        "hue": 34
+      },
+      {
+        "id": "lot-454-p1",
+        "label": "Close-up",
+        "hue": 24
+      }
+    ],
+    "inspectionReportId": "ir-454",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T06:33:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-455",
+    "lotNo": "LOT-02",
+    "catalogueId": "cat-50",
+    "sellerId": "u-seller-1",
+    "metal": "MS",
+    "category": "scrap",
+    "grade": "HMS 2",
+    "indicativeQty": 78,
+    "uom": "MT",
+    "yard": "BSP Scrap Yard 3",
+    "description": "Mixed heavy melting scrap incl. sheet, pipe and light structural, some rust",
+    "startRate": 24800,
+    "increment": 100,
+    "reserveRate": 25850,
+    "preBidEmd": 95000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-455-p0",
+        "label": "Overview",
+        "hue": 20
+      },
+      {
+        "id": "lot-455-p1",
+        "label": "Close-up",
+        "hue": 36
+      }
+    ],
+    "inspectionReportId": "ir-455",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T06:33:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-456",
+    "lotNo": "LOT-03",
+    "catalogueId": "cat-50",
+    "sellerId": "u-seller-1",
+    "metal": "MS",
+    "category": "melting-products",
+    "grade": "Turnings",
+    "indicativeQty": 46,
+    "uom": "MT",
+    "yard": "BSP Scrap Yard 3",
+    "description": "MS turnings and borings from machine shop, loose, oil traces present",
+    "startRate": 19600,
+    "increment": 100,
+    "reserveRate": 21550,
+    "preBidEmd": 45000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": true,
+    "photos": [
+      {
+        "id": "lot-456-p0",
+        "label": "Overview",
+        "hue": 28
+      },
+      {
+        "id": "lot-456-p1",
+        "label": "Close-up",
+        "hue": 32
+      },
+      {
+        "id": "lot-456-p2",
+        "label": "Stack view",
+        "hue": 38
+      }
+    ],
+    "inspectionReportId": "ir-456",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T06:33:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-457",
+    "lotNo": "LOT-01",
+    "catalogueId": "cat-51",
+    "sellerId": "u-seller-3",
+    "metal": "MS",
+    "category": "scrap",
+    "grade": "Rail Scrap",
+    "indicativeQty": 193,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "Released rails 52/60 kg, cut pieces 1.5–6 m, class III condemned",
+    "startRate": 31800,
+    "increment": 150,
+    "reserveRate": 34150,
+    "preBidEmd": 305000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-457-p0",
+        "label": "Overview",
+        "hue": 25
+      },
+      {
+        "id": "lot-457-p1",
+        "label": "Close-up",
+        "hue": 43
+      }
+    ],
+    "inspectionReportId": "ir-457",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T06:32:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-458",
+    "lotNo": "LOT-02",
+    "catalogueId": "cat-51",
+    "sellerId": "u-seller-3",
+    "metal": "MS",
+    "category": "assets",
+    "grade": "Wagon Bodies",
+    "indicativeQty": 124,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "Condemned BOXN wagon bodies without wheelsets, as-is at siding",
+    "startRate": 26800,
+    "increment": 150,
+    "reserveRate": 28850,
+    "preBidEmd": 165000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-458-p0",
+        "label": "Overview",
+        "hue": 18
+      },
+      {
+        "id": "lot-458-p1",
+        "label": "Close-up",
+        "hue": 25
+      }
+    ],
+    "inspectionReportId": "ir-458",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T06:32:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-459",
+    "lotNo": "LOT-03",
+    "catalogueId": "cat-51",
+    "sellerId": "u-seller-3",
+    "metal": "CI",
+    "category": "scrap",
+    "grade": "Brake Blocks",
+    "indicativeQty": 19,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "Worn cast iron brake blocks, loose in heaps, yard stack no. 14",
+    "startRate": 23200,
+    "increment": 100,
+    "reserveRate": 25700,
+    "preBidEmd": 20000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-459-p0",
+        "label": "Overview",
+        "hue": 32
+      },
+      {
+        "id": "lot-459-p1",
+        "label": "Close-up",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-459",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T06:32:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
   }
 ]

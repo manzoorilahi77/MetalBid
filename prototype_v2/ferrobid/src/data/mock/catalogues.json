@@ -7605,5 +7605,168 @@
     ],
     "termsSetId": "ts-standard",
     "description": "Tender closed — offers opened and H1 rates below are final; quantity settled on weighment."
+  },
+  {
+    "id": "cat-49",
+    "code": "AUC-2507",
+    "title": "Tata Steel Jamshedpur — SS Turnings & Coil Ends",
+    "sellerId": "u-seller-2",
+    "type": "forward",
+    "status": "live",
+    "assignedFieldExecId": null,
+    "startsAt": "2026-07-14T06:30:00.000Z",
+    "endsAt": "2026-07-16T06:35:00.000Z",
+    "emdDeadline": "2026-07-15T06:30:00.000Z",
+    "inspectionFrom": "2026-07-11T06:30:00.000Z",
+    "inspectionTo": "2026-07-15T06:30:00.000Z",
+    "inspectionHours": "10:00–16:00 IST",
+    "inspectionContact": {
+      "name": "M. Oraon",
+      "phone": "+91 82102 44561",
+      "role": "Dy. Manager, By-products"
+    },
+    "yardName": "Burma Mines Yard",
+    "yardAddress": "Burma Mines, Tata Steel Works, Jamshedpur, Jharkhand 831007",
+    "region": "Jamshedpur, JH",
+    "antiSnipeMinutes": 1,
+    "bidValidityDays": 10,
+    "lotIds": [
+      "lot-450",
+      "lot-451",
+      "lot-452",
+      "lot-453"
+    ],
+    "documents": [
+      {
+        "id": "cat-49-doc-1",
+        "name": "AUC-2507 Catalogue & Annexure.pdf",
+        "type": "pdf",
+        "size": "2.4 MB"
+      },
+      {
+        "id": "cat-49-doc-2",
+        "name": "Yard Map & Gate Directions.pdf",
+        "type": "pdf",
+        "size": "810 KB"
+      },
+      {
+        "id": "cat-49-doc-3",
+        "name": "Payment Schedule & Bank Details.xlsx",
+        "type": "xlsx",
+        "size": "96 KB"
+      },
+      {
+        "id": "cat-49-doc-4",
+        "name": "Sample Test Certificates.zip",
+        "type": "zip",
+        "size": "5.1 MB"
+      }
+    ],
+    "termsSetId": "ts-standard",
+    "description": "E-auction of SS Offcuts, Coil Ends & Turnings on as-is-where-is basis. Physical inspection completed and reports attached against each lot. Quantity indicative — final on weighment."
+  },
+  {
+    "id": "cat-50",
+    "code": "AUC-2508",
+    "title": "SAIL Bhilai — HMS & Plate Cuttings",
+    "sellerId": "u-seller-1",
+    "type": "forward",
+    "status": "live",
+    "assignedFieldExecId": null,
+    "startsAt": "2026-07-14T06:30:00.000Z",
+    "endsAt": "2026-07-16T06:33:00.000Z",
+    "emdDeadline": "2026-07-15T06:30:00.000Z",
+    "inspectionFrom": "2026-07-10T06:30:00.000Z",
+    "inspectionTo": "2026-07-14T06:30:00.000Z",
+    "inspectionHours": "10:00–16:00 IST",
+    "inspectionContact": {
+      "name": "S. K. Sahu",
+      "phone": "+91 94252 10883",
+      "role": "Yard In-charge (Inspection & Lifting)"
+    },
+    "yardName": "BSP Scrap Yard 3",
+    "yardAddress": "Gate 7, SAIL Bhilai Steel Plant, Bhilai, Chhattisgarh 490001",
+    "region": "Bhilai, CG",
+    "antiSnipeMinutes": 1,
+    "bidValidityDays": 7,
+    "lotIds": [
+      "lot-454",
+      "lot-455",
+      "lot-456"
+    ],
+    "documents": [
+      {
+        "id": "cat-50-doc-1",
+        "name": "AUC-2508 Catalogue & Annexure.pdf",
+        "type": "pdf",
+        "size": "2.4 MB"
+      },
+      {
+        "id": "cat-50-doc-2",
+        "name": "Yard Map & Gate Directions.pdf",
+        "type": "pdf",
+        "size": "810 KB"
+      },
+      {
+        "id": "cat-50-doc-3",
+        "name": "Payment Schedule & Bank Details.xlsx",
+        "type": "xlsx",
+        "size": "96 KB"
+      }
+    ],
+    "termsSetId": "ts-standard",
+    "description": "E-auction of Mixed MS Scrap, Turnings & TMT Rejects on as-is-where-is basis. Physical inspection completed and reports attached against each lot. Quantity indicative — final on weighment."
+  },
+  {
+    "id": "cat-51",
+    "code": "AUC-2509",
+    "title": "East Coast Railway — Rail Scrap & Wagon Bodies",
+    "sellerId": "u-seller-3",
+    "type": "tender",
+    "status": "live",
+    "assignedFieldExecId": null,
+    "startsAt": "2026-07-14T06:30:00.000Z",
+    "endsAt": "2026-07-16T06:32:00.000Z",
+    "emdDeadline": "2026-07-15T06:30:00.000Z",
+    "inspectionFrom": "2026-07-12T06:30:00.000Z",
+    "inspectionTo": "2026-07-15T06:30:00.000Z",
+    "inspectionHours": "10:00–16:00 IST",
+    "inspectionContact": {
+      "name": "B. Pradhan",
+      "phone": "+91 89178 30425",
+      "role": "SSE / Depot Material Superintendent"
+    },
+    "yardName": "Mancheswar Depot",
+    "yardAddress": "Carriage Repair Workshop, Mancheswar, Bhubaneswar, Odisha 751017",
+    "region": "Bhubaneswar, OD",
+    "antiSnipeMinutes": 1,
+    "bidValidityDays": 14,
+    "lotIds": [
+      "lot-457",
+      "lot-458",
+      "lot-459"
+    ],
+    "documents": [
+      {
+        "id": "cat-51-doc-1",
+        "name": "AUC-2509 Catalogue & Annexure.pdf",
+        "type": "pdf",
+        "size": "2.4 MB"
+      },
+      {
+        "id": "cat-51-doc-2",
+        "name": "Yard Map & Gate Directions.pdf",
+        "type": "pdf",
+        "size": "810 KB"
+      },
+      {
+        "id": "cat-51-doc-3",
+        "name": "Payment Schedule & Bank Details.xlsx",
+        "type": "xlsx",
+        "size": "96 KB"
+      }
+    ],
+    "termsSetId": "ts-standard",
+    "description": "E-auction of Released Rails, Wagons & OHE Copper on as-is-where-is basis. Physical inspection completed and reports attached against each lot. Quantity indicative — final on weighment."
   }
 ]

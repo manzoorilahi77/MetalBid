@@ -178,5 +178,17 @@
   {
     "buyerId": "u-buyer-9",
     "catalogueId": "cat-45"
+  },
+  {
+    "buyerId": "u-buyer-1",
+    "catalogueId": "cat-49"
+  },
+  {
+    "buyerId": "u-buyer-1",
+    "catalogueId": "cat-50"
+  },
+  {
+    "buyerId": "u-buyer-1",
+    "catalogueId": "cat-51"
   }
 ]

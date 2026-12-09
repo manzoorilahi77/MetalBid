@@ -674,5 +674,49 @@
       "lot-400",
       "lot-401"
     ]
+  },
+  {
+    "buyerId": "u-buyer-1",
+    "catalogueId": "cat-49",
+    "lotIds": [
+      "lot-450",
+      "lot-451",
+      "lot-452",
+      "lot-453"
+    ],
+    "emdFundedLotIds": [
+      "lot-450",
+      "lot-451",
+      "lot-452",
+      "lot-453"
+    ]
+  },
+  {
+    "buyerId": "u-buyer-1",
+    "catalogueId": "cat-50",
+    "lotIds": [
+      "lot-454",
+      "lot-455",
+      "lot-456"
+    ],
+    "emdFundedLotIds": [
+      "lot-454",
+      "lot-455",
+      "lot-456"
+    ]
+  },
+  {
+    "buyerId": "u-buyer-1",
+    "catalogueId": "cat-51",
+    "lotIds": [
+      "lot-457",
+      "lot-458",
+      "lot-459"
+    ],
+    "emdFundedLotIds": [
+      "lot-457",
+      "lot-458",
+      "lot-459"
+    ]
   }
 ]
