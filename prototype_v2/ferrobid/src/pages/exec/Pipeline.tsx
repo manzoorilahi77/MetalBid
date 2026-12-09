@@ -11,6 +11,7 @@ import { Page } from '../../layout/Chrome'
 import { PageHeader, Button, Chip, StatusChip, Stat, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { num } from '../../lib/format'
+import { useActionRefusal } from '../../lib/useAccess'
 import type { Lot } from '../../types'
 
 type ColKey = 'pending' | 'inspected' | 'approved' | 'live' | 'resolved' | 'attention'
@@ -37,6 +38,8 @@ export default function Pipeline() {
   const resolveFlaggedLot = useStore((s) => s.resolveFlaggedLot)
   const decideLot = useStore((s) => s.decideLot)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseDecide = useActionRefusal('decideLot')
+  const refuseResolve = useActionRefusal('resolveFlaggedLot')
 
   const draftCatalogues = catalogues.filter((c) => c.status === 'draft')
 
@@ -88,7 +91,7 @@ export default function Pipeline() {
       case 'inspected':
         return (
           <div className="flex gap-1.5">
-            <Button size="sm" variant="success" className="flex-1"
+            <Button size="sm" variant="success" className="flex-1" disabled={!!refuseDecide} title={refuseDecide ?? undefined}
               onClick={() => {
                 const res = decideLot(l.id, 'approved')
                 pushToast(res.ok
@@ -115,7 +118,7 @@ export default function Pipeline() {
         ) : null
       case 'attention':
         return l.status === 'rejected' ? null : (
-          <Button size="sm" variant="secondary" className="w-full"
+          <Button size="sm" variant="secondary" className="w-full" disabled={!!refuseResolve} title={refuseResolve ?? undefined}
             onClick={() => {
               const res = resolveFlaggedLot(l.id)
               pushToast(res.ok

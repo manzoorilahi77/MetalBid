@@ -20,6 +20,7 @@ import {
 import { useStore } from '../../store/store'
 import { fmtDateTime, inr, inrCompact, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { useActionRefusal } from '../../lib/useAccess'
 import { ReasonModal, ScopeNote, SectionTitle, useAuctionRows, type AuctionRow } from './shared'
 import type { Lot } from '../../types'
 
@@ -42,6 +43,8 @@ export default function AuctionResults() {
   const confirmAuctionResults = useStore((s) => s.confirmAuctionResults)
   const referStaLot = useStore((s) => s.referStaLot)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseConfirm = useActionRefusal('confirmAuctionResults')
+  const refuseRefer = useActionRefusal('referStaLot')
 
   const [referring, setReferring] = useState<Lot | null>(null)
 
@@ -149,7 +152,7 @@ export default function AuctionResults() {
                       {l.status === 'sta' && (referral ? (
                         <Chip tone="steel" className="whitespace-nowrap"><Send size={10} /> With Operations</Chip>
                       ) : (
-                        <Button variant="secondary" size="sm" onClick={() => setReferring(l)}>
+                        <Button variant="secondary" size="sm" disabled={!!refuseRefer} title={refuseRefer ?? undefined} onClick={() => setReferring(l)}>
                           <ArrowUpRight size={13} /> Refer to Ops
                         </Button>
                       ))}
@@ -183,7 +186,7 @@ export default function AuctionResults() {
                 <>Confirming hands the results to {r.seller?.firm ?? 'the seller'}, who then accepts or rejects each cleared price.</>
               )}
             </span>
-            <Button size="sm" disabled={openSta.length > 0} onClick={() => confirm(r)}>
+            <Button size="sm" disabled={openSta.length > 0 || !!refuseConfirm} title={refuseConfirm ?? undefined} onClick={() => confirm(r)}>
               <CheckCircle2 size={14} /> Confirm results
             </Button>
           </div>

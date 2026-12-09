@@ -31,6 +31,7 @@ import {
 import { ROLE_LABEL, useStore } from '../../store/store'
 import { fmtDateTime, inr, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { useActionRefusal } from '../../lib/useAccess'
 import { useReviewFeed } from './shared'
 import type { ActionVerdict, AuditEvent } from '../../types'
 
@@ -101,6 +102,8 @@ export default function Approvals() {
   const contentDrafts = useStore((s) => s.contentDrafts)
   const reviewAction = useStore((s) => s.reviewAction)
   const setUserStanding = useStore((s) => s.setUserStanding)
+  const refuseReview = useActionRefusal('reviewAction')
+  const refuseStanding = useActionRefusal('setUserStanding')
   const pushToast = useStore((s) => s.pushToast)
 
   const feed = useReviewFeed()
@@ -249,13 +252,13 @@ export default function Approvals() {
                     </div>
                   ) : (
                     <div className="flex gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => { setDeciding(event); setVerdict('questioned'); setNote('') }}>
+                      <Button variant="ghost" size="sm" disabled={!!refuseReview} title={refuseReview ?? undefined} onClick={() => { setDeciding(event); setVerdict('questioned'); setNote('') }}>
                         <HelpCircle size={13} /> Question
                       </Button>
-                      <Button variant="secondary" size="sm" onClick={() => { setDeciding(event); setVerdict('reversed'); setNote('') }}>
+                      <Button variant="secondary" size="sm" disabled={!!refuseReview} title={refuseReview ?? undefined} onClick={() => { setDeciding(event); setVerdict('reversed'); setNote('') }}>
                         <Undo2 size={13} /> Send back
                       </Button>
-                      <Button variant="success" size="sm" onClick={() => { setDeciding(event); setVerdict('confirmed'); setNote('') }}>
+                      <Button variant="success" size="sm" disabled={!!refuseReview} title={refuseReview ?? undefined} onClick={() => { setDeciding(event); setVerdict('confirmed'); setNote('') }}>
                         <CheckCircle2 size={13} /> Confirm
                       </Button>
                     </div>
@@ -331,7 +334,7 @@ export default function Approvals() {
               {banCandidates.slice(0, 2).map((u) => (
                 <li key={u.id} className="flex items-center gap-2 text-xs">
                   <span className="flex-1 truncate">{u.firm}</span>
-                  <Button variant="ghost" size="sm" onClick={() => propose(u.id, u.firm)}>Propose</Button>
+                  <Button variant="ghost" size="sm" disabled={!!refuseStanding} title={refuseStanding ?? undefined} onClick={() => propose(u.id, u.firm)}>Propose</Button>
                 </li>
               ))}
             </ul>
@@ -391,7 +394,7 @@ export default function Approvals() {
 
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setDeciding(null)}>Cancel</Button>
-              <Button variant={verdict === 'confirmed' ? 'success' : 'primary'} onClick={submit}>
+              <Button variant={verdict === 'confirmed' ? 'success' : 'primary'} disabled={!!refuseReview} title={refuseReview ?? undefined} onClick={submit}>
                 Record this
               </Button>
             </div>

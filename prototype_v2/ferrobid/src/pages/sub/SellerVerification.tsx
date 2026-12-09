@@ -18,7 +18,7 @@ import {
   Avatar, Button, Chip, EmptyState, Field, Input, Modal, PageHeader, Segmented, Stat, Textarea,
 } from '../../components/ui'
 import { useStore } from '../../store/store'
-import { useMasked } from '../../lib/useAccess'
+import { useActionRefusal, useMasked } from '../../lib/useAccess'
 import { fmtDate, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import type { User } from '../../types'
@@ -52,6 +52,7 @@ export default function SellerVerification() {
   const catalogues = useStore((s) => s.catalogues)
   const auditEvents = useStore((s) => s.auditEvents)
   const decideSellerKyc = useStore((s) => s.decideSellerKyc)
+  const refuseKyc = useActionRefusal('decideSellerKyc')
   const notify = useStore((s) => s.notify)
   const audit = useStore((s) => s.audit)
   const pushToast = useStore((s) => s.pushToast)
@@ -200,18 +201,18 @@ export default function SellerVerification() {
                       <Button variant="ghost" size="sm" onClick={() => openFor(u, 'docs')}>
                         <FileText size={13} /> Ask for a doc
                       </Button>
-                      <Button variant="secondary" size="sm" onClick={() => openFor(u, 'reject')}>Reject</Button>
-                      <Button variant="success" size="sm" onClick={() => approve(u)}>Verify</Button>
+                      <Button variant="secondary" size="sm" disabled={!!refuseKyc} title={refuseKyc ?? undefined} onClick={() => openFor(u, 'reject')}>Reject</Button>
+                      <Button variant="success" size="sm" disabled={!!refuseKyc} title={refuseKyc ?? undefined} onClick={() => approve(u)}>Verify</Button>
                     </div>
                   ) : tab === 'rejected' ? (
                     // The appeal. A rejection is a finding, not a ban — and it
                     // is the Operation Manager who hears the case, not the
                     // person who rejected it.
-                    <Button variant="secondary" size="sm" onClick={() => approve(u)}>
+                    <Button variant="secondary" size="sm" disabled={!!refuseKyc} title={refuseKyc ?? undefined} onClick={() => approve(u)}>
                       <ShieldCheck size={13} /> Verify on appeal
                     </Button>
                   ) : (
-                    <Button variant="ghost" size="sm" onClick={() => openFor(u, 'reject')}>
+                    <Button variant="ghost" size="sm" disabled={!!refuseKyc} title={refuseKyc ?? undefined} onClick={() => openFor(u, 'reject')}>
                       <ShieldX size={13} /> Withdraw
                     </Button>
                   )}
@@ -250,7 +251,7 @@ export default function SellerVerification() {
             </Field>
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setOpen(null)}>Cancel</Button>
-              <Button variant="danger" onClick={reject}>Reject and tell them</Button>
+              <Button variant="danger" disabled={!!refuseKyc} title={refuseKyc ?? undefined} onClick={reject}>Reject and tell them</Button>
             </div>
           </div>
         )}
@@ -306,8 +307,8 @@ export default function SellerVerification() {
               ))}
             </div>
             <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setMode('reject')}>Reject</Button>
-              <Button variant="success" onClick={() => approve(open)}>Verify</Button>
+              <Button variant="secondary" disabled={!!refuseKyc} title={refuseKyc ?? undefined} onClick={() => setMode('reject')}>Reject</Button>
+              <Button variant="success" disabled={!!refuseKyc} title={refuseKyc ?? undefined} onClick={() => approve(open)}>Verify</Button>
             </div>
           </div>
         )}

@@ -18,6 +18,7 @@ import { Button, Chip, EmptyState, PageHeader, Stat } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { useActionRefusal } from '../../lib/useAccess'
 import { listBlocks, listChanges, listSections, cmsErrorMessage } from '../../api/cmsAdmin'
 import type { AdminBlock, AdminSection, ChangeEntry } from '../../api/cmsAdmin'
 import { CMS_PAGE_KEYS } from './Blocks'
@@ -39,6 +40,7 @@ export default function CmsOverview() {
   const testimonials = useStore((s) => s.testimonials)
   const users = useStore((s) => s.users)
   const moderateTestimonial = useStore((s) => s.moderateTestimonial)
+  const refuseModerate = useActionRefusal('moderateTestimonial')
   const pushToast = useStore((s) => s.pushToast)
   const pendingTestimonials = testimonials.filter((t) => t.status === 'pending')
   const [moderating, setModerating] = useState<string | null>(null)
@@ -117,11 +119,11 @@ export default function CmsOverview() {
                     </p>
                   </div>
                   <div className="shrink-0 flex items-center gap-2">
-                    <Button size="sm" variant="secondary" disabled={moderating === t.id}
+                    <Button size="sm" variant="secondary" disabled={moderating === t.id || !!refuseModerate} title={refuseModerate ?? undefined}
                       onClick={() => decide(t.id, false)}>
                       <X size={14} /> Decline
                     </Button>
-                    <Button size="sm" disabled={moderating === t.id} loading={moderating === t.id}
+                    <Button size="sm" disabled={moderating === t.id || !!refuseModerate} loading={moderating === t.id} title={refuseModerate ?? undefined}
                       onClick={() => decide(t.id, true)}>
                       <Check size={14} /> Approve
                     </Button>

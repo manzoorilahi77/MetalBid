@@ -32,6 +32,7 @@ import { clearedValue, commissionFor, reserveValue } from '../../lib/money'
 import {
   Ageing, MoneyStat, QueueStrip, ScopeNote, SectionTitle, useBooks, useStatementCandidates, type CommissionRow,
 } from '../shared/finance'
+import { useActionRefusal } from '../../lib/useAccess'
 
 type Tab = 'confirm' | 'outstanding' | 'undecided' | 'confirmed'
 
@@ -43,6 +44,8 @@ function ConfirmModal({ row, onClose }: { row: CommissionRow | null; onClose: ()
   const query = useStore((s) => s.queryCommissionSettlement)
   const issueInvoice = useStore((s) => s.issueInvoice)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseConfirm = useActionRefusal('confirmCommissionSettlement')
+  const refuseQuery = useActionRefusal('queryCommissionSettlement')
 
   const [picked, setPicked] = useState<string | null>(null)
   const [querying, setQuerying] = useState(false)
@@ -99,7 +102,7 @@ function ConfirmModal({ row, onClose }: { row: CommissionRow | null; onClose: ()
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setQuerying(false)}>Back</Button>
-            <Button variant="steel" disabled={note.trim().length < 4} onClick={doQuery}>Send the query</Button>
+            <Button variant="steel" disabled={note.trim().length < 4 || !!refuseQuery} title={refuseQuery ?? undefined} onClick={doQuery}>Send the query</Button>
           </div>
         </div>
       ) : (
@@ -204,8 +207,8 @@ function ConfirmModal({ row, onClose }: { row: CommissionRow | null; onClose: ()
 
           <div className="flex flex-wrap justify-end gap-2 pt-1">
             <Button variant="ghost" onClick={close}>Cancel</Button>
-            <Button variant="secondary" onClick={() => setQuerying(true)}><HelpCircle size={15} /> Query</Button>
-            <Button variant="success" disabled={(!isEmd && !picked) || emdShort} onClick={doConfirm}>
+            <Button variant="secondary" disabled={!!refuseQuery} title={refuseQuery ?? undefined} onClick={() => setQuerying(true)}><HelpCircle size={15} /> Query</Button>
+            <Button variant="success" disabled={(!isEmd && !picked) || emdShort || !!refuseConfirm} title={refuseConfirm ?? undefined} onClick={doConfirm}>
               <Check size={15} /> Confirm {inr(settlement.amount)}
             </Button>
           </div>
@@ -223,6 +226,11 @@ export default function Commission() {
   const pushToast = useStore((s) => s.pushToast)
   const notify = useStore((s) => s.notify)
   const audit = useStore((s) => s.audit)
+  const refuseConfirm = useActionRefusal('confirmCommissionSettlement')
+  const refuseQuery = useActionRefusal('queryCommissionSettlement')
+  /* The dialog both confirms and queries, so it only stays shut when neither
+     is open to this person. */
+  const refuseOpen = refuseConfirm && refuseQuery ? refuseConfirm : null
 
   const [tab, setTab] = useState<Tab>('confirm')
   const [q, setQ] = useState('')
@@ -356,7 +364,7 @@ export default function Commission() {
                   <Button size="sm" variant="secondary" onClick={() => chase(r)}><BellRing size={13} /> Chase the seller</Button>
                 )}
                 {(r.awaitingConfirmation || r.queried) && (
-                  <Button size="sm" onClick={() => setOpen(r)}>Confirm against the bank <ArrowRight size={13} /></Button>
+                  <Button size="sm" disabled={!!refuseOpen} title={refuseOpen ?? undefined} onClick={() => setOpen(r)}>Confirm against the bank <ArrowRight size={13} /></Button>
                 )}
                 {r.undecided.length > 0 && !r.settlement && (
                   <span className="text-[12px] text-ink-faint">Nothing for Finance until the seller decides</span>

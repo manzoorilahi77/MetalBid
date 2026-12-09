@@ -6,6 +6,7 @@ import { Page } from '../../layout/Chrome'
 import { Button, Chip, EmptyState, Field, Input, PhotoThumb, Segmented, Textarea, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { num } from '../../lib/format'
+import { useActionRefusal } from '../../lib/useAccess'
 import type { InspectionReport } from '../../types'
 
 const CHECK_ITEMS = [
@@ -24,6 +25,7 @@ export default function InspectLot() {
   const reports = useStore((s) => s.inspectionReports)
   const submitInspection = useStore((s) => s.submitInspection)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseInspect = useActionRefusal('submitInspection')
 
   const lot = lots.find((l) => l.id === lotId)
   const [measured, setMeasured] = useState(lot ? String(lot.indicativeQty) : '')
@@ -177,14 +179,14 @@ export default function InspectLot() {
       {/* sticky action bar */}
       <div className="fixed bottom-0 inset-x-0 z-40 border-t border-line bg-surface/95 backdrop-blur">
         <div className="max-w-xl mx-auto px-4 py-3 grid grid-cols-3 gap-2">
-          <Button variant="success" size="lg" disabled={!canVerify} onClick={() => submit('verified')}>
+          <Button variant="success" size="lg" disabled={!canVerify || !!refuseInspect} title={refuseInspect ?? undefined} onClick={() => submit('verified')}>
             <Check size={17} /> Verify
           </Button>
-          <Button variant="secondary" size="lg" disabled={!canFlag} onClick={() => submit('flagged')}
+          <Button variant="secondary" size="lg" disabled={!canFlag || !!refuseInspect} title={refuseInspect ?? undefined} onClick={() => submit('flagged')}
             className="text-warning border-warning/40 hover:bg-warning-soft">
             <Flag size={16} /> Flag
           </Button>
-          <Button variant="secondary" size="lg" disabled={!canFlag} onClick={() => submit('rejected')}
+          <Button variant="secondary" size="lg" disabled={!canFlag || !!refuseInspect} title={refuseInspect ?? undefined} onClick={() => submit('rejected')}
             className="text-danger border-danger/40 hover:bg-danger-soft">
             <X size={17} /> Reject
           </Button>

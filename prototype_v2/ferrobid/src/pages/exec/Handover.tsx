@@ -15,7 +15,7 @@ import { FileCheck2, BadgeCheck, PackageCheck } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import { PageHeader, Button, Chip, Avatar, EmptyState, Modal, Field, Textarea } from '../../components/ui'
 import { useStore } from '../../store/store'
-import { useMasked } from '../../lib/useAccess'
+import { useActionRefusal, useMasked } from '../../lib/useAccess'
 import { inr, num, fmtDate, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { useCmsPage } from '../../api/useCmsPage'
@@ -33,6 +33,8 @@ export default function Handover() {
   const confirmHandover = useStore((s) => s.confirmHandover)
   const decideSellerKyc = useStore((s) => s.decideSellerKyc)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseHandover = useActionRefusal('confirmHandover')
+  const refuseKyc = useActionRefusal('decideSellerKyc')
 
   const [handled, setHandled] = useState<string[]>([])
   const done = (key: string) => handled.includes(key)
@@ -127,7 +129,7 @@ export default function Handover() {
                       </Button>
                     )
                   ) : (
-                    <Button size="sm" variant="success" onClick={() => { setClosing(d); setNote('') }}>
+                    <Button size="sm" variant="success" disabled={!!refuseHandover} title={refuseHandover ?? undefined} onClick={() => { setClosing(d); setNote('') }}>
                       <PackageCheck size={14} /> Confirm handover
                     </Button>
                   )}
@@ -162,7 +164,7 @@ export default function Handover() {
                   </div>
                   <Chip tone="warning">KYC pending</Chip>
                   <div className="flex gap-2">
-                    <Button size="sm" variant="success"
+                    <Button size="sm" variant="success" disabled={!!refuseKyc} title={refuseKyc ?? undefined}
                       onClick={() => {
                         const res = decideSellerKyc(u.id, true)
                         pushToast(res.ok
@@ -172,7 +174,7 @@ export default function Handover() {
                       }}>
                       Approve
                     </Button>
-                    <Button size="sm" variant="ghost" className="text-danger hover:text-danger"
+                    <Button size="sm" variant="ghost" className="text-danger hover:text-danger" disabled={!!refuseKyc} title={refuseKyc ?? undefined}
                       onClick={() => { setRejecting(u.id); setKycReason('') }}>
                       Reject
                     </Button>
@@ -241,7 +243,7 @@ export default function Handover() {
             </Field>
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => { setClosing(null); setNote('') }}>Cancel</Button>
-              <Button variant="success" onClick={closeHandover}><PackageCheck size={15} /> Confirm handover</Button>
+              <Button variant="success" disabled={!!refuseHandover} title={refuseHandover ?? undefined} onClick={closeHandover}><PackageCheck size={15} /> Confirm handover</Button>
             </div>
           </div>
         )}
@@ -260,7 +262,7 @@ export default function Handover() {
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => { setRejecting(null); setKycReason('') }}>Cancel</Button>
-            <Button variant="danger" disabled={kycReason.trim().length < 4}
+            <Button variant="danger" disabled={kycReason.trim().length < 4 || !!refuseKyc} title={refuseKyc ?? undefined}
               onClick={() => {
                 if (!rejecting) return
                 const res = decideSellerKyc(rejecting, false, kycReason.trim())

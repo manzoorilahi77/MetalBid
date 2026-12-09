@@ -22,12 +22,12 @@ export function Button({
   variant = 'primary', size = 'md', loading, className, children, disabled, ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; size?: BtnSize; loading?: boolean }) {
   const v: Record<BtnVariant, string> = {
-    primary: 'bg-ember text-white hover:bg-ember-strong border border-transparent',
-    secondary: 'bg-surface text-ink border border-line-strong hover:border-ink/40 hover:bg-surface-2',
-    ghost: 'bg-transparent text-ink-muted hover:text-ink hover:bg-surface-2 border border-transparent',
-    danger: 'bg-danger text-white hover:opacity-90 border border-transparent',
-    success: 'bg-success text-white hover:opacity-90 border border-transparent',
-    steel: 'bg-steel text-white hover:bg-steel-strong border border-transparent',
+    primary: 'bg-ember text-white enabled:hover:bg-ember-strong border border-transparent',
+    secondary: 'bg-surface text-ink border border-line-strong enabled:hover:border-ink/40 enabled:hover:bg-surface-2',
+    ghost: 'bg-transparent text-ink-muted enabled:hover:text-ink enabled:hover:bg-surface-2 border border-transparent',
+    danger: 'bg-danger text-white enabled:hover:opacity-90 border border-transparent',
+    success: 'bg-success text-white enabled:hover:opacity-90 border border-transparent',
+    steel: 'bg-steel text-white enabled:hover:bg-steel-strong border border-transparent',
   }
   const s: Record<BtnSize, string> = {
     sm: 'h-8 px-3 text-[13px] rounded-lg gap-1.5',
@@ -38,7 +38,9 @@ export function Button({
     <button
       className={cx('inline-flex items-center justify-center font-semibold transition-colors select-none whitespace-nowrap',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember',
-        'disabled:opacity-45 disabled:pointer-events-none', v[variant], s[size], className)}
+        /* Not pointer-events-none: a disabled button still shows its title, which
+           is where a refused action explains itself. */
+        'disabled:opacity-45 disabled:cursor-not-allowed', v[variant], s[size], className)}
       disabled={disabled || loading}
       {...rest}
     >

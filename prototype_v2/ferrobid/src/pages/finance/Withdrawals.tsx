@@ -23,7 +23,7 @@ import { Avatar, Button, Chip, EmptyState, Field, Input, Modal, PageHeader, Text
 import { useStore, WEEKDAY_LABELS } from '../../store/store'
 import { inr, num, fmtDateTime, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
-import { useApprovalLimit } from '../../lib/useAccess'
+import { useActionRefusal, useApprovalLimit } from '../../lib/useAccess'
 import { Ageing, MoneyStat, QueueStrip, ScopeNote, SectionTitle, useFinanceScope } from '../shared/finance'
 import type { WithdrawalRequest } from '../../types'
 
@@ -62,6 +62,9 @@ export default function Withdrawals() {
 
   const { can } = useFinanceScope()
   const reviewLimit = useApprovalLimit('withdrawal')
+  const refuseApprove = useActionRefusal('approveWithdrawal')
+  const refuseProcess = useActionRefusal('processWithdrawal')
+  const refuseFail = useActionRefusal('failWithdrawal')
   const win = useWindowState()
   const [tab, setTab] = useState<Tab>('review')
   const [q, setQ] = useState('')
@@ -222,19 +225,19 @@ export default function Withdrawals() {
                 <div className="flex items-center gap-2 shrink-0">
                   {r.status === 'requested' && (
                     <>
-                      <Button size="sm" variant="secondary" onClick={() => setFailing(r)}><X size={13} /> Reverse</Button>
-                      <Button size="sm" disabled={accountUnverified || r.amount > reviewLimit} title={r.amount > reviewLimit ? 'Above your withdrawal approval limit' : undefined} onClick={() => doReview(r)}>
+                      <Button size="sm" variant="secondary" disabled={!!refuseFail} title={refuseFail ?? undefined} onClick={() => setFailing(r)}><X size={13} /> Reverse</Button>
+                      <Button size="sm" disabled={accountUnverified || r.amount > reviewLimit || !!refuseApprove} title={refuseApprove ?? (r.amount > reviewLimit ? 'Above your withdrawal approval limit' : undefined)} onClick={() => doReview(r)}>
                         Review <ArrowRight size={13} />
                       </Button>
                     </>
                   )}
                   {r.status === 'under_review' && (
                     <>
-                      <Button size="sm" variant="secondary" onClick={() => setFailing(r)}><X size={13} /> Reverse</Button>
-                      <Button size="sm" variant="success" disabled={!canProcess} onClick={() => doProcess(r)}
-                        title={blockedBySameUser
+                      <Button size="sm" variant="secondary" disabled={!!refuseFail} title={refuseFail ?? undefined} onClick={() => setFailing(r)}><X size={13} /> Reverse</Button>
+                      <Button size="sm" variant="success" disabled={!canProcess || !!refuseProcess} onClick={() => doProcess(r)}
+                        title={refuseProcess ?? (blockedBySameUser
                           ? `You reviewed this. Above ${inr(cfg.withdrawalSecondSignatureFrom)} it must be released by a different Finance user.`
-                          : accountUnverified ? 'The destination account has not been verified yet.' : undefined}>
+                          : accountUnverified ? 'The destination account has not been verified yet.' : undefined)}>
                         <Check size={13} /> Release {inr(r.amount)}
                       </Button>
                     </>
@@ -280,7 +283,7 @@ export default function Withdrawals() {
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => { setFailing(null); setReason('') }}>Cancel</Button>
-            <Button variant="danger" disabled={reason.trim().length < 4} onClick={doFail}>Reverse to wallet</Button>
+            <Button variant="danger" disabled={reason.trim().length < 4 || !!refuseFail} title={refuseFail ?? undefined} onClick={doFail}>Reverse to wallet</Button>
           </div>
         </div>
       </Modal>

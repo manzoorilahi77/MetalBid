@@ -15,7 +15,7 @@ import { Ban, ShieldOff, Signature } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import { Avatar, Button, Chip, EmptyState, Field, Modal, PageHeader, Stat, Textarea } from '../../components/ui'
 import { useStore } from '../../store/store'
-import { useMasked } from '../../lib/useAccess'
+import { useActionRefusal, useMasked } from '../../lib/useAccess'
 import { fmtDate, inr, inrCompact, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import type { User } from '../../types'
@@ -28,6 +28,8 @@ export default function Blacklist() {
   const ceoApprovals = useStore((s) => s.ceoApprovals)
   const setUserStanding = useStore((s) => s.setUserStanding)
   const setAccountStatus = useStore((s) => s.setAccountStatus)
+  const refuseStanding = useActionRefusal('setUserStanding')
+  const refuseAdmin = useActionRefusal('administerAccounts')
   const requestCeoSignoff = useStore((s) => s.requestCeoSignoff)
   const pushToast = useStore((s) => s.pushToast)
 
@@ -89,7 +91,7 @@ export default function Blacklist() {
                   )}
                 </div>
                 <div className="flex flex-col gap-2 min-w-52">
-                  <Button variant="secondary" size="sm"
+                  <Button variant="secondary" size="sm" disabled={!!refuseStanding} title={refuseStanding ?? undefined}
                     onClick={() => { setUserStanding(u.id, 'watchlist'); pushToast({ kind: 'info', title: 'Restored to watchlist', body: u.firm }) }}>
                     Restore to watchlist
                   </Button>
@@ -104,7 +106,7 @@ export default function Blacklist() {
                     }
                     if (req.status === 'approved') {
                       return (
-                        <Button variant="danger" size="sm"
+                        <Button variant="danger" size="sm" disabled={!!refuseAdmin} title={refuseAdmin ?? undefined}
                           onClick={() => {
                             const r = setAccountStatus(u.id, 'banned', req.reason)
                             pushToast(r.ok
@@ -139,11 +141,11 @@ export default function Blacklist() {
               <div className="font-semibold">{u.firm} <Chip tone="warning" className="ml-1.5">Watchlist</Chip></div>
               <div className="text-xs text-ink-muted">{u.name} · {u.city} · member since {fmtDate(u.joinedAt)}</div>
             </div>
-            <Button variant="secondary" size="sm"
+            <Button variant="secondary" size="sm" disabled={!!refuseStanding} title={refuseStanding ?? undefined}
               onClick={() => { setUserStanding(u.id, 'good'); pushToast({ kind: 'success', title: 'Cleared to good standing', body: u.firm }) }}>
               Clear to good standing
             </Button>
-            <Button variant="danger" size="sm" onClick={() => { setEscalate(u); setReason('') }}>
+            <Button variant="danger" size="sm" disabled={!!refuseStanding} title={refuseStanding ?? undefined} onClick={() => { setEscalate(u); setReason('') }}>
               Escalate to defaulter
             </Button>
           </div>
@@ -168,7 +170,7 @@ export default function Blacklist() {
                   </div>
                   <div className="text-xs text-ink-muted">{u.blacklistReason ?? 'Permanent ban'} · GSTIN <span className="num">{mask.gstin(u.gstin, u.id)}</span></div>
                 </div>
-                <Button variant="ghost" size="sm"
+                <Button variant="ghost" size="sm" disabled={!!refuseAdmin} title={refuseAdmin ?? undefined}
                   onClick={() => {
                     const r = setAccountStatus(u.id, 'suspended', 'Ban lifted — account suspended pending review')
                     pushToast(r.ok ? { kind: 'info', title: 'Ban lifted to suspended', body: u.firm } : { kind: 'danger', title: 'Not changed', body: r.error })
@@ -203,7 +205,7 @@ export default function Blacklist() {
         </Field>
         <div className="flex justify-end gap-2 mt-5">
           <Button variant="ghost" onClick={() => setEscalate(null)}>Cancel</Button>
-          <Button variant="danger" disabled={!reason.trim()}
+          <Button variant="danger" disabled={!reason.trim() || !!refuseStanding} title={refuseStanding ?? undefined}
             onClick={() => {
               setUserStanding(escalate!.id, 'defaulter', reason.trim())
               pushToast({ kind: 'danger', title: 'Moved to defaulters', body: escalate!.firm })

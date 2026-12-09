@@ -5,6 +5,7 @@ import { Page } from '../../layout/Chrome'
 import { PageHeader, Button, Chip, Stat, ProgressBar, EmptyState, Modal, Field, Input, LockChip } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { inr, inrCompact, num } from '../../lib/format'
+import { useActionRefusal } from '../../lib/useAccess'
 import type { DeliveryOrder, AuctionStatusStage } from '../../types'
 
 const STAGE_LABEL: Record<AuctionStatusStage, string> = {
@@ -37,6 +38,10 @@ export default function Settlement() {
   const issueDemandDraft = useStore((s) => s.issueDemandDraft)
   const audit = useStore((s) => s.audit)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseReturn = useActionRefusal('returnRefusedLotToPipeline')
+  const refuseApproveSta = useActionRefusal('approveStaSale')
+  const refuseMarkUnsold = useActionRefusal('markStaUnsold')
+  const refuseIssueDd = useActionRefusal('issueDemandDraft')
 
   const canIssueDd = role === 'sub_admin' || role === 'exec_manager'
   const [ddTarget, setDdTarget] = useState<DeliveryOrder | null>(null)
@@ -132,8 +137,8 @@ export default function Settlement() {
                 </div>
                 <Chip tone="danger"><span className="num">−{shortfall.toFixed(1)}%</span> vs reserve</Chip>
                 <div className="flex gap-2 ml-auto">
-                  <Button size="sm" variant="success" onClick={() => approveSale(l.id)}>Approve sale (accept H1)</Button>
-                  <Button size="sm" variant="ghost" className="text-danger hover:text-danger" onClick={() => markUnsold(l.id)}>Mark unsold</Button>
+                  <Button size="sm" variant="success" disabled={!!refuseApproveSta} title={refuseApproveSta ?? undefined} onClick={() => approveSale(l.id)}>Approve sale (accept H1)</Button>
+                  <Button size="sm" variant="ghost" className="text-danger hover:text-danger" disabled={!!refuseMarkUnsold} title={refuseMarkUnsold ?? undefined} onClick={() => markUnsold(l.id)}>Mark unsold</Button>
                 </div>
               </div>
             )
@@ -171,7 +176,7 @@ export default function Settlement() {
                   <div className="num font-semibold text-ink-muted">{inr(l.reserveRate)}/{l.uom}</div>
                 </div>
                 <div className="flex gap-2 ml-auto">
-                  <Button size="sm" variant="secondary" onClick={() => returnToPipeline(l.id)}>Return for re-auction</Button>
+                  <Button size="sm" variant="secondary" disabled={!!refuseReturn} title={refuseReturn ?? undefined} onClick={() => returnToPipeline(l.id)}>Return for re-auction</Button>
                 </div>
                 <p className="w-full text-[12px] text-ink-muted border-t border-line pt-2.5">
                   No commission is charged on a refused price. The buyer bid in good faith — whoever speaks to them should
@@ -227,7 +232,7 @@ export default function Settlement() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       {d.stage === 'payment_pending' ? (
-                        <Button size="sm" variant="secondary" disabled={!canIssueDd} onClick={() => openDdModal(d)}>
+                        <Button size="sm" variant="secondary" disabled={!canIssueDd || !!refuseIssueDd} title={refuseIssueDd ?? undefined} onClick={() => openDdModal(d)}>
                           <Landmark size={14} /> Issue Demand Draft
                         </Button>
                       ) : d.stage === 'dd_issued' || d.stage === 'lifting_scheduled' ? (
@@ -272,7 +277,7 @@ export default function Settlement() {
             </Field>
             <div className="flex gap-2">
               <Button variant="secondary" className="flex-1" onClick={() => setDdTarget(null)}>Cancel</Button>
-              <Button className="flex-1" disabled={!ddNumber.trim() || !issuingBank.trim() || amount <= 0}
+              <Button className="flex-1" disabled={!ddNumber.trim() || !issuingBank.trim() || amount <= 0 || !!refuseIssueDd} title={refuseIssueDd ?? undefined}
                 onClick={() => {
                   issueDemandDraft(ddTarget.id, { ddNumber: ddNumber.trim(), issuingBank: issuingBank.trim(), amount })
                   pushToast({ kind: 'success', title: `${ddTarget.id.toUpperCase()} — DD recorded`, body: 'Delivery order issued; buyer can now schedule lifting.' })

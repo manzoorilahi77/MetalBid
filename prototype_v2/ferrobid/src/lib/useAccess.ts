@@ -8,6 +8,8 @@ import { useMemo } from 'react'
 import { useStore } from '../store/store'
 import { effectivePermissions, effectiveSettings, isoDay, limitAmount, maskTail, pagesForAccess } from './access'
 import type { AccessLimitKind } from '../types'
+import { checkAuth, type AuthCheckKey } from '../application/authorization'
+import { LOT_WRITER_RULES, checkLotWriterRole, type LotWriterKey } from '../application/lotTransitions'
 
 export function useMyPermissions(): Set<string> {
   const policy = useStore((s) => s.accessPolicy)
@@ -80,4 +82,20 @@ export function useMasked() {
       full || (ownerId && ownerId === meId) ? (value ?? '') : maskTail(value)
     return { full, phone: show, gstin: show }
   }, [full, meId])
+}
+
+/** Why the signed-in person may not take this store action right now — the
+ *  store's own check (role rule, their access, after-hours), run at render so
+ *  a button can be disabled with the reason as its tooltip. Null when allowed.
+ *  Re-evaluated when the policy, the person or the minute changes. */
+export function useActionRefusal(key: AuthCheckKey | LotWriterKey): string | null {
+  const role = useStore((s) => s.role)
+  const policy = useStore((s) => s.accessPolicy)
+  const userId = useStore((s) => s.currentUser?.id)
+  const minute = useStore((s) => Math.floor(s.now / 60_000))
+  return useMemo(
+    () => (key in LOT_WRITER_RULES ? checkLotWriterRole(key as LotWriterKey, role) : checkAuth(key as AuthCheckKey, role)),
+    /* policy, userId and minute are read by the store's resolver inside the check */
+    [key, role, policy, userId, minute],
+  )
 }

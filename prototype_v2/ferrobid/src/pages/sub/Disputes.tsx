@@ -21,6 +21,7 @@ import {
 import { useStore } from '../../store/store'
 import { fmtDateTime, inr, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { useActionRefusal } from '../../lib/useAccess'
 import type { Dispute, DisputeOutcome } from '../../types'
 
 type Tab = 'open' | 'mine' | 'resolved'
@@ -49,6 +50,8 @@ export default function SubDisputes() {
   const replyToDispute = useStore((s) => s.replyToDispute)
   const resolveDispute = useStore((s) => s.resolveDispute)
   const assignDispute = useStore((s) => s.assignDispute)
+  const refuseReply = useActionRefusal('replyToDispute')
+  const refuseClose = useActionRefusal('closeDispute')
   const pushToast = useStore((s) => s.pushToast)
 
   const [tab, setTab] = useState<Tab>('open')
@@ -277,7 +280,7 @@ export default function SubDisputes() {
                     </Field>
                     <div className="flex justify-end gap-2">
                       <Button variant="ghost" onClick={() => setClosing(false)}>Back to the thread</Button>
-                      <Button variant="success" onClick={close}>
+                      <Button variant="success" disabled={!!refuseClose} title={refuseClose ?? undefined} onClick={close}>
                         {outcome === 'refund_due' ? 'Decide and raise the refund' : 'Resolve and close'}
                       </Button>
                     </div>
@@ -293,8 +296,8 @@ export default function SubDisputes() {
                       />
                     </Field>
                     <div className="flex flex-wrap justify-end gap-2">
-                      <Button variant="secondary" onClick={() => setClosing(true)}>Resolve this ticket</Button>
-                      <Button onClick={send}><Send size={14} /> Send reply</Button>
+                      <Button variant="secondary" disabled={!!refuseClose} title={refuseClose ?? undefined} onClick={() => setClosing(true)}>Resolve this ticket</Button>
+                      <Button disabled={!!refuseReply} title={refuseReply ?? undefined} onClick={send}><Send size={14} /> Send reply</Button>
                     </div>
                   </div>
                 )}

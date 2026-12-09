@@ -28,6 +28,7 @@ import { useStore } from '../../store/store'
 import { inr, inrCompact, num, fmtDateTime, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { daysOverdue, doOutstanding } from '../../lib/money'
+import { useActionRefusal } from '../../lib/useAccess'
 import { MoneyReasonModal, MoneyStat, QueueStrip, ScopeNote, SectionTitle, ThresholdNote } from '../shared/finance'
 
 type Tab = 'held' | 'forfeitable' | 'decided'
@@ -58,6 +59,7 @@ export default function EmdLedger() {
   const raiseForfeiture = useStore((s) => s.raiseEmdForfeiture)
   const waiveForfeiture = useStore((s) => s.waiveEmdForfeiture)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseForfeit = useActionRefusal('forfeitEmd')
 
   const [tab, setTab] = useState<Tab>('held')
   const [q, setQ] = useState('')
@@ -257,7 +259,7 @@ export default function EmdLedger() {
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <Link to="/finance/payments" className="text-[12px] font-bold text-ember hover:underline">Chase instead</Link>
-                      <Button size="sm" variant="danger" disabled={!!r.existing}
+                      <Button size="sm" variant="danger" disabled={!!r.existing || !!refuseForfeit} title={refuseForfeit ?? undefined}
                         onClick={() => setForfeit({
                           lotId: r.d.lotId, buyerId: r.d.buyerId,
                           lotNo: r.lot?.lotNo ?? r.d.lotId, amount: r.emdAtRisk,

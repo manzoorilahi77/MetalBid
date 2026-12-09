@@ -20,6 +20,7 @@ import {
 import { useStore } from '../../store/store'
 import { fmtDateTime, fmtTime, inr, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { useActionRefusal } from '../../lib/useAccess'
 import { ReasonModal, ScopeNote, SectionTitle } from './shared'
 import type { Bid, BidType, BidVoidRequest } from '../../types'
 
@@ -39,6 +40,9 @@ export default function AuctionBidMonitor() {
   const requestBidVoid = useStore((s) => s.requestBidVoid)
   const dismissBidFlag = useStore((s) => s.dismissBidFlag)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseFlag = useActionRefusal('flagBid')
+  const refuseVoid = useActionRefusal('requestBidVoid')
+  const refuseDismiss = useActionRefusal('dismissBidFlag')
 
   const [catFilter, setCatFilter] = useState('all')
   const [hotOnly, setHotOnly] = useState(false)
@@ -118,10 +122,10 @@ export default function AuctionBidMonitor() {
             <span className="text-[13px] text-ink-muted mr-auto">
               Dismissing leaves the bid standing and the flag on record. Escalating asks the Super Admin to void it.
             </span>
-            <Button variant="ghost" size="sm" onClick={() => setDismissing(r)}>
+            <Button variant="ghost" size="sm" disabled={!!refuseDismiss} title={refuseDismiss ?? undefined} onClick={() => setDismissing(r)}>
               <X size={14} /> Dismiss — bidding was legitimate
             </Button>
-            <Button variant="danger" size="sm" onClick={() => setEscalating(r)}>
+            <Button variant="danger" size="sm" disabled={!!refuseVoid} title={refuseVoid ?? undefined} onClick={() => setEscalating(r)}>
               <ShieldAlert size={14} /> Request a void
             </Button>
           </div>
@@ -248,7 +252,7 @@ export default function AuctionBidMonitor() {
                       <td className="px-5 py-2.5 text-right">
                         {isFlagged
                           ? <Chip tone="warning"><Flag size={11} /> On the record</Chip>
-                          : <Button variant="ghost" size="sm" onClick={() => setFlagging(b)}><Flag size={13} /> Flag</Button>}
+                          : <Button variant="ghost" size="sm" disabled={!!refuseFlag} title={refuseFlag ?? undefined} onClick={() => setFlagging(b)}><Flag size={13} /> Flag</Button>}
                       </td>
                     </tr>
                   )

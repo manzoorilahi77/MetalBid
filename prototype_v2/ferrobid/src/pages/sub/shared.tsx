@@ -32,6 +32,7 @@ import { Avatar, Button, Chip, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { inr, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { useActionRefusal } from '../../lib/useAccess'
 import type {
   ActionReview, AuditEvent, BankAccount, BidVoidRequest, Catalogue, CommissionSettlement,
   DepositClaim, Dispute, EmdExemptionRequest, Lot, PasswordReset, User, WithdrawalRequest,
@@ -401,6 +402,7 @@ export function SlaChip({ item }: { item: WorkItem }) {
 export function ClaimControl({ item, compact }: { item: WorkItem; compact?: boolean }) {
   const me = useStore((s) => s.currentUser)
   const claimWorkItem = useStore((s) => s.claimWorkItem)
+  const refuseClaim = useActionRefusal('claimWorkItem')
   const releaseWorkItem = useStore((s) => s.releaseWorkItem)
   const pushToast = useStore((s) => s.pushToast)
   const now = useNow()
@@ -427,6 +429,8 @@ export function ClaimControl({ item, compact }: { item: WorkItem; compact?: bool
     <Button
       variant="ghost"
       size="sm"
+      disabled={!!refuseClaim}
+      title={refuseClaim ?? undefined}
       onClick={() => {
         const r = claimWorkItem(item.id)
         if (!r.ok) pushToast({ kind: 'warning', title: 'Not claimed', body: r.error })

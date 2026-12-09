@@ -20,6 +20,7 @@ import {
 import { useStore } from '../../store/store'
 import { num, fmtDate, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { useActionRefusal } from '../../lib/useAccess'
 import type { Lot } from '../../types'
 
 /** Yard → seller firm (pipeline lots carry no sellerId — derive from the yard). */
@@ -72,6 +73,8 @@ export default function LotApproval() {
   const decideLot = useStore((s) => s.decideLot)
   const waiveInspection = useStore((s) => s.waiveInspection)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseDecide = useActionRefusal('decideLot')
+  const refuseWaive = useActionRefusal('waiveInspection')
 
   const [tab, setTab] = useState<Tab>('inspected')
   const [target, setTarget] = useState<{ lot: Lot; outcome: Outcome } | null>(null)
@@ -198,7 +201,7 @@ export default function LotApproval() {
                         <span className="num">{h.rejected}</span> rejected · <span className="num">{h.bypassed}</span> previously bypassed
                       </div>
                     </div>
-                    <Button size="sm" variant="secondary" onClick={() => { setTarget({ lot: l, outcome: 'bypass' }); setReason('') }}>
+                    <Button size="sm" variant="secondary" disabled={!!refuseWaive} title={refuseWaive ?? undefined} onClick={() => { setTarget({ lot: l, outcome: 'bypass' }); setReason('') }}>
                       <ShieldOff size={14} /> Bypass inspection
                     </Button>
                   </div>
@@ -337,11 +340,11 @@ export default function LotApproval() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-line">
-                <Button variant="success" onClick={() => approve(l)}>Approve</Button>
-                <Button variant="secondary" onClick={() => { setTarget({ lot: l, outcome: 'flagged' }); setReason('') }}>
+                <Button variant="success" disabled={!!refuseDecide} title={refuseDecide ?? undefined} onClick={() => approve(l)}>Approve</Button>
+                <Button variant="secondary" disabled={!!refuseDecide} title={refuseDecide ?? undefined} onClick={() => { setTarget({ lot: l, outcome: 'flagged' }); setReason('') }}>
                   Send back for re-inspection
                 </Button>
-                <Button variant="ghost" className="text-danger hover:text-danger"
+                <Button variant="ghost" className="text-danger hover:text-danger" disabled={!!refuseDecide} title={refuseDecide ?? undefined}
                   onClick={() => { setTarget({ lot: l, outcome: 'rejected' }); setReason('') }}>
                   Reject
                 </Button>
@@ -385,7 +388,8 @@ export default function LotApproval() {
               <Button variant="ghost" onClick={close}>Cancel</Button>
               <Button
                 variant={OUTCOME_COPY[target.outcome].intent === 'danger' ? 'danger' : 'steel'}
-                disabled={reason.trim().length < 4}
+                disabled={reason.trim().length < 4 || !!(target.outcome === 'bypass' ? refuseWaive : refuseDecide)}
+                title={(target.outcome === 'bypass' ? refuseWaive : refuseDecide) ?? undefined}
                 onClick={confirm}>
                 {OUTCOME_COPY[target.outcome].confirm}
               </Button>

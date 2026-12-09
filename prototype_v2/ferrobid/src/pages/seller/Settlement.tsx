@@ -9,6 +9,7 @@ import { Search, Check, X, Landmark, Wallet as WalletIcon, ChevronRight, ArrowLe
 import { Page } from '../../layout/Chrome'
 import { Button, Chip, EmptyState, Input, PageHeader, Segmented, Stat, StatusChip, Tabs, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useActionRefusal } from '../../lib/useAccess'
 import { inr, inrCompact, num, fmtDate } from '../../lib/format'
 // The commission rate lives in Financial configuration, and the arithmetic lives
 // in one place — so what a seller is charged here is exactly what Finance sees
@@ -292,6 +293,7 @@ function CatalogueRow({ group, tab, onOpen }: { group: CatalogueGroup; tab: TabK
 function DecisionToggle({ lot, onDecide, readOnly }: {
   lot: Lot; onDecide: (lotId: string, d: 'accepted' | 'rejected' | null) => void; readOnly?: boolean
 }) {
+  const refuseDecision = useActionRefusal('setSellerLotDecision')
   const decidable = lot.status === 'sold' || lot.status === 'sta'
   if (!decidable) return <span className="text-ink-faint text-xs">—</span>
   const decision = lot.sellerDecision ?? null
@@ -306,7 +308,8 @@ function DecisionToggle({ lot, onDecide, readOnly }: {
     <div className="inline-flex items-center gap-1.5">
       <button
         type="button"
-        title="Accept buyer's price"
+        title={refuseDecision ?? "Accept buyer's price"}
+        disabled={!!refuseDecision}
         aria-label="Accept buyer's price"
         aria-pressed={decision === 'accepted'}
         onClick={() => onDecide(lot.id, decision === 'accepted' ? null : 'accepted')}
@@ -319,7 +322,8 @@ function DecisionToggle({ lot, onDecide, readOnly }: {
       </button>
       <button
         type="button"
-        title="Reject buyer's price"
+        title={refuseDecision ?? "Reject buyer's price"}
+        disabled={!!refuseDecision}
         aria-label="Reject buyer's price"
         aria-pressed={decision === 'rejected'}
         onClick={() => onDecide(lot.id, decision === 'rejected' ? null : 'rejected')}
@@ -343,6 +347,7 @@ function SettlementGroup({ cat, lots, info, tab, sellerPhone, settlementAccount,
   onSettle: (amount: number, mode: SettleMode) => void
 }) {
   const cfg = useStore((s) => s.financeConfig)
+  const refuseSettle = useActionRefusal('recordCommissionSettlement')
   const { sold, accepted, totalCommission, grossAccepted, record } = info
   const readOnly = tab === 'history'
 
@@ -446,7 +451,8 @@ function SettlementGroup({ cat, lots, info, tab, sellerPhone, settlementAccount,
                 </div>
               )}
               <Button
-                disabled={accepted.length === 0 || (mode === 'transfer' && Number(shownAmount) <= 0)}
+                disabled={accepted.length === 0 || (mode === 'transfer' && Number(shownAmount) <= 0) || !!refuseSettle}
+                title={refuseSettle ?? undefined}
                 onClick={() => (mode === 'emd' ? setShowEmd(true) : setShowTransfer(true))}
               >
                 {mode === 'emd' ? 'Settle (cut from EMD)' : 'Settle payment'}

@@ -22,6 +22,7 @@ import { useStore } from '../../store/store'
 import { fmtDateTime, inr, inrCompact, num, relTime } from '../../lib/format'
 import { emdDeadlineMs, emdOpensAtMs } from '../../lib/emd'
 import { useNow } from '../../lib/useTick'
+import { useActionRefusal } from '../../lib/useAccess'
 import { AuctionIdentity, ReasonModal, ScopeNote, SectionTitle, isAwaitingPublish, useAuctionRows, type AuctionRow } from './shared'
 import type { Catalogue } from '../../types'
 
@@ -138,6 +139,9 @@ export default function AuctionSchedule() {
   const ceoApprovals = useStore((s) => s.ceoApprovals)
   const cfg = useStore((s) => s.financeConfig)
   const pushToast = useStore((s) => s.pushToast)
+  const refusePublish = useActionRefusal('publishDraftCatalogue')
+  const refuseReschedule = useActionRefusal('rescheduleCatalogue')
+  const refuseReturn = useActionRefusal('returnCatalogueToOps')
 
   const [publishTarget, setPublishTarget] = useState<AuctionRow | null>(null)
   const [mode, setMode] = useState<'now' | 'schedule'>('schedule')
@@ -294,10 +298,10 @@ export default function AuctionSchedule() {
                     <Button variant="ghost" size="sm" onClick={() => setPreviewOf(r)}>
                       <Eye size={14} /> Preview
                     </Button>
-                    <Button variant="secondary" size="sm" onClick={() => openEdit(r.cat)}>
+                    <Button variant="secondary" size="sm" disabled={!!refuseReschedule} title={refuseReschedule ?? undefined} onClick={() => openEdit(r.cat)}>
                       <CalendarClock size={14} /> Schedule
                     </Button>
-                    <Button variant="ghost" size="sm" className="text-ink-muted" onClick={() => setReturnTarget(r)}>
+                    <Button variant="ghost" size="sm" className="text-ink-muted" disabled={!!refuseReturn} title={refuseReturn ?? undefined} onClick={() => setReturnTarget(r)}>
                       <Undo2 size={14} /> Return to Ops
                     </Button>
                     {ceo.blocked && blocked.length === 0 && (!ceo.req || ceo.req.status === 'refused') && (
@@ -305,7 +309,7 @@ export default function AuctionSchedule() {
                         <Signature size={14} /> Ask the CEO{ceo.req ? ' again' : ''}
                       </Button>
                     )}
-                    <Button size="sm" disabled={blocked.length > 0 || ceo.blocked}
+                    <Button size="sm" disabled={blocked.length > 0 || ceo.blocked || !!refusePublish} title={refusePublish ?? undefined}
                       onClick={() => { setPublishTarget(r); setMode('schedule') }}>
                       <Upload size={14} /> Publish
                     </Button>
@@ -408,7 +412,7 @@ export default function AuctionSchedule() {
                 {r.ui === 'upcoming' ? (
                   <>
                     <Countdown endsAt={r.cat.startsAt} prefix="opens" size="sm" />
-                    <Button variant="secondary" size="sm" onClick={() => openEdit(r.cat)}>
+                    <Button variant="secondary" size="sm" disabled={!!refuseReschedule} title={refuseReschedule ?? undefined} onClick={() => openEdit(r.cat)}>
                       <RotateCcw size={14} /> Reschedule
                     </Button>
                   </>
@@ -461,7 +465,7 @@ export default function AuctionSchedule() {
 
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setPublishTarget(null)}>Keep it private</Button>
-              <Button onClick={doPublish}>
+              <Button disabled={!!refusePublish} title={refusePublish ?? undefined} onClick={doPublish}>
                 <Upload size={15} /> {mode === 'now' ? 'Publish and open bidding' : 'Publish to the marketplace'}
               </Button>
             </div>
@@ -523,7 +527,7 @@ export default function AuctionSchedule() {
 
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setEditTarget(null)}>Cancel</Button>
-              <Button onClick={saveSchedule} disabled={!!scheduleError}>Save schedule</Button>
+              <Button onClick={saveSchedule} disabled={!!scheduleError || !!refuseReschedule} title={refuseReschedule ?? undefined}>Save schedule</Button>
             </div>
           </div>
         )}

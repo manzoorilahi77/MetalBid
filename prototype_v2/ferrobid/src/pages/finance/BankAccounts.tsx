@@ -19,6 +19,7 @@ import { useStore } from '../../store/store'
 import { inr, num, fmtDate, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { Ageing, MoneyStat, QueueStrip, ScopeNote, SectionTitle, useFinanceScope } from '../shared/finance'
+import { useActionRefusal } from '../../lib/useAccess'
 import type { BankAccount } from '../../types'
 
 type Tab = 'pending' | 'verified' | 'rejected'
@@ -33,6 +34,8 @@ export default function BankAccounts() {
   const pushToast = useStore((s) => s.pushToast)
   const { can } = useFinanceScope()
   const canExecute = can('finance.bank:approve')
+  const refuseVerify = useActionRefusal('verifyBankAccount')
+  const refuseReject = useActionRefusal('rejectBankAccount')
 
   const [tab, setTab] = useState<Tab>('pending')
   const [q, setQ] = useState('')
@@ -173,8 +176,8 @@ export default function BankAccounts() {
                 {a.status === 'pending' && <Ageing since={a.createdAt} now={now} warnDays={2} dangerDays={5} />}
                 {a.status === 'pending' && (
                   <div className="flex items-center gap-2 shrink-0">
-                    <Button size="sm" variant="secondary" onClick={() => setRejecting(a)}><X size={13} /> Reject</Button>
-                    <Button size="sm" variant="success" onClick={() => doVerify(a)}><Check size={13} /> Verify</Button>
+                    <Button size="sm" variant="secondary" disabled={!!refuseReject} title={refuseReject ?? undefined} onClick={() => setRejecting(a)}><X size={13} /> Reject</Button>
+                    <Button size="sm" variant="success" disabled={!!refuseVerify} title={refuseVerify ?? undefined} onClick={() => doVerify(a)}><Check size={13} /> Verify</Button>
                   </div>
                 )}
               </div>
@@ -206,7 +209,7 @@ export default function BankAccounts() {
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => { setRejecting(null); setReason('') }}>Cancel</Button>
-            <Button variant="danger" disabled={reason.trim().length < 4} onClick={doReject}>Reject account</Button>
+            <Button variant="danger" disabled={reason.trim().length < 4 || !!refuseReject} title={refuseReject ?? undefined} onClick={doReject}>Reject account</Button>
           </div>
         </div>
       </Modal>

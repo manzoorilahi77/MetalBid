@@ -22,6 +22,7 @@ import {
 import { useStore } from '../../store/store'
 import { inr, fmtDateTime, relTime, num } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { useActionRefusal } from '../../lib/useAccess'
 import type { Bid, BidType } from '../../types'
 
 const TYPE_LABEL: Record<BidType, string> = { manual: 'Manual', auto: 'Auto', bot: 'Floor', tender: 'Tender offer' }
@@ -45,6 +46,9 @@ export default function BidMonitor() {
   const flagBid = useStore((s) => s.flagBid)
   const requestBidVoid = useStore((s) => s.requestBidVoid)
   const dismissBidFlag = useStore((s) => s.dismissBidFlag)
+  const refuseFlag = useActionRefusal('flagBid')
+  const refuseVoid = useActionRefusal('requestBidVoid')
+  const refuseDismiss = useActionRefusal('dismissBidFlag')
   const pushToast = useStore((s) => s.pushToast)
 
   const [catFilter, setCatFilter] = useState('all')
@@ -174,8 +178,8 @@ export default function BidMonitor() {
                     </>
                   ) : (
                     <div className="flex gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => dismiss(f.id)}>The bid stands</Button>
-                      <Button variant="secondary" size="sm" onClick={() => { setEscalating(f.id); setEscalationNote('') }}>
+                      <Button variant="ghost" size="sm" disabled={!!refuseDismiss} title={refuseDismiss ?? undefined} onClick={() => dismiss(f.id)}>The bid stands</Button>
+                      <Button variant="secondary" size="sm" disabled={!!refuseVoid} title={refuseVoid ?? undefined} onClick={() => { setEscalating(f.id); setEscalationNote('') }}>
                         Ask for a void
                       </Button>
                     </div>
@@ -260,7 +264,7 @@ export default function BidMonitor() {
                             </Chip>
                           )
                           : (
-                            <Button variant="ghost" size="sm" onClick={() => setFlagging(b)}>
+                            <Button variant="ghost" size="sm" disabled={!!refuseFlag} title={refuseFlag ?? undefined} onClick={() => setFlagging(b)}>
                               <Flag size={13} /> Flag
                             </Button>
                           )}
@@ -310,7 +314,7 @@ export default function BidMonitor() {
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setFlagging(null)}>Cancel</Button>
-              <Button onClick={submitFlag}><Flag size={14} /> Flag it</Button>
+              <Button disabled={!!refuseFlag} title={refuseFlag ?? undefined} onClick={submitFlag}><Flag size={14} /> Flag it</Button>
             </div>
           </div>
         )}
@@ -333,7 +337,7 @@ export default function BidMonitor() {
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setEscalating(null)}>Cancel</Button>
-            <Button onClick={escalate}>Send to Super Admin</Button>
+            <Button disabled={!!refuseVoid} title={refuseVoid ?? undefined} onClick={escalate}>Send to Super Admin</Button>
           </div>
         </div>
       </Modal>

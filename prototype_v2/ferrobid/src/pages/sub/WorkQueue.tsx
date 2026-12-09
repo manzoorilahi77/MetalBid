@@ -27,7 +27,7 @@ import {
   Avatar, Button, Chip, EmptyState, Field, Modal, PageHeader, Segmented, Select, Stat, Textarea,
 } from '../../components/ui'
 import { useStore } from '../../store/store'
-import { useMasked } from '../../lib/useAccess'
+import { useActionRefusal, useMasked } from '../../lib/useAccess'
 import { fmtDateTime, num } from '../../lib/format'
 import {
   ClaimControl, LinkButton, SlaChip, WORK_ICON, WORK_LABEL, WORK_TINT, useWorkBoard, type WorkItem, type WorkKind,
@@ -42,6 +42,8 @@ export default function WorkQueue() {
   const me = useStore((s) => s.currentUser)
   const decideSellerKyc = useStore((s) => s.decideSellerKyc)
   const decideLot = useStore((s) => s.decideLot)
+  const refuseKyc = useActionRefusal('decideSellerKyc')
+  const refuseLot = useActionRefusal('decideLot')
   const releaseWorkItem = useStore((s) => s.releaseWorkItem)
   const audit = useStore((s) => s.audit)
   const notify = useStore((s) => s.notify)
@@ -127,9 +129,9 @@ export default function WorkQueue() {
   const actionFor = (item: WorkItem) => {
     switch (item.kind) {
       case 'kyc':
-        return <Button variant="secondary" size="sm" onClick={() => { setKycItem(item); setReason('') }}>Review</Button>
+        return <Button variant="secondary" size="sm" disabled={!!refuseKyc} title={refuseKyc ?? undefined} onClick={() => { setKycItem(item); setReason('') }}>Review</Button>
       case 'flag':
-        return <Button variant="secondary" size="sm" onClick={() => { setFlagItem(item); setReason('') }}>Open review</Button>
+        return <Button variant="secondary" size="sm" disabled={!!refuseLot} title={refuseLot ?? undefined} onClick={() => { setFlagItem(item); setReason('') }}>Open review</Button>
       case 'sta':
         return <Button variant="secondary" size="sm" onClick={() => chase(item)}>Send a reminder</Button>
       default:
@@ -255,8 +257,8 @@ export default function WorkQueue() {
             </Field>
             <div className="flex flex-wrap justify-end gap-2">
               <LinkButton to="/sub/seller-verification" variant="ghost">Open the full screen</LinkButton>
-              <Button variant="secondary" onClick={() => verify(kycItem, false)}>Reject</Button>
-              <Button variant="success" onClick={() => verify(kycItem, true)}>Verify</Button>
+              <Button variant="secondary" disabled={!!refuseKyc} title={refuseKyc ?? undefined} onClick={() => verify(kycItem, false)}>Reject</Button>
+              <Button variant="success" disabled={!!refuseKyc} title={refuseKyc ?? undefined} onClick={() => verify(kycItem, true)}>Verify</Button>
             </div>
           </div>
         )}
@@ -298,8 +300,8 @@ export default function WorkQueue() {
             </Field>
             <div className="flex flex-wrap justify-end gap-2">
               <LinkButton to="/exec/approvals" variant="ghost">Open lot approval</LinkButton>
-              <Button variant="danger" onClick={() => decide(flagItem, 'rejected')}>Reject</Button>
-              <Button variant="success" onClick={() => decide(flagItem, 'approved')}>Approve anyway</Button>
+              <Button variant="danger" disabled={!!refuseLot} title={refuseLot ?? undefined} onClick={() => decide(flagItem, 'rejected')}>Reject</Button>
+              <Button variant="success" disabled={!!refuseLot} title={refuseLot ?? undefined} onClick={() => decide(flagItem, 'approved')}>Approve anyway</Button>
             </div>
           </div>
         )}

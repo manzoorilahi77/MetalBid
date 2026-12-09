@@ -26,6 +26,7 @@ import {
 } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { defaultEmdDeadline } from '../../lib/emd'
+import { useActionRefusal } from '../../lib/useAccess'
 import { inr, inrCompact, num, uid, fmtDateTime, fmtDate } from '../../lib/format'
 import type { Catalogue, CatalogueDocument, Lot, Uom } from '../../types'
 
@@ -74,6 +75,7 @@ export default function CatalogueBuilder() {
   const termsSets = useStore((s) => s.termsSets)
   const publishCatalogue = useStore((s) => s.publishCatalogue)
   const pushToast = useStore((s) => s.pushToast)
+  const refusePublish = useActionRefusal('publishCatalogue')
 
   const sellers = users.filter((u) => u.role === 'seller')
   const fieldExecs = users.filter((u) => u.role === 'field_exec')
@@ -799,7 +801,7 @@ export default function CatalogueBuilder() {
                 buyers when somebody publishes it on <Link to="/auction/schedule" className="text-ember font-semibold hover:underline">Auction schedule</Link>.
               </div>
             </div>
-            <Button onClick={assign} disabled={!step2Done || !fieldExecId || mixedSellers}>Save &amp; assign for inspection</Button>
+            <Button onClick={assign} disabled={!step2Done || !fieldExecId || mixedSellers || !!refusePublish} title={refusePublish ?? undefined}>Save &amp; assign for inspection</Button>
           </div>
         </div>
       )}

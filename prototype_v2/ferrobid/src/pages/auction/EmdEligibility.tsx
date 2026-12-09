@@ -20,6 +20,7 @@ import {
 import { selectionSummary, useStore } from '../../store/store'
 import { fmtDateTime, inr, inrCompact, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { useActionRefusal } from '../../lib/useAccess'
 import { ReasonModal, ScopeNote } from './shared'
 import type { EmdExemptionRequest, Standing } from '../../types'
 
@@ -43,6 +44,8 @@ export default function EmdEligibility() {
   const approve = useStore((s) => s.approveEmdExemption)
   const reject = useStore((s) => s.rejectEmdExemption)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseApprove = useActionRefusal('approveEmdExemption')
+  const refuseReject = useActionRefusal('rejectEmdExemption')
 
   const [tab, setTab] = useState<'pending' | 'decided'>('pending')
   const [rejecting, setRejecting] = useState<EmdExemptionRequest | null>(null)
@@ -179,10 +182,10 @@ export default function EmdEligibility() {
                     <span className="text-[13px] text-ink-muted mr-auto">
                       Approving reopens EMD funding for {buyer?.firm ?? 'this buyer'} on {cat?.code ?? 'this auction'} only.
                     </span>
-                    <Button variant="ghost" size="sm" className="text-danger hover:text-danger" onClick={() => setRejecting(r)}>
+                    <Button variant="ghost" size="sm" className="text-danger hover:text-danger" disabled={!!refuseReject} title={refuseReject ?? undefined} onClick={() => setRejecting(r)}>
                       <ThumbsDown size={14} /> Reject
                     </Button>
-                    <Button variant="success" size="sm"
+                    <Button variant="success" size="sm" disabled={!!refuseApprove} title={refuseApprove ?? undefined}
                       onClick={() => {
                         approve(r.id)
                         pushToast({ kind: 'success', title: 'Exemption approved', body: `${buyer?.firm ?? 'The buyer'} can fund EMD on ${cat?.code ?? 'this auction'} and join the sale.` })

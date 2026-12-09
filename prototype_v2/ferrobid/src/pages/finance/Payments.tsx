@@ -23,6 +23,7 @@ import { inr, inrCompact, num, fmtDate } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { AGE_BUCKETS, ageBucket, daysOverdue, doDue, doOutstanding } from '../../lib/money'
 import { MoneyStat, QueueStrip, ScopeNote, SectionTitle } from '../shared/finance'
+import { useActionRefusal } from '../../lib/useAccess'
 import type { DeliveryOrder } from '../../types'
 
 type Tab = 'overdue' | 'due' | 'paid' | 'all'
@@ -44,6 +45,8 @@ function ReceiptModal({ order, onClose }: { order: DeliveryOrder | null; onClose
   const issueDemandDraft = useStore((s) => s.issueDemandDraft)
   const issueInvoice = useStore((s) => s.issueInvoice)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseConfirm = useActionRefusal('confirmBuyerPayment')
+  const refuseDd = useActionRefusal('issueDemandDraft')
 
   const [method, setMethod] = useState('RTGS')
   const [ref, setRef] = useState('')
@@ -57,6 +60,7 @@ function ReceiptModal({ order, onClose }: { order: DeliveryOrder | null; onClose
   const due = doDue(order)
   const isDd = method === 'Demand Draft'
   const canSubmit = isDd ? ddNumber.trim().length >= 4 : ref.trim().length >= 4
+  const refuseSubmit = isDd ? refuseDd : refuseConfirm
 
   const submit = () => {
     if (isDd) {
@@ -128,7 +132,7 @@ function ReceiptModal({ order, onClose }: { order: DeliveryOrder | null; onClose
 
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button variant="success" disabled={!canSubmit} onClick={submit}><Check size={15} /> Confirm {inr(due)} received</Button>
+          <Button variant="success" disabled={!canSubmit || !!refuseSubmit} title={refuseSubmit ?? undefined} onClick={submit}><Check size={15} /> Confirm {inr(due)} received</Button>
         </div>
       </div>
     </Modal>
@@ -145,6 +149,12 @@ export default function Payments() {
   const cfg = useStore((s) => s.financeConfig)
   const flagOverdue = useStore((s) => s.flagOverduePayment)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseChase = useActionRefusal('flagOverduePayment')
+  const refuseConfirm = useActionRefusal('confirmBuyerPayment')
+  const refuseDd = useActionRefusal('issueDemandDraft')
+  /* A receipt is recorded by either action (bank transfer or Demand Draft), so
+     the trigger is only refused when both are. */
+  const refuseReceipt = refuseConfirm && refuseDd ? refuseConfirm : null
 
   const [tab, setTab] = useState<Tab>('overdue')
   const [q, setQ] = useState('')
@@ -293,8 +303,8 @@ export default function Payments() {
               <div className="flex items-center gap-2 shrink-0">
                 {r.outstanding > 0 && (
                   <>
-                    <Button size="sm" variant="secondary" onClick={() => setChase(r.d)}><BellRing size={13} /> Chase</Button>
-                    <Button size="sm" onClick={() => setReceipt(r.d)}>Record receipt</Button>
+                    <Button size="sm" variant="secondary" disabled={!!refuseChase} title={refuseChase ?? undefined} onClick={() => setChase(r.d)}><BellRing size={13} /> Chase</Button>
+                    <Button size="sm" disabled={!!refuseReceipt} title={refuseReceipt ?? undefined} onClick={() => setReceipt(r.d)}>Record receipt</Button>
                   </>
                 )}
                 {r.outstanding <= 0 && (
@@ -351,7 +361,7 @@ export default function Payments() {
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setChase(null)}>Cancel</Button>
-            <Button variant="steel" disabled={chaseNote.trim().length < 4} onClick={doChase}>Send the chase</Button>
+            <Button variant="steel" disabled={chaseNote.trim().length < 4 || !!refuseChase} title={refuseChase ?? undefined} onClick={doChase}>Send the chase</Button>
           </div>
         </div>
       </Modal>

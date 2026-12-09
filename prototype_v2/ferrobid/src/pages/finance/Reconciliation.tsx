@@ -26,6 +26,7 @@ import { useStore } from '../../store/store'
 import { inr, inrCompact, num, fmtDateTime, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { Ageing, MoneyStat, QueueStrip, ScopeNote, SectionTitle } from '../shared/finance'
+import { useActionRefusal } from '../../lib/useAccess'
 import type { BankStatementLine } from '../../types'
 
 type Tab = 'unmatched' | 'breaks' | 'matched'
@@ -43,6 +44,7 @@ function MatchModal({ line, onClose }: { line: BankStatementLine | null; onClose
   const catalogues = useStore((s) => s.catalogues)
   const matchBankLine = useStore((s) => s.matchBankLine)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseMatch = useActionRefusal('matchBankLine')
 
   const [picked, setPicked] = useState<{ id: string; kind: BankStatementLine['matchedKind']; label: string } | null>(null)
 
@@ -138,7 +140,7 @@ function MatchModal({ line, onClose }: { line: BankStatementLine | null; onClose
 
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={() => { setPicked(null); onClose() }}>Cancel</Button>
-          <Button variant="success" disabled={!picked} onClick={submit}><Check size={15} /> Match</Button>
+          <Button variant="success" disabled={!picked || !!refuseMatch} title={refuseMatch ?? undefined} onClick={submit}><Check size={15} /> Match</Button>
         </div>
       </div>
     </Modal>
@@ -154,6 +156,10 @@ export default function Reconciliation() {
   const escalate = useStore((s) => s.escalateBankBreak)
   const unmatch = useStore((s) => s.unmatchBankLine)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseMatch = useActionRefusal('matchBankLine')
+  const refuseUnmatch = useActionRefusal('unmatchBankLine')
+  const refuseFlag = useActionRefusal('flagBankBreak')
+  const refuseEscalate = useActionRefusal('escalateBankBreak')
 
   const [tab, setTab] = useState<Tab>('unmatched')
   const [q, setQ] = useState('')
@@ -292,11 +298,11 @@ export default function Reconciliation() {
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {l.status === 'matched' ? (
-                    <Button size="sm" variant="ghost" onClick={() => unmatch(l.id)} title="Reverse this match"><Undo2 size={13} /> Unmatch</Button>
+                    <Button size="sm" variant="ghost" disabled={!!refuseUnmatch} onClick={() => unmatch(l.id)} title={refuseUnmatch ?? 'Reverse this match'}><Undo2 size={13} /> Unmatch</Button>
                   ) : (
                     <>
                       {l.status === 'break' && !l.escalated && (
-                        <Button size="sm" variant="danger" onClick={() => {
+                        <Button size="sm" variant="danger" disabled={!!refuseEscalate} title={refuseEscalate ?? undefined} onClick={() => {
                           escalate(l.id)
                           pushToast({ kind: 'warning', title: 'Break escalated', body: 'The Super Admin has been notified and it is on the audit trail at critical severity.' })
                         }}>
@@ -304,9 +310,9 @@ export default function Reconciliation() {
                         </Button>
                       )}
                       {l.status === 'unmatched' && (
-                        <Button size="sm" variant="secondary" onClick={() => setFlagging(l)}><Flag size={13} /> Flag a break</Button>
+                        <Button size="sm" variant="secondary" disabled={!!refuseFlag} title={refuseFlag ?? undefined} onClick={() => setFlagging(l)}><Flag size={13} /> Flag a break</Button>
                       )}
-                      <Button size="sm" onClick={() => setMatching(l)}>Match</Button>
+                      <Button size="sm" disabled={!!refuseMatch} title={refuseMatch ?? undefined} onClick={() => setMatching(l)}>Match</Button>
                     </>
                   )}
                 </div>
@@ -367,7 +373,7 @@ export default function Reconciliation() {
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => { setFlagging(null); setNote('') }}>Cancel</Button>
-            <Button variant="steel" disabled={note.trim().length < 4} onClick={doFlag}>Record the break</Button>
+            <Button variant="steel" disabled={note.trim().length < 4 || !!refuseFlag} title={refuseFlag ?? undefined} onClick={doFlag}>Record the break</Button>
           </div>
         </div>
       </Modal>

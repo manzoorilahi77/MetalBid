@@ -30,7 +30,7 @@ import { activeUserRecord, isManagedRole } from '../../lib/access'
 import { IMPERSONATION_BLOCKED_ROLES, ROLE_HOME, ROLE_LABEL, useStore } from '../../store/store'
 import { fmtDate, inrCompact, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
-import { useMySettings, useMasked } from '../../lib/useAccess'
+import { useActionRefusal, useMySettings, useMasked } from '../../lib/useAccess'
 import type { AccountStatus, Standing, User } from '../../types'
 
 /** The editable half of an account, seeded from the record. Kept as a plain
@@ -87,6 +87,10 @@ export default function Users() {
   const resetUserPassword = useStore((s) => s.resetUserPassword)
   const impersonateUser = useStore((s) => s.impersonateUser)
   const decideSellerKyc = useStore((s) => s.decideSellerKyc)
+  const refuseKyc = useActionRefusal('decideSellerKyc')
+  const refuseAdmin = useActionRefusal('administerAccounts')
+  const refuseStanding = useActionRefusal('setUserStanding')
+  const refuseResetPw = useActionRefusal('resetUserPassword')
   const pushToast = useStore((s) => s.pushToast)
   const myRole = useStore((s) => s.role)
   const mySettings = useMySettings()
@@ -351,11 +355,11 @@ export default function Users() {
                     : 'Approving lets them submit lots. Their lots still stay private until Operations catalogues and publishes them, so this is a verification, not a publication.'}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <Button variant="success" size="sm"
+                  <Button variant="success" size="sm" disabled={!!refuseKyc} title={refuseKyc ?? undefined}
                     onClick={() => { if (say(decideSellerKyc(managed.id, true), 'Seller verified', managed.firm)) setManaged(null) }}>
                     <ShieldCheck size={14} /> Verify KYC
                   </Button>
-                  <Button variant="secondary" size="sm" disabled={!reason.trim()}
+                  <Button variant="secondary" size="sm" disabled={!reason.trim() || !!refuseKyc} title={refuseKyc ?? undefined}
                     onClick={() => { if (say(decideSellerKyc(managed.id, false, reason.trim()), 'Sent back', 'They are told exactly what to resubmit.')) setManaged(null) }}>
                     Send back with the reason below
                   </Button>
@@ -381,7 +385,7 @@ export default function Users() {
                   )}
                 </div>
                 <div className="flex items-center gap-2 mt-3">
-                  <Button size="sm" disabled={!detailsDirty}
+                  <Button size="sm" disabled={!detailsDirty || !!refuseAdmin} title={refuseAdmin ?? undefined}
                     onClick={() => { if (say(updateUserDetails(managed.id, edit), 'Account details saved', 'Recorded in the audit trail with the before and after.')) setEdit(startEdit(managed)) }}>
                     Save details
                   </Button>
@@ -409,7 +413,7 @@ export default function Users() {
 
             <div className="flex gap-2 flex-wrap items-center">
               {isMarketRole(managed.role) && newStanding !== managed.standing && (
-                <Button variant={newStanding === 'defaulter' ? 'danger' : 'primary'} disabled={!reason.trim()}
+                <Button variant={newStanding === 'defaulter' ? 'danger' : 'primary'} disabled={!reason.trim() || !!refuseStanding} title={refuseStanding ?? undefined}
                   onClick={() => {
                     setUserStanding(managed.id, newStanding, reason.trim())
                     pushToast({ kind: newStanding === 'good' ? 'success' : 'warning', title: `Standing → ${newStanding}`, body: managed.firm })
@@ -425,7 +429,7 @@ export default function Users() {
                 </Button>
               )}
               {canResetPw && (<>
-              <Button variant="secondary" size="sm" disabled={resetting} loading={resetting}
+              <Button variant="secondary" size="sm" disabled={resetting || !!refuseResetPw} loading={resetting} title={refuseResetPw ?? undefined}
                 onClick={async () => {
                   setResetting(true)
                   const r = await resetUserPassword(managed.id, resetMode, manual)
@@ -444,7 +448,7 @@ export default function Users() {
                 <Input className="num h-9 w-56" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="8+ chars, a capital and a digit" />
               )}
               </>)}
-              <Button variant="ghost" className={cx('ml-auto', managedStatus === 'active' ? 'text-danger' : 'text-success')}
+              <Button variant="ghost" className={cx('ml-auto', managedStatus === 'active' ? 'text-danger' : 'text-success')} disabled={!!refuseAdmin} title={refuseAdmin ?? undefined}
                 onClick={() => {
                   const next: AccountStatus = managedStatus === 'active' ? 'suspended' : 'active'
                   if (say(setAccountStatus(managed.id, next, reason.trim() || undefined),

@@ -21,6 +21,7 @@ import {
 import { useStore } from '../../store/store'
 import { num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { useActionRefusal } from '../../lib/useAccess'
 import type { ContentDraft, ContentStatus } from '../../types'
 
 type Tab = ContentStatus
@@ -44,6 +45,7 @@ export default function ContentManagement() {
   const users = useStore((s) => s.users)
   const me = useStore((s) => s.currentUser)
   const submitContentDraft = useStore((s) => s.submitContentDraft)
+  const refuseDraft = useActionRefusal('submitContentDraft')
   const pushToast = useStore((s) => s.pushToast)
 
   const [tab, setTab] = useState<Tab>('submitted')
@@ -94,7 +96,7 @@ export default function ContentManagement() {
       <PageHeader
         title="Content management"
         sub="Write the words on the public site. A Super Admin publishes them — nothing here is live until they do."
-        actions={<Button onClick={startNew}><PenLine size={15} /> Draft a change</Button>}
+        actions={<Button disabled={!!refuseDraft} title={refuseDraft ?? undefined} onClick={startNew}><PenLine size={15} /> Draft a change</Button>}
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
@@ -120,7 +122,7 @@ export default function ContentManagement() {
           icon={<FileText size={26} />}
           title={tab === 'returned' ? 'Nothing has come back' : tab === 'submitted' ? 'Nothing waiting to publish' : 'Nothing published yet'}
           body="Draft a change to any page on the public site and it goes to a Super Admin to publish."
-          action={<Button variant="secondary" onClick={startNew}>Draft a change</Button>}
+          action={<Button variant="secondary" disabled={!!refuseDraft} title={refuseDraft ?? undefined} onClick={startNew}>Draft a change</Button>}
         />
       ) : (
         <div className="space-y-3">
@@ -142,7 +144,7 @@ export default function ContentManagement() {
                   </Chip>
                   <Button variant="ghost" size="sm" onClick={() => setReading(d)}>Read it</Button>
                   {d.status === 'returned' && (
-                    <Button variant="secondary" size="sm" onClick={() => revise(d)}>
+                    <Button variant="secondary" size="sm" disabled={!!refuseDraft} title={refuseDraft ?? undefined} onClick={() => revise(d)}>
                       <CornerDownLeft size={13} /> Revise
                     </Button>
                   )}
@@ -187,7 +189,7 @@ export default function ContentManagement() {
             )}
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setReading(null)}>Close</Button>
-              {reading.status === 'returned' && <Button onClick={() => revise(reading)}>Revise it</Button>}
+              {reading.status === 'returned' && <Button disabled={!!refuseDraft} title={refuseDraft ?? undefined} onClick={() => revise(reading)}>Revise it</Button>}
             </div>
           </div>
         )}
@@ -221,7 +223,7 @@ export default function ContentManagement() {
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setWriting(false)}>Cancel</Button>
-            <Button onClick={submit}><Send size={14} /> Send for publishing</Button>
+            <Button disabled={!!refuseDraft} title={refuseDraft ?? undefined} onClick={submit}><Send size={14} /> Send for publishing</Button>
           </div>
         </div>
       </Modal>

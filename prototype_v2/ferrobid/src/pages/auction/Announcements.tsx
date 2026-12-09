@@ -18,6 +18,7 @@ import {
 import { useStore } from '../../store/store'
 import { fmtDateTime, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { useActionRefusal } from '../../lib/useAccess'
 import { ScopeNote, SectionTitle, useAuctionRows } from './shared'
 import type { Announcement } from '../../types'
 
@@ -39,6 +40,7 @@ export default function AuctionAnnouncements() {
   const bids = useStore((s) => s.bids)
   const sendAnnouncement = useStore((s) => s.sendAnnouncement)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseSend = useActionRefusal('sendAnnouncement')
 
   const running = rows.filter((r) => r.ui === 'live' || r.ui === 'closing' || r.ui === 'upcoming')
 
@@ -192,7 +194,7 @@ export default function AuctionAnnouncements() {
                   placeholder="e.g. The photographs on LOT-06 showed the adjacent stack. Corrected images are on the catalogue now. Quantity and grade are unchanged." />
               </Field>
 
-              <Button className="w-full" size="lg" disabled={!canSend} onClick={send}>
+              <Button className="w-full" size="lg" disabled={!canSend || !!refuseSend} title={refuseSend ?? undefined} onClick={send}>
                 <Send size={16} />
                 {scope === 'catalogue'
                   ? `Send to ${audience !== null ? num(audience) : ''} bidder${audience === 1 ? '' : 's'}`.replace('  ', ' ')

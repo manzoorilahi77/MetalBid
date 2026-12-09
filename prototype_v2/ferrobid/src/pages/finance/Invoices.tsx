@@ -25,7 +25,7 @@ import {
   Avatar, Button, Chip, EmptyState, Field, Input, Modal, PageHeader, Select, Textarea, cx,
 } from '../../components/ui'
 import { useStore } from '../../store/store'
-import { useCan, useCanExport } from '../../lib/useAccess'
+import { useActionRefusal, useCan, useCanExport } from '../../lib/useAccess'
 import { inr, num, fmtDate, fmtDateTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { doDue } from '../../lib/money'
@@ -45,6 +45,7 @@ function IssueModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const cfg = useStore((s) => s.financeConfig)
   const issueInvoice = useStore((s) => s.issueInvoice)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseIssue = useActionRefusal('issueInvoice')
 
   const [doId, setDoId] = useState('')
   const invoicedDoIds = new Set(invoices.filter((i) => i.status !== 'cancelled').map((i) => i.doId))
@@ -110,7 +111,7 @@ function IssueModal({ open, onClose }: { open: boolean; onClose: () => void }) {
         )}
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={() => { setDoId(''); onClose() }}>Cancel</Button>
-          <Button disabled={!picked} onClick={submit}>Issue invoice</Button>
+          <Button disabled={!picked || !!refuseIssue} title={refuseIssue ?? undefined} onClick={submit}>Issue invoice</Button>
         </div>
       </div>
     </Modal>
@@ -131,6 +132,9 @@ export default function Invoices() {
   const reissue = useStore((s) => s.reissueInvoice)
   const cancelInvoice = useStore((s) => s.cancelInvoice)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseIssue = useActionRefusal('issueInvoice')
+  const refuseReissue = useActionRefusal('reissueInvoice')
+  const refuseCancel = useActionRefusal('cancelInvoice')
 
   const [tab, setTab] = useState<Tab>('buyer')
   const [q, setQ] = useState('')
@@ -198,7 +202,7 @@ export default function Invoices() {
         actions={
           <>
             {canExport && <Button variant="secondary" size="sm" onClick={exportRegister}><Download size={14} /> Export register</Button>}
-            {canIssue && <Button size="sm" onClick={() => setIssuing(true)}><Plus size={15} /> Issue an invoice</Button>}
+            {canIssue && <Button size="sm" disabled={!!refuseIssue} title={refuseIssue ?? undefined} onClick={() => setIssuing(true)}><Plus size={15} /> Issue an invoice</Button>}
           </>
         }
       />
@@ -243,7 +247,7 @@ export default function Invoices() {
                       <div className="text-[12px] text-ink-muted num">{l?.lotNo} · paid {fmtDate(d.createdAt)}</div>
                     </div>
                     <div className="num text-sm font-bold tabular-nums shrink-0">{inr(doDue(d))}</div>
-                    <Button size="sm" disabled={!canIssue} onClick={() => setIssuing(true)}>Issue <ArrowRight size={13} /></Button>
+                    <Button size="sm" disabled={!canIssue || !!refuseIssue} title={refuseIssue ?? undefined} onClick={() => setIssuing(true)}>Issue <ArrowRight size={13} /></Button>
                   </div>
                 )
               })}
@@ -310,10 +314,10 @@ export default function Invoices() {
                     <div className="num text-base font-bold tabular-nums shrink-0 w-28 text-right">{inr(i.total)}</div>
                     {i.status === 'issued' && (
                       <div className="flex items-center gap-2 shrink-0">
-                        <Button size="sm" variant="ghost" onClick={() => setAmend({ invoice: i, mode: 'cancel' })} title="Cancel this document">
+                        <Button size="sm" variant="ghost" disabled={!!refuseCancel} onClick={() => setAmend({ invoice: i, mode: 'cancel' })} title={refuseCancel ?? 'Cancel this document'}>
                           <Ban size={13} />
                         </Button>
-                        <Button size="sm" variant="secondary" onClick={() => setAmend({ invoice: i, mode: 'reissue' })}>
+                        <Button size="sm" variant="secondary" disabled={!!refuseReissue} title={refuseReissue ?? undefined} onClick={() => setAmend({ invoice: i, mode: 'reissue' })}>
                           <RefreshCw size={13} /> Reissue
                         </Button>
                       </div>
@@ -358,7 +362,7 @@ export default function Invoices() {
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => { setAmend(null); setNote('') }}>Cancel</Button>
-            <Button variant={amend?.mode === 'reissue' ? 'primary' : 'danger'} disabled={note.trim().length < 4} onClick={doAmend}>
+            <Button variant={amend?.mode === 'reissue' ? 'primary' : 'danger'} disabled={note.trim().length < 4 || !!(amend?.mode === 'reissue' ? refuseReissue : refuseCancel)} title={(amend?.mode === 'reissue' ? refuseReissue : refuseCancel) ?? undefined} onClick={doAmend}>
               {amend?.mode === 'reissue' ? 'Reissue' : 'Cancel document'}
             </Button>
           </div>

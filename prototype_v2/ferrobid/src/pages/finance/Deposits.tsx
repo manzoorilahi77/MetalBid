@@ -26,6 +26,7 @@ import { useStore } from '../../store/store'
 import { inr, fmtDate, fmtDateTime, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { Ageing, MoneyStat, QueueStrip, ScopeNote, SectionTitle, useFinanceScope, useStatementCandidates } from '../shared/finance'
+import { useActionRefusal } from '../../lib/useAccess'
 import type { BankStatementLine, DepositClaim } from '../../types'
 
 type Tab = 'submitted' | 'approved' | 'rejected'
@@ -43,6 +44,10 @@ function VerifyModal({ claim, onClose }: { claim: DepositClaim | null; onClose: 
   const pushToast = useStore((s) => s.pushToast)
   const { can } = useFinanceScope()
   const canExecute = can('finance.deposits:approve')
+  /* Crediting also matches the bank line, so it needs both actions. */
+  const refuseMatch = useActionRefusal('matchBankLine')
+  const refuseApprove = useActionRefusal('approveDepositClaim') ?? refuseMatch
+  const refuseReject = useActionRefusal('rejectDepositClaim')
 
   const [picked, setPicked] = useState<string | null>(null)
   const [rejecting, setRejecting] = useState(false)
@@ -90,7 +95,7 @@ function VerifyModal({ claim, onClose }: { claim: DepositClaim | null; onClose: 
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setRejecting(false)}>Back</Button>
-            <Button variant="danger" disabled={reason.trim().length < 4} onClick={doReject}>Reject claim</Button>
+            <Button variant="danger" disabled={reason.trim().length < 4 || !!refuseReject} title={refuseReject ?? undefined} onClick={doReject}>Reject claim</Button>
           </div>
         </div>
       ) : (
@@ -174,8 +179,8 @@ function VerifyModal({ claim, onClose }: { claim: DepositClaim | null; onClose: 
 
           <div className="flex flex-wrap justify-end gap-2 pt-1">
             <Button variant="ghost" onClick={close}>Cancel</Button>
-            <Button variant="secondary" onClick={() => setRejecting(true)}><X size={15} /> Reject</Button>
-            <Button variant="success" disabled={!line || alreadyCredited} onClick={doApprove}>
+            <Button variant="secondary" disabled={!!refuseReject} title={refuseReject ?? undefined} onClick={() => setRejecting(true)}><X size={15} /> Reject</Button>
+            <Button variant="success" disabled={!line || alreadyCredited || !!refuseApprove} title={refuseApprove ?? undefined} onClick={doApprove}>
               <Check size={15} /> Credit {inr(claim.amount)}
             </Button>
           </div>
@@ -198,6 +203,11 @@ export default function Deposits() {
   const companyAccounts = useStore((s) => s.companyBankAccounts)
   const bankLines = useStore((s) => s.bankStatementLines)
   const pushToast = useStore((s) => s.pushToast)
+  const refuseApprove = useActionRefusal('approveDepositClaim')
+  const refuseReject = useActionRefusal('rejectDepositClaim')
+  /* The Verify dialog both credits and rejects, so it only stays shut when
+     neither is open to this person. */
+  const refuseVerify = refuseApprove && refuseReject ? refuseApprove : null
 
   const [tab, setTab] = useState<Tab>('submitted')
   const [q, setQ] = useState('')
@@ -306,7 +316,7 @@ export default function Deposits() {
                 {c.status === 'submitted' && <Ageing since={c.createdAt} now={now} warnDays={1} dangerDays={2} />}
                 <div className="num text-base font-bold tabular-nums shrink-0 w-28 text-right">{inr(c.amount)}</div>
                 {c.status === 'submitted' && (
-                  <Button size="sm" onClick={() => setOpen(c)}>Verify <ArrowRight size={13} /></Button>
+                  <Button size="sm" disabled={!!refuseVerify} title={refuseVerify ?? undefined} onClick={() => setOpen(c)}>Verify <ArrowRight size={13} /></Button>
                 )}
               </div>
             )
