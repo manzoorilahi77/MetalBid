@@ -2,6 +2,7 @@ import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { flushNow, installServerActions, startPersistence } from './api/persist'
+import { installDemoRivalBids } from './api/demoRivalBids'
 import { useHomeData } from './api/useHomeData'
 import { bootstrapSession } from './api/auth'
 import { LOCAL_DEMO } from './api/client'
@@ -79,6 +80,10 @@ document.documentElement.classList.toggle('dark', storedTheme === 'dark')
 if (!LOCAL_DEMO) {
   startPersistence()
   installServerActions()
+} else {
+  /* Demo only: 20s after the buyer bids, a rival bids above them so the
+     outbid / H2 flow can be shown on demand. See demoRivalBids.ts. */
+  installDemoRivalBids(useStore)
 }
 
 /* A queued batch is 120ms from being sent; a tab closed inside that window would
