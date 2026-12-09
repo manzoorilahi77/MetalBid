@@ -9,6 +9,7 @@ import {
 import { Page } from '../../layout/Chrome'
 import { Button, Chip, Countdown, EmptyState, PageHeader, Stat, cx } from '../../components/ui'
 import { EmdReminderBanner } from '../../components/EmdReminder'
+import { LiveTendersSection } from './LiveTendersSection'
 import { useBidroomGate } from '../../components/BidroomGate'
 import { useStore, selectionSummary, isCatalogueShortlisted, hasApprovedEmdExemption } from '../../store/store'
 import { emdDeadlineMs } from '../../lib/emd'
@@ -383,6 +384,9 @@ export default function Dashboard() {
         />
         <Stat label="Lots won" value={wonLots.length} tone="success" sub={wonLots.length > 0 ? `Worth ${inrCompact(wonValue)} all-time` : 'All time'} />
       </div>
+
+      {/* Sealed tenders have no header "Bid Now" — any that are live surface here. */}
+      <LiveTendersSection buyerId={me.id} />
 
       {/* ------------------------- Needs your attention ----------------------- */}
       <section className="mt-8">
