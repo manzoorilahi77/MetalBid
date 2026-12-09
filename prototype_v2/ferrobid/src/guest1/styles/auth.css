@@ -7,6 +7,7 @@
 .auth-page {
   display: flex;
   height: 100vh;
+  height: 100dvh; /* mobile browsers: 100vh includes the hidden URL bar */
   overflow: hidden;
   background: #1c1917;
 }
@@ -227,7 +228,10 @@
   display: flex;
   flex-direction: column;
   padding: 20px 40px;
-  overflow: hidden;
+  /* Scroll inside the form panel when the viewport is shorter than the form,
+     so the quick-demo roles and footer are never cut off. */
+  overflow-x: hidden;
+  overflow-y: auto;
   position: relative;
   /* Elegant warm gradient */
   background:
@@ -1187,7 +1191,13 @@
     flex-direction: column;
     height: auto;
     min-height: 100vh;
+    min-height: 100dvh;
     overflow-y: auto;
+  }
+  /* Stacked layout: sign-in form first, marketing panel below it. */
+  .auth-right {
+    order: -1;
+    overflow: visible;
   }
   .auth-left {
     flex: none;
@@ -1277,8 +1287,8 @@
 
 @media (max-width: 400px) {
   /* Three role columns get too narrow to read on a phone — drop to two. */
-  .auth-quickroles-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .auth-quickrole-btn {
+    flex-basis: calc((100% - 9px) / 2);
   }
   .auth-left-title {
     font-size: 20px;
