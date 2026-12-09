@@ -7002,5 +7002,60 @@
     ],
     "termsSetId": "ts-standard",
     "description": "E-auction of psc sleeper & brake block scrap on as-is-where-is basis. Physical inspection completed and reports attached against each lot. Auction closed — H1 rates below are final, quantity settled on weighment."
+  },
+  {
+    "id": "cat-31",
+    "code": "AUC-2490",
+    "title": "East Coast Railway — Sealed Tender: Condemned Track Fittings & Rail Scrap",
+    "sellerId": "u-seller-3",
+    "type": "tender",
+    "status": "upcoming",
+    "assignedFieldExecId": null,
+    "startsAt": "2026-07-20T06:30:00.000Z",
+    "endsAt": "2026-07-20T10:50:00.000Z",
+    "emdDeadline": "2026-07-19T06:30:00.000Z",
+    "inspectionFrom": "2026-07-18T06:30:00.000Z",
+    "inspectionTo": "2026-07-19T18:30:00.000Z",
+    "inspectionHours": "10:00–16:00 IST",
+    "inspectionContact": {
+      "name": "B. Pradhan",
+      "phone": "+91 89178 30425",
+      "role": "SSE / Depot Material Superintendent"
+    },
+    "yardName": "Mancheswar Depot",
+    "yardAddress": "Carriage Repair Workshop, Mancheswar, Bhubaneswar, Odisha 751017",
+    "region": "Bhubaneswar, OD",
+    "antiSnipeMinutes": 3,
+    "bidValidityDays": 14,
+    "lotIds": [
+      "lot-294",
+      "lot-295",
+      "lot-296",
+      "lot-297",
+      "lot-298",
+      "lot-299"
+    ],
+    "documents": [
+      {
+        "id": "cat-31-doc-1",
+        "name": "AUC-2490 Catalogue & Annexure.pdf",
+        "type": "pdf",
+        "size": "2.4 MB"
+      },
+      {
+        "id": "cat-31-doc-2",
+        "name": "Yard Map & Gate Directions.pdf",
+        "type": "pdf",
+        "size": "810 KB"
+      },
+      {
+        "id": "cat-31-doc-3",
+        "name": "Payment Schedule & Bank Details.xlsx",
+        "type": "xlsx",
+        "size": "96 KB"
+      }
+    ],
+    "termsSetId": "ts-standard",
+    "description": "Sealed tender for condemned track fittings and rail scrap on as-is-where-is basis. One confidential offer per lot; offers are opened when the tender closes."
   }
 ]

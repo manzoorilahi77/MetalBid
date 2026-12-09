@@ -2,7 +2,7 @@
   {
     "userId": "u-buyer-1",
     "balance": 1650000,
-    "emdLocked": 635000,
+    "emdLocked": 1105000,
     "ledger": [
       {
         "id": "led-020",
@@ -233,6 +233,26 @@
         "lotId": "hlot-0261",
         "catalogueId": "hcat-030",
         "note": "Pre-bid EMD locked — LOT-01 (AUC-2179)"
+      },
+      {
+        "id": "led-tn0",
+        "at": "2026-07-14T09:10:00.000Z",
+        "type": "emd_lock",
+        "amount": -305000,
+        "ref": "EMD-2418-01",
+        "lotId": "lot-033",
+        "catalogueId": "cat-3",
+        "note": "Pre-bid EMD locked — LOT-01 (AUC-2418)"
+      },
+      {
+        "id": "led-tn1",
+        "at": "2026-07-14T09:10:00.000Z",
+        "type": "emd_lock",
+        "amount": -165000,
+        "ref": "EMD-2418-02",
+        "lotId": "lot-034",
+        "catalogueId": "cat-3",
+        "note": "Pre-bid EMD locked — LOT-02 (AUC-2418)"
       }
     ]
   },
