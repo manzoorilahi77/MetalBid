@@ -74,14 +74,6 @@ export function SlideIntro() {
         <i className="ix-spark ix-spark-b" />
         <i className="ix-spark ix-spark-c" />
       </motion.div>
-      <motion.div
-        className="ix-join"
-        initial={{ scale: 0, rotate: -180 }}
-        animate={{ scale: 1, rotate: 0 }}
-        transition={{ type: 'spring', stiffness: 160, damping: 14, delay: 1.1 }}
-      >
-        <span>powered by</span>
-      </motion.div>
     </section>
   )
 }
