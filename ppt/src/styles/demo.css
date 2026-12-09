@@ -47,7 +47,7 @@
 .ix-spark-b { background: #14304f; animation-delay: 1.8s; }
 .ix-spark-c { background: #2b6cff; animation-delay: 3.6s; }
 @keyframes ix-spark { 0% { top: 4%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 96%; opacity: 0; } }
-.ix-join { position: absolute; z-index: 6; left: 1060px; top: 122px; width: 260px; height: 90px; margin: -45px 0 0 -130px; display: grid; place-items: center; }
+.ix-join { position: absolute; z-index: 6; left: 1060px; top: 122px; width: 360px; height: 50px; margin: -25px 0 0 -180px; display: grid; place-items: center; }
 .ix-join span { display: block; white-space: nowrap; text-align: center; font: 700 30px/1.1 "Jost", sans-serif; text-transform: uppercase; letter-spacing: .12em; padding-left: .12em; /* two-tone so each half reads on its own side of the seam */ background: linear-gradient(90deg, #14304f 50%, #fff 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .fx-grid, .fx-orb, .fx-ring, .ix-pulse, .ix-spark, .fx-built i { animation: none; } }

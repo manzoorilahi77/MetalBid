@@ -80,7 +80,7 @@ export function SlideIntro() {
         animate={{ scale: 1, rotate: 0 }}
         transition={{ type: 'spring', stiffness: 160, damping: 14, delay: 1.1 }}
       >
-        <span>powered<br />by</span>
+        <span>powered by</span>
       </motion.div>
     </section>
   )
