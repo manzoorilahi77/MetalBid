@@ -4,9 +4,9 @@
    first; open one to pick lots and fund EMD. */
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, ChevronRight, Clock, UserRound, Wallet } from 'lucide-react'
+import { AlertTriangle, ChevronRight, Clock, Lock, UserRound, Wallet } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
-import { Button, Chip, Countdown, EmptyState, PageHeader, StatusChip, Tabs } from '../../components/ui'
+import { Button, Chip, Countdown, EmptyState, PageHeader, Select, StatusChip, Tabs, cx } from '../../components/ui'
 import { EmdExemptionControl } from '../../components/EmdExemption'
 import { useStore, selectionSummary, catalogueUiStatus, latestEmdExemptionRequest } from '../../store/store'
 import { emdDeadlineMs, emdDeadlineSoon, emdWindowClosed } from '../../lib/emd'
@@ -14,6 +14,7 @@ import { countdown, inr } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 
 type Tab = 'live' | 'upcoming' | 'closed'
+type TypeFilter = 'all' | 'forward' | 'tender'
 
 export default function Shortlist() {
   const me = useStore((s) => s.currentUser)
@@ -26,6 +27,7 @@ export default function Shortlist() {
   const emdExemptionRequests = useStore((s) => s.emdExemptionRequests)
   const now = useNow()
   const [tab, setTab] = useState<Tab>('upcoming')
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
 
   if (!me) {
     return (
@@ -47,7 +49,9 @@ export default function Shortlist() {
   // getting lost in shortlist order.
   const allCards = watchlist
     .filter((w) => w.buyerId === me.id)
-    .map((w) => catalogues.find((c) => c.id === w.catalogueId))
+    .map((w) => w.catalogueId)
+    .filter((id, i, ids) => ids.indexOf(id) === i)
+    .map((id) => catalogues.find((c) => c.id === id))
     .filter((cat): cat is NonNullable<typeof cat> => !!cat)
     .map((cat) => {
       const catLots = lots.filter((l) => l.catalogueId === cat.id)
@@ -60,6 +64,7 @@ export default function Shortlist() {
       }
     })
     .sort((a, b) => a.deadline - b.deadline)
+    .filter(({ cat }) => typeFilter === 'all' || cat.type === typeFilter)
 
   // Every catalogue here is already shortlisted by definition — the only
   // remaining facet worth splitting on is status, same as Browse & Shortlist.
@@ -73,15 +78,30 @@ export default function Shortlist() {
         title="My shortlist & EMD"
         sub="Pre-bid EMD is locked per lot from your wallet. Open a catalogue to fund EMD and bid on the lots you've shortlisted."
         actions={
-          <div className="card px-4 py-2 flex items-center gap-2 text-sm">
-            <Wallet size={15} className="text-ink-muted" />
-            <span className="text-ink-muted">Wallet</span>
-            <span className="num font-bold">{inr(wallet?.balance ?? 0)}</span>
+          <div className="flex flex-col items-end gap-3">
+            <div className="card px-4 py-2 flex items-center gap-2 text-sm">
+              <Wallet size={15} className="text-ink-muted" />
+              <span className="text-ink-muted">Wallet</span>
+              <span className="num font-bold">{inr(wallet?.balance ?? 0)}</span>
+            </div>
+            <label className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+              Auction type
+              <Select
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}
+                className="w-auto min-w-[210px]"
+                aria-label="Auction type"
+              >
+                <option value="all">All auctions &amp; tenders</option>
+                <option value="forward">Forward e-auctions</option>
+                <option value="tender">Sealed tenders</option>
+              </Select>
+            </label>
           </div>
         }
       />
 
-      {allCards.length === 0 ? (
+      {watchlist.every((w) => w.buyerId !== me.id) ? (
         <EmptyState
           title="Nothing shortlisted yet"
           body="Browse live catalogues and tap the star on a catalogue you're interested in — it'll collect here so you can pick lots and fund EMD in one go."
@@ -117,13 +137,23 @@ export default function Shortlist() {
                   <Link
                     key={cat.id}
                     to={`/buyer/shortlist/${cat.id}`}
-                    className={`card card-hover flex flex-wrap items-center gap-4 px-5 py-4 ${needsAttention ? 'border-l-4 border-l-warning' : ''}`}
+                    className={cx(
+                      'card card-hover flex flex-col overflow-hidden',
+                      cat.type === 'tender' && 'border-steel/50 bg-steel-soft/30 ring-1 ring-steel/15',
+                      needsAttention && 'border-l-4 border-l-warning',
+                    )}
                   >
+                    {cat.type === 'tender' && (
+                      <div className="flex items-center gap-2 bg-steel text-white px-5 py-2 text-[11px] font-bold uppercase tracking-[0.12em]">
+                        <Lock size={13} /> Sealed tender
+                        <span className="ml-auto normal-case tracking-normal font-medium text-white/85">One offer per lot · no live bidding</span>
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center gap-4 px-5 py-4">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="num text-xs font-bold text-ember">{cat.code}</span>
                         <StatusChip status={ui} />
-                        {cat.type === 'tender' && <Chip tone="steel">Sealed tender</Chip>}
                         {needsAttention && (
                           <Chip tone="warning"><AlertTriangle size={12} /> Closing soon</Chip>
                         )}
@@ -188,6 +218,7 @@ export default function Shortlist() {
                     )}
 
                     <ChevronRight size={18} className="text-ink-faint shrink-0" />
+                    </div>
                   </Link>
                 )
               })}
