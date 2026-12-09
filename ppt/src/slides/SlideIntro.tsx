@@ -76,13 +76,12 @@ export function SlideIntro() {
       </motion.div>
       <motion.div
         className="ix-join"
-        aria-hidden
         initial={{ scale: 0, rotate: -180 }}
         animate={{ scale: 1, rotate: 0 }}
         transition={{ type: 'spring', stiffness: 160, damping: 14, delay: 1.1 }}
       >
         <i className="ix-join-orbit" />
-        <span>×</span>
+        <span>powered<br />by</span>
       </motion.div>
     </section>
   )

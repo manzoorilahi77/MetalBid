@@ -47,8 +47,8 @@
 .ix-spark-b { background: #14304f; animation-delay: 1.8s; }
 .ix-spark-c { background: #2b6cff; animation-delay: 3.6s; }
 @keyframes ix-spark { 0% { top: 4%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 96%; opacity: 0; } }
-.ix-join { position: absolute; z-index: 6; left: 1060px; top: 122px; width: 84px; height: 84px; margin: -42px 0 0 -42px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(90deg, var(--ember) 50%, #14304f 50%); border: 5px solid #faf8f5; box-shadow: 0 16px 30px -10px rgb(20 48 79 / .55); color: #fff; font: 500 50px/1 "Jost", sans-serif; }
-.ix-join span { position: relative; margin-top: -4px; }
+.ix-join { position: absolute; z-index: 6; left: 1060px; top: 122px; width: 100px; height: 100px; margin: -50px 0 0 -50px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(90deg, var(--ember) 50%, #14304f 50%); border: 5px solid #faf8f5; box-shadow: 0 16px 30px -10px rgb(20 48 79 / .55); color: #fff; font: 600 14px/1.15 "Jost", sans-serif; text-transform: uppercase; letter-spacing: .1em; text-align: center; }
+.ix-join span { position: relative; text-shadow: 0 1px 2px rgb(0 0 0 / .25); }
 .ix-join-orbit { position: absolute; inset: -16px; border-radius: 50%; border: 2px dashed rgb(20 48 79 / .45); animation: spin 14s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .fx-grid, .fx-orb, .fx-ring, .ix-pulse, .ix-spark, .ix-join-orbit, .fx-built i { animation: none; } }
