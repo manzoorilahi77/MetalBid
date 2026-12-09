@@ -122,6 +122,7 @@ export default function Shortlist() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="num text-xs font-bold text-ember">{cat.code}</span>
                         <StatusChip status={ui} />
+                        {cat.type === 'tender' && <Chip tone="steel">Sealed tender</Chip>}
                         {needsAttention && (
                           <Chip tone="warning"><AlertTriangle size={12} /> Closing soon</Chip>
                         )}
