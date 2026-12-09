@@ -80,7 +80,6 @@ export function SlideIntro() {
         animate={{ scale: 1, rotate: 0 }}
         transition={{ type: 'spring', stiffness: 160, damping: 14, delay: 1.1 }}
       >
-        <i className="ix-join-orbit" />
         <span>powered<br />by</span>
       </motion.div>
     </section>

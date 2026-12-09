@@ -47,11 +47,10 @@
 .ix-spark-b { background: #14304f; animation-delay: 1.8s; }
 .ix-spark-c { background: #2b6cff; animation-delay: 3.6s; }
 @keyframes ix-spark { 0% { top: 4%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 96%; opacity: 0; } }
-.ix-join { position: absolute; z-index: 6; left: 1060px; top: 122px; width: 100px; height: 100px; margin: -50px 0 0 -50px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(90deg, var(--ember) 50%, #14304f 50%); border: 5px solid #faf8f5; box-shadow: 0 16px 30px -10px rgb(20 48 79 / .55); color: #fff; font: 600 14px/1.15 "Jost", sans-serif; text-transform: uppercase; letter-spacing: .1em; text-align: center; }
-.ix-join span { position: relative; text-shadow: 0 1px 2px rgb(0 0 0 / .25); }
-.ix-join-orbit { position: absolute; inset: -16px; border-radius: 50%; border: 2px dashed rgb(20 48 79 / .45); animation: spin 14s linear infinite; }
+.ix-join { position: absolute; z-index: 6; left: 1060px; top: 122px; width: 260px; height: 90px; margin: -45px 0 0 -130px; display: grid; place-items: center; }
+.ix-join span { display: block; white-space: nowrap; text-align: center; font: 700 30px/1.1 "Jost", sans-serif; text-transform: uppercase; letter-spacing: .12em; padding-left: .12em; /* two-tone so each half reads on its own side of the seam */ background: linear-gradient(90deg, #14304f 50%, #fff 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .fx-grid, .fx-orb, .fx-ring, .ix-pulse, .ix-spark, .ix-join-orbit, .fx-built i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fx-grid, .fx-orb, .fx-ring, .ix-pulse, .ix-spark, .fx-built i { animation: none; } }
 /* platform flow ribbon */
 .ribbon { display: flex; margin-top: 64px; }
 .ribbon-stage { flex: 1; position: relative; display: flex; flex-direction: column; gap: 12px; }
