@@ -20,10 +20,11 @@
 --------------------------------------------------------------------------- */
 import { pool } from '../db.mjs'
 import { hasRole } from './roles.mjs'
-import { EMPTY_POLICY, isLentModule } from './accessPolicy.mjs'
+import { EMPTY_POLICY, hasCapability, isLentModule, writesOnModule } from './accessPolicy.mjs'
 
 export {
-  EMPTY_POLICY, LENDABLE_MODULES, isLentModule, viewsOnModule, validateAccessPolicyChange,
+  EMPTY_POLICY, LENDABLE_MODULES, hasCapability, isLentModule, isLentWriter, viewsOnModule, writesOnModule,
+  validateAccessPolicyChange,
 } from './accessPolicy.mjs'
 
 const fail = (status, error, message) =>
@@ -68,6 +69,41 @@ export function requireRoleOrLent(moduleKey, ...allowed) {
       return next(err)
     }
     return next(fail(403, 'forbidden', 'Your role cannot access this'))
+  }
+}
+
+/**
+ * requireRole, plus anyone an admin has lent an action (not just View) on
+ * `moduleKey` to — for the routes that move money outside /api/mutate.
+ */
+export function requireRoleOrLentWrite(moduleKey, ...allowed) {
+  const flat = allowed.flat()
+  return async (req, _res, next) => {
+    if (!req.auth) return next(fail(401, 'unauthenticated', 'Sign in to continue'))
+    if (hasRole(req.auth.role, flat)) return next()
+    try {
+      if (!['buyer', 'seller'].includes(req.auth.role)
+        && writesOnModule(await loadAccessPolicy(), req.auth, moduleKey).size > 0) return next()
+    } catch (err) {
+      return next(err)
+    }
+    return next(fail(403, 'forbidden', 'Your role cannot access this'))
+  }
+}
+
+/**
+ * A capability from Users › access — "Log in as another user", "Reset other
+ * users' passwords". Runs after requireRole: the role admits, this narrows.
+ */
+export function requireCapability(cap, message) {
+  return async (req, _res, next) => {
+    if (!req.auth) return next(fail(401, 'unauthenticated', 'Sign in to continue'))
+    try {
+      if (hasCapability(await loadAccessPolicy(), req.auth, cap)) return next()
+    } catch (err) {
+      return next(err)
+    }
+    return next(fail(403, 'forbidden', message))
   }
 }
 

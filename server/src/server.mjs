@@ -40,7 +40,7 @@ import * as auth from './api/auth.mjs'
 import * as cms from './api/cms.mjs'
 import * as uploads from './api/uploads.mjs'
 import { authorizeOps } from './api/policy.mjs'
-import { myAccess, requireRoleOrLent } from './auth/access.mjs'
+import { myAccess, requireCapability, requireRoleOrLent, requireRoleOrLentWrite } from './auth/access.mjs'
 
 import {
   authenticate, requireAuth, requireRole, requireSelfOrRole, requireGoodStanding,
@@ -182,13 +182,15 @@ app.post('/api/auth/password', requireAuth,
     }))
   }))
 
-app.post('/api/auth/reset', requireRole(ADMIN_ROLES), route(async (req, res) => {
+app.post('/api/auth/reset', requireRole(ADMIN_ROLES),
+  requireCapability('resetpw', 'Your access does not include resetting other users’ passwords'), route(async (req, res) => {
   res.json(await auth.issueTemporaryPassword({
     auth: req.auth, userId: req.body?.userId, password: req.body?.password ?? null,
   }))
 }))
 
-app.post('/api/auth/impersonate', requireRole(ADMIN_ROLES), route(async (req, res) => {
+app.post('/api/auth/impersonate', requireRole(ADMIN_ROLES),
+  requireCapability('impersonate', 'Your access does not include logging in as another user'), route(async (req, res) => {
   res.json(await auth.impersonate({
     auth: req.auth, userId: req.body?.userId, ip: clientIp(req), userAgent: req.headers['user-agent'],
   }))
@@ -290,7 +292,7 @@ app.post('/api/emd/fund', requireAuth, requireGoodStanding, route(async (req, re
 /* Crediting a wallet is Finance's act, not the account holder's: a buyer who
    could call this could type themselves a balance. A deposit CLAIM is what a
    buyer files, and it goes through /api/mutate for Finance to verify. */
-app.post('/api/wallet/credit', requireRole('finance_admin', ADMIN_ROLES), route(async (req, res) => {
+app.post('/api/wallet/credit', requireRoleOrLentWrite('finance', 'finance_admin', ADMIN_ROLES), route(async (req, res) => {
   res.json(await creditWallet(req.body ?? {}))
 }))
 
@@ -307,7 +309,7 @@ app.post('/api/mutate', requireAuth,
     res.json(await applyMutations(await authorizeOps(ops, req.auth)))
   }))
 
-app.post('/api/wallets', requireRole('finance_admin', ADMIN_ROLES), route(async (req, res) => {
+app.post('/api/wallets', requireRoleOrLentWrite('finance', 'finance_admin', ADMIN_ROLES), route(async (req, res) => {
   res.json(await saveWallet(req.body ?? {}))
 }))
 

@@ -1,4 +1,5 @@
 import { uid } from '../../lib/format'
+import { checkApprovalLimit } from '../../application/authorization'
 import { planApproveWithdrawal, planProcessWithdrawal, planFailWithdrawal, planSetWithdrawalWindow } from '../../application/withdrawalDesk'
 import type { StoreGet, StoreSet, InternalHelpers } from '../internal'
 import type { State } from '../types'
@@ -20,6 +21,11 @@ export const createWithdrawalDeskSlice = (
       withdrawalSecondSignatureFrom: s.financeConfig.withdrawalSecondSignatureFrom, now: s.now,
     })
     if (!plan) return
+    const limitError = req ? checkApprovalLimit('withdrawal', req.amount, s.role) : null
+    if (limitError) {
+      get().pushToast({ kind: 'danger', title: 'Withdrawal not approved', body: limitError })
+      return
+    }
     set((st) => ({
       withdrawalRequests: st.withdrawalRequests.map((r) =>
         r.id === id ? { ...r, status: 'under_review' as const, reviewedBy: st.currentUser?.id, reviewedAt: plan.reviewedAt } : r,

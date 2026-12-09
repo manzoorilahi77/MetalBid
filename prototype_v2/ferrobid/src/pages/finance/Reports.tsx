@@ -16,6 +16,7 @@ import { ArrowRight, Download, FileSpreadsheet, Package } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import { Button, Chip, PageHeader, Segmented, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useCanExport } from '../../lib/useAccess'
 import { inr, num, fmtDate, fmtDateTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { PERIOD_LABEL, periodBounds, within, type PeriodKey } from '../../lib/money'
@@ -34,6 +35,7 @@ function Statement({ title, sub, rows, total, tone, filename }: {
   tone?: 'profit' | 'held'
   filename: string
 }) {
+  const canExport = useCanExport('finance.reports')
   const download = () => {
     const csv: Row[] = [[title, ''], ...rows.map((r) => [r.label, r.amount] as Row)]
     if (total) csv.push([total.label, total.amount])
@@ -51,7 +53,7 @@ function Statement({ title, sub, rows, total, tone, filename }: {
           <h3 className="font-display font-bold">{title}</h3>
           <p className="text-[12px] text-ink-muted mt-0.5">{sub}</p>
         </div>
-        <Button variant="ghost" size="sm" onClick={download} aria-label={`Export ${title}`}><Download size={14} /></Button>
+        {canExport && <Button variant="ghost" size="sm" onClick={download} aria-label={`Export ${title}`}><Download size={14} /></Button>}
       </div>
       <div className="divide-y divide-line">
         {rows.map((r) => (
@@ -68,6 +70,7 @@ function Statement({ title, sub, rows, total, tone, filename }: {
 }
 
 export default function FinanceReports() {
+  const canExport = useCanExport('finance.reports')
   const now = useNow()
   const [period, setPeriod] = useState<PeriodKey>('month')
   const books = useBooks(period)
@@ -329,7 +332,7 @@ export default function FinanceReports() {
             audit events are in scope.
           </p>
         </div>
-        <Button onClick={exportAuditPack}><Download size={15} /> Export the pack</Button>
+        {canExport && <Button onClick={exportAuditPack}><Download size={15} /> Export the pack</Button>}
       </div>
 
       <div className="mt-8">

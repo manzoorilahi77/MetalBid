@@ -4,7 +4,7 @@
    changed.
 --------------------------------------------------------------------------- */
 import { uid } from '../lib/format'
-import { checkAuth } from './authorization'
+import { checkAuth, checkCapability } from './authorization'
 import type { Announcement, Catalogue, Role } from '../types'
 import type { NotificationPlan } from './opsInspection'
 
@@ -39,6 +39,11 @@ export function planSendAnnouncement(input: SendAnnouncementInput, ctx: SendAnno
   if (roleError) return { ok: false, error: roleError }
   if (!input.title.trim() || !input.body.trim()) return { ok: false, error: 'A title and a message are both required' }
   if (input.scope === 'catalogue' && !input.catalogueId) return { ok: false, error: 'Pick the auction this notice belongs to' }
+  /* A notice to every account is a capability of its own (Users › access). */
+  if (input.scope === 'platform') {
+    const capError = checkCapability('broadcast', ctx.role)
+    if (capError) return { ok: false, error: capError }
+  }
 
   const record: Announcement = {
     id: uid('ann'), scope: input.scope, catalogueId: input.scope === 'catalogue' ? input.catalogueId : undefined,

@@ -24,6 +24,7 @@ import {
 import { useStore } from '../../store/store'
 import { inr, num, fmtDateTime, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { useApprovalLimit, useCan } from '../../lib/useAccess'
 import { doDue } from '../../lib/money'
 import { Ageing, MoneyReasonModal, MoneyStat, QueueStrip, ScopeNote, SectionTitle, ThresholdNote } from '../shared/finance'
 import type { RefundRequest, RefundSource } from '../../types'
@@ -149,6 +150,10 @@ export default function Refunds() {
   const decide = useStore((s) => s.decideRefund)
   const process = useStore((s) => s.processRefund)
   const pushToast = useStore((s) => s.pushToast)
+  const refundLimit = useApprovalLimit('refund')
+  const canDecide = useCan('finance.refunds:approve')
+  const canCredit = useCan('finance.refunds:edit')
+  const noDecide = canDecide ? undefined : 'Your access does not include deciding a refund'
 
   const [tab, setTab] = useState<Tab>('decide')
   const [q, setQ] = useState('')
@@ -268,14 +273,14 @@ export default function Refunds() {
                 <div className="flex items-center gap-2 shrink-0">
                   {r.status === 'pending' && (
                     <>
-                      <Button size="sm" variant="secondary" onClick={() => setRefusing(r)}><X size={13} /> Refuse</Button>
-                      <Button size="sm" onClick={() => { decide(r.id, true); pushToast({ kind: 'success', title: 'Refund approved', body: 'Now process it to actually credit the wallet.' }) }}>
+                      <Button size="sm" variant="secondary" disabled={!canDecide} title={noDecide} onClick={() => setRefusing(r)}><X size={13} /> Refuse</Button>
+                      <Button size="sm" disabled={!canDecide || r.amount > refundLimit} title={noDecide ?? (r.amount > refundLimit ? 'Above your refund approval limit' : undefined)} onClick={() => { decide(r.id, true); pushToast({ kind: 'success', title: 'Refund approved', body: 'Now process it to actually credit the wallet.' }) }}>
                         <Check size={13} /> Approve
                       </Button>
                     </>
                   )}
                   {r.status === 'approved' && (
-                    <Button size="sm" variant="success" onClick={() => doProcess(r)}>Credit {inr(r.amount)} <ArrowRight size={13} /></Button>
+                    <Button size="sm" variant="success" disabled={!canCredit} title={canCredit ? undefined : 'Your access does not include crediting a refund'} onClick={() => doProcess(r)}>Credit {inr(r.amount)} <ArrowRight size={13} /></Button>
                   )}
                 </div>
               </div>

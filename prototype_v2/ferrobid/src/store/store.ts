@@ -46,7 +46,8 @@ import { createMasterDataSlice } from './slices/masterDataSlice'
 import { createMiscSlice } from './slices/miscSlice'
 import { createSubAdminSlice } from './slices/subAdminSlice'
 import { createAccessSlice } from './slices/accessSlice'
-import { EMPTY_POLICY } from '../lib/access'
+import { EMPTY_POLICY, accessContextFor } from '../lib/access'
+import { registerAccessResolver } from '../application/authorization'
 import type {
   AuditEvent, BankAccount, BankStatementLine, Bid, BidType, BidVoidRequest, Catalogue,
   CeoApprovalRequest, CommissionSettlement, ContentDraft, DeliveryOrder, DepositClaim,
@@ -934,6 +935,14 @@ export const useStore = create<State>((set, get) => {
     ...createSubAdminSlice(set, get, helpers),
     ...createAccessSlice(set, get, helpers),
   }
+})
+
+/* Every role-checked action also asks the signed-in person's access policy:
+   their role defaults, saved role changes and their own exceptions. With an
+   untouched policy the answer is exactly the role rule's. */
+registerAccessResolver(() => {
+  const s = useStore.getState()
+  return accessContextFor(s.accessPolicy, s.role, s.currentUser?.id, s.now)
 })
 
 /* ------------------------- derived-data helpers --------------------------- */

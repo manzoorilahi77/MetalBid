@@ -12,6 +12,7 @@ import { Ban, Download, Flag, Gauge, TrendingUp, Users, Zap } from 'lucide-react
 import { Page } from '../../layout/Chrome'
 import { Button, Chip, EmptyState, PageHeader, ProgressBar, Segmented, Stat, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useCanExport } from '../../lib/useAccess'
 import { fmtDate, inrCompact, num } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { SectionTitle, useAuctionRows } from './shared'
@@ -55,6 +56,7 @@ function MeterRow({ label, value, max, display, tone }: {
 }
 
 export default function AuctionReports() {
+  const canExport = useCanExport('auction.reports')
   const now = useNow()
   const rows = useAuctionRows()
   const voidRequests = useStore((s) => s.bidVoidRequests)
@@ -154,9 +156,11 @@ export default function AuctionReports() {
           <div className="flex items-center gap-2">
             <Segmented value={win} onChange={setWin}
               options={WINDOWS.map((w) => ({ key: w.key, label: w.label }))} />
-            <Button variant="secondary" size="sm" disabled={closed.length === 0} onClick={exportCsv}>
-              <Download size={14} /> Export
-            </Button>
+            {canExport && (
+              <Button variant="secondary" size="sm" disabled={closed.length === 0} onClick={exportCsv}>
+                <Download size={14} /> Export
+              </Button>
+            )}
           </div>
         }
       />

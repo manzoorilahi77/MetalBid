@@ -29,7 +29,7 @@
    status-restrictive here would misrepresent what the writer actually checks.
 --------------------------------------------------------------------------- */
 import { FIELD_INSPECTION_ROLES, LOT_GATE_ROLES, PUBLISH_ROLES } from '../store/constants'
-import { checkRole } from './authorization'
+import { checkAccess } from './authorization'
 import type { LotStatus, Role } from '../types'
 
 export type LotWriterKey =
@@ -117,7 +117,21 @@ export const LOT_WRITER_RULES: Record<LotWriterKey, LotWriterRule> = {
  *  parallel way of comparing a role against a list. */
 export function checkLotWriterRole(key: LotWriterKey, role: Role): string | null {
   const rule = LOT_WRITER_RULES[key]
-  return checkRole(rule.roles, role, rule.roleError)
+  return checkAccess(rule.roles, role, rule.roleError, LOT_WRITER_PERMISSIONS[key])
+}
+
+/** Where each lot writer sits in the access catalogue (lib/access.ts), so the
+ *  access policy can narrow or lend it — see checkAccess in authorization.ts. */
+export const LOT_WRITER_PERMISSIONS: Record<LotWriterKey, string> = {
+  submitInspection: 'field.inspect:create',
+  decideLot: 'ops.approvals:approve',
+  waiveInspection: 'ops.approvals:edit',
+  publishCatalogue: 'ops.catalogue:create',
+  publishDraftCatalogue: 'auction.schedule:approve',
+  resolveFlaggedLot: 'ops.approvals:edit',
+  approveStaSale: 'ops.settlement:approve',
+  markStaUnsold: 'ops.settlement:approve',
+  returnRefusedLotToPipeline: 'ops.settlement:edit',
 }
 
 /** Returns the status error for this writer, or null if the status is a

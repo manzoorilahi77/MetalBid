@@ -41,7 +41,8 @@ function VerifyModal({ claim, onClose }: { claim: DepositClaim | null; onClose: 
   const reject = useStore((s) => s.rejectDepositClaim)
   const matchBankLine = useStore((s) => s.matchBankLine)
   const pushToast = useStore((s) => s.pushToast)
-  const { canExecute } = useFinanceScope()
+  const { can } = useFinanceScope()
+  const canExecute = can('finance.deposits:approve')
 
   const [picked, setPicked] = useState<string | null>(null)
   const [rejecting, setRejecting] = useState(false)
@@ -62,7 +63,7 @@ function VerifyModal({ claim, onClose }: { claim: DepositClaim | null; onClose: 
 
   const doApprove = () => {
     if (!line) return
-    if (!canExecute) { pushToast({ kind: 'warning', title: 'Read-only', body: 'Only the Finance Administrator can credit a wallet.' }); return }
+    if (!canExecute) { pushToast({ kind: 'warning', title: 'Read-only', body: 'Your access does not include approving a deposit.' }); return }
     matchBankLine(line.id, claim.id, 'deposit')
     approve(claim.id)
     pushToast({ kind: 'success', title: 'Deposit credited', body: `${inr(claim.amount)} added to ${buyer?.firm ?? 'the buyer'}'s wallet and matched to ${line.ref}.` })
@@ -70,7 +71,7 @@ function VerifyModal({ claim, onClose }: { claim: DepositClaim | null; onClose: 
   }
 
   const doReject = () => {
-    if (!canExecute) { pushToast({ kind: 'warning', title: 'Read-only', body: 'Only the Finance Administrator can decide a deposit claim.' }); return }
+    if (!canExecute) { pushToast({ kind: 'warning', title: 'Read-only', body: 'Your access does not include deciding a deposit claim.' }); return }
     reject(claim.id, reason.trim())
     pushToast({ kind: 'info', title: 'Deposit claim rejected', body: 'The buyer has been told why and can resubmit with better proof.' })
     close()

@@ -18,6 +18,7 @@ import {
   Avatar, Button, Chip, EmptyState, Field, Input, PageHeader, Segmented, Select, Stat,
 } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useCanExport } from '../../lib/useAccess'
 import { fmtDateTime, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import type { AuditEvent } from '../../types'
@@ -41,6 +42,7 @@ const AREAS: { key: string; label: string; match: (a: string) => boolean }[] = [
 ]
 
 export default function MyActivity() {
+  const canExport = useCanExport('sub.activity')
   const now = useNow()
   const auditEvents = useStore((s) => s.auditEvents)
   const users = useStore((s) => s.users)
@@ -68,7 +70,7 @@ export default function MyActivity() {
       <PageHeader
         title="My activity"
         sub="Everything you have done, in time order. The same record anyone reviewing your work reads — which is the point of being able to read it yourself."
-        actions={
+        actions={canExport && (
           <Button
             variant="secondary"
             onClick={() => pushToast({
@@ -78,7 +80,7 @@ export default function MyActivity() {
             })}>
             <Download size={15} /> Export
           </Button>
-        }
+        )}
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">

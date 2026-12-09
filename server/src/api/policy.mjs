@@ -34,6 +34,7 @@
 import { pool } from '../db.mjs'
 import { ENTITIES } from './entities.mjs'
 import { hasRole, isStaff, ADMIN_ROLES } from '../auth/roles.mjs'
+import { isLentWriter, loadAccessPolicy } from '../auth/access.mjs'
 
 const deny = (message) =>
   Object.assign(new Error(message), { status: 403, code: 'forbidden', expected: true })
@@ -133,7 +134,10 @@ export async function authorizeOps(ops, auth) {
     const allowed = spec.writableBy ?? []
     const wildcard = allowed.includes('*')
     if (!wildcard && !hasRole(auth.role, allowed)) {
-      throw deny(`Your role cannot change ${label(entity)}`)
+      /* Users › access can lend a desk's actions to someone outside it. */
+      if (!staff || !isLentWriter(await loadAccessPolicy(), auth, entity)) {
+        throw deny(`Your role cannot change ${label(entity)}`)
+      }
     }
     if (ADMIN_ONLY.has(entity) && !admin) {
       throw deny(`Only an administrator can change ${label(entity)}`)

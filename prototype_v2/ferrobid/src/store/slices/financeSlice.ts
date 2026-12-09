@@ -1,4 +1,5 @@
 import { uid } from '../../lib/format'
+import { checkApprovalLimit } from '../../application/authorization'
 import { planConfirmBuyerPayment } from '../../application/financePayments'
 import { planRaiseEmdForfeiture, planWaiveEmdForfeiture } from '../../application/emdForfeiture'
 import { planSetFinanceConfig } from '../../application/financeConfig'
@@ -81,6 +82,8 @@ export const createFinanceSlice = (
     })
     if (!result.ok) return result
     const { plan } = result
+    const limitError = checkApprovalLimit('payment', plan.due, s.role)
+    if (limitError) return { ok: false, error: limitError }
 
     set((st) => ({
       deliveryOrders: st.deliveryOrders.map((x) => (x.id === doId ? { ...x, paidAmount: plan.due, stage: plan.stage } : x)),
@@ -185,6 +188,13 @@ export const createFinanceSlice = (
     const record = s.refundRequests.find((r) => r.id === id)
     const plan = planDecideRefund(approve, note, { role: s.role, record, party: record ? s.users.find((u) => u.id === record.userId) : undefined, now: s.now })
     if (!plan) return
+    /* An approval above the person's refund limit is refused here; the
+       Refunds desk disables the button first, so this is the backstop. */
+    const limitError = plan.approve && record ? checkApprovalLimit('refund', record.amount, s.role) : null
+    if (limitError) {
+      get().pushToast({ kind: 'danger', title: 'Refund not approved', body: limitError })
+      return
+    }
     set((st) => ({
       refundRequests: st.refundRequests.map((r) =>
         r.id === id

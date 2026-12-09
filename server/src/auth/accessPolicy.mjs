@@ -46,6 +46,74 @@ export function isLentModule(policy, auth, moduleKey, day) {
   return viewsOnModule(policy, auth, moduleKey, day).size > 0
 }
 
+/* ------------------------------ lent actions ------------------------------ */
+
+/** Entities a lent action on a desk may write through /api/mutate. Explicit
+ *  rather than inferred from `writableBy`: bids, the audit trail, the money
+ *  registry and anything else not named here stay with their own roles. */
+export const LENT_WRITE_ENTITIES = {
+  finance: ['deliveryOrders', 'bankAccounts', 'depositClaims', 'withdrawalRequests', 'refundRequests',
+    'emdForfeitures', 'invoices', 'bankStatementLines', 'commissionSettlements', 'demandDrafts', 'ceoApprovals'],
+  auction: ['catalogues', 'cancellationRequests', 'bidVoidRequests', 'resultConfirmations', 'staReferrals',
+    'emdExemptionRequests', 'announcements'],
+  ops: ['lots', 'catalogues', 'deliveryOrders', 'staReferrals', 'inspectionSlots', 'demandDrafts', 'termsSets', 'ceoApprovals'],
+}
+
+const isWrite = (k) => typeof k === 'string' && !k.endsWith(':view') && !k.endsWith(':export')
+
+/** The action keys (Create, Edit, Approve, Void) on `moduleKey` this person
+ *  holds through a saved role record or their own unexpired exceptions. A
+ *  role's untouched defaults never lend anything outside its own desks, so
+ *  only saved records count here. */
+export function writesOnModule(policy, auth, moduleKey, day = today()) {
+  const prefix = `${moduleKey}.`
+  const mine = (k) => typeof k === 'string' && k.startsWith(prefix) && isWrite(k)
+  const keys = new Set((policy?.roles?.[auth.role]?.permissions ?? []).filter(mine))
+  const rec = policy?.users?.[auth.userId]
+  if (rec && !(rec.until && rec.until < day)) {
+    for (const o of rec.overrides ?? []) {
+      if (!mine(o?.key)) continue
+      if (o.mode === 'grant') keys.add(o.key)
+      else if (o.mode === 'remove') keys.delete(o.key)
+    }
+  }
+  return keys
+}
+
+/** True when a staff account may write `entity` on a loan of some desk. */
+export function isLentWriter(policy, auth, entity, day) {
+  if (CUSTOMER_ROLES.includes(auth.role)) return false
+  return LENDABLE_MODULES.some((m) =>
+    (LENT_WRITE_ENTITIES[m] ?? []).includes(entity) && writesOnModule(policy, auth, m, day).size > 0)
+}
+
+/* ------------------------------ capabilities ------------------------------ */
+
+/** Each role's capabilities and limits before anyone edits them — the same
+ *  table as DEFAULT_SETTINGS in the frontend's lib/access.ts. */
+export const ROLE_DEFAULT_SETTINGS = {
+  field_exec: { limits: { refund: 'none', payment: 'none', withdrawal: 'none' }, caps: { afterhours: true } },
+  exec_manager: { limits: { refund: 'none', payment: 'none', withdrawal: 'none' }, caps: { export: true, broadcast: true, afterhours: true } },
+  auction_manager: { limits: { refund: 'none', payment: 'none', withdrawal: 'none' }, caps: { export: true, broadcast: true, afterhours: true } },
+  finance_admin: { limits: { refund: 'unlimited', payment: 'unlimited', withdrawal: 'unlimited' }, caps: { export: true, unmask: true, afterhours: true } },
+  sub_admin: { limits: { refund: 'none', payment: 'none', withdrawal: 'none' }, caps: { impersonate: true, resetpw: true, export: true, unmask: true, broadcast: true, afterhours: true } },
+  ceo: { limits: { refund: 'unlimited', payment: 'unlimited', withdrawal: 'unlimited' }, caps: { export: true, unmask: true, afterhours: true } },
+  buyer: { limits: { refund: 'none', payment: 'none', withdrawal: 'none' }, caps: {} },
+  seller: { limits: { refund: 'none', payment: 'none', withdrawal: 'none' }, caps: {} },
+}
+
+const roleSettings = (policy, role) => policy?.roles?.[role]?.settings ?? ROLE_DEFAULT_SETTINGS[role] ?? { limits: {}, caps: {} }
+
+/** True when this person holds a capability: the Super Admin always; anyone
+ *  else through their role (saved or default) and their own exceptions. */
+export function hasCapability(policy, auth, cap, day = today()) {
+  if (auth.role === 'super_admin') return true
+  const rec = policy?.users?.[auth.userId]
+  const ext = rec && !(rec.until && rec.until < day) ? rec.extended?.caps : undefined
+  if (ext && typeof ext[cap] === 'boolean') return ext[cap]
+  return !!roleSettings(policy, auth.role).caps?.[cap]
+}
+
 /* ------------------------------- validation ------------------------------- */
 
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
@@ -125,7 +193,7 @@ export async function validateAccessPolicyChange(prev, next, actor, roleOf) {
 
   for (const r of changedRoles) {
     if (PROTECTED_ROLES.includes(r)) throw refused('Only a Super Admin can change that role')
-    const lift = raised(before.roles?.[r]?.settings, next.roles[r]?.settings)
+    const lift = raised(before.roles?.[r]?.settings ?? ROLE_DEFAULT_SETTINGS[r], next.roles[r]?.settings)
     if (lift.impersonate) throw refused('Only a Super Admin can grant “Log in as another user”')
     if (lift.overCap) throw refused('A Sub Admin can set approval limits up to ₹5 lakh')
   }

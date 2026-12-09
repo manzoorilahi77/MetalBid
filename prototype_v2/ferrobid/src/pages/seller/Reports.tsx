@@ -4,9 +4,11 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Page } from '../../layout/Chrome'
 import { Button, EmptyState, PageHeader, ProgressBar, Stat, StatusChip, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useCanExport } from '../../lib/useAccess'
 import { inr, inrCompact } from '../../lib/format'
 
 export default function SellerReports() {
+  const canExport = useCanExport('seller.reports')
   const me = useStore((s) => s.currentUser)
   const catalogues = useStore((s) => s.catalogues)
   const lots = useStore((s) => s.lots)
@@ -36,7 +38,7 @@ export default function SellerReports() {
   return (
     <Page>
       <PageHeader title="Results & reports" sub="Realisation across your closed catalogues. Values are H1 × indicative quantity — final invoices follow weighment."
-        actions={<Button variant="secondary" onClick={() => pushToast({ kind: 'info', title: 'Exporting report', body: 'ferrobid_results.xlsx (demo)' })}><Download size={15} /> Export XLSX</Button>} />
+        actions={canExport && <Button variant="secondary" onClick={() => pushToast({ kind: 'info', title: 'Exporting report', body: 'ferrobid_results.xlsx (demo)' })}><Download size={15} /> Export XLSX</Button>} />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Stat label="Total realised" value={inrCompact(totalRealised)} tone="ember" sub={`${soldLots.length} lots sold`} />

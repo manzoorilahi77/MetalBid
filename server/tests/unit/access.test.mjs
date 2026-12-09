@@ -73,3 +73,56 @@ test('a save from a stale copy is refused as a conflict', async () => {
   await assert.rejects(validateAccessPolicyChange(stored, { ...grantDoc('a2'), rev: 1 }, { role: 'super_admin', userId: 's' }, roleOf({ a2: 'auction_manager' })), /changed since/)
   await validateAccessPolicyChange(stored, { ...grantDoc('a1'), rev: 7 }, { role: 'super_admin', userId: 's' }, roleOf({ a1: 'auction_manager' }))
 })
+
+/* ---------------------------- phase 2: actions ---------------------------- */
+
+const { isLentWriter, writesOnModule, hasCapability, ROLE_DEFAULT_SETTINGS } = await import('../../src/auth/accessPolicy.mjs')
+const DAY = '2026-12-08'
+
+test('a lent action lets a staff account write that desk’s records, and only those', () => {
+  const policy = { version: 1, roles: {}, users: { u1: { overrides: [{ key: 'finance.refunds:approve', mode: 'grant' }], extended: {}, reason } } }
+  const am = { userId: 'u1', role: 'auction_manager' }
+  assert.equal(isLentWriter(policy, am, 'refundRequests', DAY), true)
+  assert.equal(isLentWriter(policy, am, 'bids', DAY), false)
+  assert.equal(isLentWriter(policy, am, 'companyBankAccounts', DAY), false)
+  assert.equal(isLentWriter(policy, am, 'users', DAY), false)
+})
+
+test('View alone, a customer or an expired loan never writes', () => {
+  const view = { version: 1, roles: {}, users: { u1: { overrides: [{ key: 'finance.refunds:view', mode: 'grant' }], extended: {}, reason } } }
+  assert.equal(isLentWriter(view, { userId: 'u1', role: 'auction_manager' }, 'refundRequests', DAY), false)
+  const grant = { version: 1, roles: {}, users: { b1: { overrides: [{ key: 'finance.refunds:approve', mode: 'grant' }], extended: {}, reason } } }
+  assert.equal(isLentWriter(grant, { userId: 'b1', role: 'buyer' }, 'refundRequests', DAY), false)
+  const old = { version: 1, roles: {}, users: { u1: { overrides: [{ key: 'finance.refunds:approve', mode: 'grant' }], extended: {}, reason, until: '2026-12-01' } } }
+  assert.equal(isLentWriter(old, { userId: 'u1', role: 'auction_manager' }, 'refundRequests', DAY), false)
+})
+
+test('a personal removal takes back a role-level loan', () => {
+  const policy = {
+    version: 1,
+    roles: { exec_manager: { permissions: ['finance.payments:approve'], settings: {}, reason } },
+    users: { u1: { overrides: [{ key: 'finance.payments:approve', mode: 'remove' }], extended: {}, reason } },
+  }
+  assert.equal(writesOnModule(policy, { userId: 'u2', role: 'exec_manager' }, 'finance', DAY).size, 1)
+  assert.equal(writesOnModule(policy, { userId: 'u1', role: 'exec_manager' }, 'finance', DAY).size, 0)
+})
+
+test('capabilities: role defaults, a role edit, a personal exception; Super Admin always', () => {
+  const sub = { userId: 's1', role: 'sub_admin' }
+  assert.equal(hasCapability(EMPTY_POLICY, sub, 'impersonate', DAY), true)
+  assert.equal(hasCapability(EMPTY_POLICY, { userId: 'f1', role: 'finance_admin' }, 'impersonate', DAY), false)
+  const off = { version: 1, roles: {}, users: { s1: { overrides: [], extended: { caps: { impersonate: false } }, reason } } }
+  assert.equal(hasCapability(off, sub, 'impersonate', DAY), false)
+  assert.equal(hasCapability(off, sub, 'resetpw', DAY), true)
+  const role = { version: 1, roles: { sub_admin: { permissions: [], settings: { limits: {}, caps: { resetpw: false } }, reason } }, users: {} }
+  assert.equal(hasCapability(role, sub, 'resetpw', DAY), false)
+  assert.equal(hasCapability(off, { userId: 'x', role: 'super_admin' }, 'impersonate', DAY), true)
+})
+
+test('a Sub Admin saving a role whose default limit is already unlimited is not refused for it', async () => {
+  const next = {
+    version: 1, rev: 1, users: {},
+    roles: { finance_admin: { permissions: ['finance.refunds:view'], settings: { scope: 'all', regions: [], yards: [], ...ROLE_DEFAULT_SETTINGS.finance_admin }, reason } },
+  }
+  await validateAccessPolicyChange(EMPTY_POLICY, next, { role: 'sub_admin', userId: 's1' }, roleOf({}))
+})

@@ -23,6 +23,7 @@ import { Avatar, Button, Chip, EmptyState, Field, Input, Modal, PageHeader, Text
 import { useStore, WEEKDAY_LABELS } from '../../store/store'
 import { inr, num, fmtDateTime, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { useApprovalLimit } from '../../lib/useAccess'
 import { Ageing, MoneyStat, QueueStrip, ScopeNote, SectionTitle, useFinanceScope } from '../shared/finance'
 import type { WithdrawalRequest } from '../../types'
 
@@ -59,7 +60,8 @@ export default function Withdrawals() {
   const fail = useStore((s) => s.failWithdrawal)
   const pushToast = useStore((s) => s.pushToast)
 
-  const { canExecute } = useFinanceScope()
+  const { can } = useFinanceScope()
+  const reviewLimit = useApprovalLimit('withdrawal')
   const win = useWindowState()
   const [tab, setTab] = useState<Tab>('review')
   const [q, setQ] = useState('')
@@ -94,7 +96,8 @@ export default function Withdrawals() {
   }, [tab, toReview, toProcess, done, q, users, wallets, accounts, me?.id, cfg.withdrawalSecondSignatureFrom])
 
   const doReview = (r: WithdrawalRequest) => {
-    if (!canExecute) { pushToast({ kind: 'warning', title: 'Read-only', body: 'Only the Finance Administrator can review a withdrawal.' }); return }
+    if (!can('finance.withdrawals:approve')) { pushToast({ kind: 'warning', title: 'Read-only', body: 'Your access does not include reviewing a withdrawal.' }); return }
+    if (r.amount > reviewLimit) { pushToast({ kind: 'warning', title: 'Above your limit', body: `${inr(r.amount)} is above your withdrawal approval limit — someone with a higher limit has to review it.` }); return }
     review(r.id)
     pushToast({
       kind: 'success', title: 'Reviewed',
@@ -110,7 +113,7 @@ export default function Withdrawals() {
 
   const doFail = () => {
     if (!failing) return
-    if (!canExecute) { pushToast({ kind: 'warning', title: 'Read-only', body: 'Only the Finance Administrator can reverse a withdrawal.' }); setFailing(null); return }
+    if (!can('finance.withdrawals:void')) { pushToast({ kind: 'warning', title: 'Read-only', body: 'Your access does not include reversing a withdrawal.' }); setFailing(null); return }
     fail(failing.id, reason.trim())
     pushToast({ kind: 'info', title: 'Withdrawal reversed', body: `${inr(failing.amount)} has gone back to the customer's wallet with the reason shown.` })
     setFailing(null); setReason('')
@@ -220,7 +223,7 @@ export default function Withdrawals() {
                   {r.status === 'requested' && (
                     <>
                       <Button size="sm" variant="secondary" onClick={() => setFailing(r)}><X size={13} /> Reverse</Button>
-                      <Button size="sm" disabled={accountUnverified} onClick={() => doReview(r)}>
+                      <Button size="sm" disabled={accountUnverified || r.amount > reviewLimit} title={r.amount > reviewLimit ? 'Above your withdrawal approval limit' : undefined} onClick={() => doReview(r)}>
                         Review <ArrowRight size={13} />
                       </Button>
                     </>

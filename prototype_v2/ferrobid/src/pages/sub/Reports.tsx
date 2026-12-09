@@ -16,12 +16,14 @@ import { BarChart3, Download, Gauge, Layers, Users2 } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import { Button, Chip, PageHeader, ProgressBar, Segmented, Stat } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useCanExport } from '../../lib/useAccess'
 import { inrCompact, num } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { periodBounds, within, type PeriodKey } from '../../lib/money'
 import { useWorkBoard } from './shared'
 
 export default function SubReports() {
+  const canExport = useCanExport('sub.reports')
   const now = useNow()
   const catalogues = useStore((s) => s.catalogues)
   const lots = useStore((s) => s.lots)
@@ -107,9 +109,11 @@ export default function SubReports() {
               value={period}
               onChange={setPeriod}
             />
-            <Button variant="secondary" onClick={() => exportPack('Operations pack')}>
-              <Download size={15} /> Export
-            </Button>
+            {canExport && (
+              <Button variant="secondary" onClick={() => exportPack('Operations pack')}>
+                <Download size={15} /> Export
+              </Button>
+            )}
           </div>
         }
       />

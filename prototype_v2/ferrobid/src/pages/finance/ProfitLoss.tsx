@@ -18,6 +18,7 @@ import { ArrowRight, Download, Info, TrendingUp } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import { Button, Chip, EmptyState, PageHeader, Segmented, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useCanExport } from '../../lib/useAccess'
 import { inr, inrCompact, num } from '../../lib/format'
 import { PERIOD_LABEL, delta, type PeriodKey } from '../../lib/money'
 import { LedgerRow, MoneyStat, ShareBar, ScopeNote, commissionBreakdown, useBooks } from '../shared/finance'
@@ -97,6 +98,7 @@ function Breakdown({ title, rows, empty }: {
 }
 
 export default function ProfitLoss() {
+  const canExport = useCanExport('finance.pnl')
   const [period, setPeriod] = useState<PeriodKey>('month')
   const books = useBooks(period)
   const users = useStore((s) => s.users)
@@ -176,7 +178,7 @@ export default function ProfitLoss() {
               options={(['month', 'quarter', 'year', 'all'] as PeriodKey[]).map((k) => ({ key: k, label: PERIOD_LABEL[k] }))}
               value={period} onChange={setPeriod}
             />
-            <Button variant="secondary" size="sm" onClick={exportPack}><Download size={14} /> Export</Button>
+            {canExport && <Button variant="secondary" size="sm" onClick={exportPack}><Download size={14} /> Export</Button>}
           </>
         }
       />

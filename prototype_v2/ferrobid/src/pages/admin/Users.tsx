@@ -30,6 +30,7 @@ import { activeUserRecord, isManagedRole } from '../../lib/access'
 import { IMPERSONATION_BLOCKED_ROLES, ROLE_HOME, ROLE_LABEL, useStore } from '../../store/store'
 import { fmtDate, inrCompact, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { useMySettings } from '../../lib/useAccess'
 import type { AccountStatus, Standing, User } from '../../types'
 
 /** The editable half of an account, seeded from the record. Kept as a plain
@@ -58,7 +59,7 @@ const roleChipTone: Record<'buyer' | 'seller' | 'staff', 'steel' | 'ember' | 'ne
 const roleChipToneFor = (role: User['role']) =>
   roleChipTone[role === 'buyer' ? 'buyer' : role === 'seller' ? 'seller' : 'staff']
 
-/** Which account this desk most recently opened — Manage or Log in as —
+/** Which account this desk most recently opened — Manage, Access or Log in as —
  *  so coming back to a long roster doesn't mean re-finding it by eye.
  *  Kept outside the store: it is where-was-I for this browser, not data
  *  about the account, and it has to survive the page unmounting while
@@ -86,6 +87,12 @@ export default function Users() {
   const impersonateUser = useStore((s) => s.impersonateUser)
   const decideSellerKyc = useStore((s) => s.decideSellerKyc)
   const pushToast = useStore((s) => s.pushToast)
+  const myRole = useStore((s) => s.role)
+  const mySettings = useMySettings()
+  /* Users › access: "Log in as another user" and "Reset other users'
+     passwords" are capabilities the actor has to hold, not just their role. */
+  const canImpersonate = myRole === 'super_admin' || !!mySettings.caps.impersonate
+  const canResetPw = myRole === 'super_admin' || !!mySettings.caps.resetpw
 
   const [signingInAs, setSigningInAs] = useState<string | null>(null)
   const [lastTouchedId, setLastTouchedId] = useState<string | null>(() => readLastTouched())
@@ -276,12 +283,6 @@ export default function Users() {
                   <td className="px-4 py-2.5 num text-right font-semibold">{w ? inrCompact(w.balance + w.emdLocked) : '—'}</td>
                   <td className="px-4 py-2.5 text-right">
                     <div className="flex justify-end gap-1.5">
-                      {!IMPERSONATION_BLOCKED_ROLES.includes(u.role) && st === 'active' && u.id !== currentUser?.id && (
-                        <Button variant="ghost" size="sm" disabled={signingInAs === u.id} loading={signingInAs === u.id}
-                          onClick={() => void logInAs(u)} title={`Sign in as ${u.name} — no password needed`}>
-                          <LogIn size={14} /> Log in as
-                        </Button>
-                      )}
                       {isManagedRole(u.role) && (
                         <Button variant="ghost" size="sm" onClick={() => setTab('people', u.id)} title="Role permissions and this person’s exceptions">
                           <SlidersHorizontal size={14} /> Access
@@ -416,6 +417,13 @@ export default function Users() {
                   Apply standing change
                 </Button>
               )}
+              {canImpersonate && !IMPERSONATION_BLOCKED_ROLES.includes(managed.role) && managedStatus === 'active' && managed.id !== currentUser?.id && (
+                <Button variant="secondary" size="sm" disabled={signingInAs === managed.id} loading={signingInAs === managed.id}
+                  onClick={() => { const u = managed; setManaged(null); void logInAs(u) }} title={`Sign in as ${managed.name} — no password needed`}>
+                  <LogIn size={14} /> Log in as {managed.name.split(' ')[0]}
+                </Button>
+              )}
+              {canResetPw && (<>
               <Button variant="secondary" size="sm" disabled={resetting} loading={resetting}
                 onClick={async () => {
                   setResetting(true)
@@ -434,6 +442,7 @@ export default function Users() {
               {resetMode === 'manual' && (
                 <Input className="num h-9 w-56" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="8+ chars, a capital and a digit" />
               )}
+              </>)}
               <Button variant="ghost" className={cx('ml-auto', managedStatus === 'active' ? 'text-danger' : 'text-success')}
                 onClick={() => {
                   const next: AccountStatus = managedStatus === 'active' ? 'suspended' : 'active'

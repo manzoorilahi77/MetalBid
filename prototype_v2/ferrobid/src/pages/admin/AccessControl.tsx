@@ -76,10 +76,12 @@ function EnforcementNote() {
     <div className="card bg-surface-2 border-0 p-3.5 text-[12.5px] text-ink-muted flex gap-2.5">
       <Info size={15} className="shrink-0 mt-0.5 text-steel" />
       <div>
-        <strong className="text-ink">What takes effect now:</strong> View — menus, pages and the data behind them (the server
-        checks lent desks too). Create, Edit, Approve, Void and Export, data scope, money limits and special capabilities are
-        saved, audited and shown to the person; each screen starts honouring them in the next phase. Locked cells are
-        never the admin's to give.
+        <strong className="text-ink">What takes effect:</strong> every ticked cell. View opens the menu, the page and its
+        data; Create, Edit, Approve and Void are checked by the action itself, so taking one away refuses it and lending one
+        lets that person do it; Export shows or hides the download. Money approval limits, log in as, password resets,
+        platform announcements and after-hours working are enforced too. <strong className="text-ink">Recorded only, for now:</strong>{' '}
+        data scope and unmasked personal data. Locked cells are never the admin's to give — live-sale floor controls,
+        bidding and EMD funding stay with their own roles.
       </div>
     </div>
   )
@@ -177,6 +179,7 @@ function PermissionMatrix({ role, perms, base, category, onToggle, onLevel, read
                       {m.extendable && <Chip tone="steel" className="h-5 text-[10.5px]">Can be lent</Chip>}
                       {m.fixedView && <Chip className="h-5 text-[10.5px]">Everyone keeps View</Chip>}
                       {lent && <Chip className="h-5 text-[10.5px]"><Lock size={10} /> Not for this role</Chip>}
+                      {m.note && <span className="basis-full text-[11.5px] text-ink-faint">{m.note}</span>}
                       {!readOnly && !lent && (
                         <div className="ml-auto flex items-center gap-1">
                           <span className="text-[11px] text-ink-faint mr-1">Set all:</span>
@@ -201,7 +204,7 @@ function PermissionMatrix({ role, perms, base, category, onToggle, onLevel, read
                       if (!s.actions.includes(a)) return <td key={a} className="text-center text-ink-faint/60">—</td>
                       const key = permKey(s.id, a)
                       const c = cell(key)
-                      const fixed = m.fixedView && a === 'view'
+                      const fixed = !!m.fixedView && a === 'view'
                       if (c.locked) {
                         return (
                           <td key={a} className="text-center" title={c.locked}>
@@ -314,7 +317,7 @@ function SettingsEditor({ value, base, onChange, readOnly, isSub, role }: {
     <div className="grid lg:grid-cols-3 gap-4 items-start">
       <div className="card p-4 space-y-3">
         <div className="font-display font-bold text-[14px]">Data scope</div>
-        <p className="text-xs text-ink-muted -mt-2">Which records they see inside the sections they hold.</p>
+        <p className="text-xs text-ink-muted -mt-2">Which records they see inside the sections they hold. <span className="text-ink-faint">Recorded — screens do not filter by it yet.</span></p>
         <Select value={value.scope} disabled={readOnly || customer} className={mark(!!base && base.scope !== value.scope)}
           onChange={(e) => onChange({ ...value, scope: e.target.value as AccessScope })}>
           {scopes.map((k) => <option key={k} value={k}>{SCOPE_LABEL[k]}</option>)}
@@ -375,6 +378,7 @@ function SettingsEditor({ value, base, onChange, readOnly, isSub, role }: {
                 <div className="text-[13px] font-semibold flex items-center gap-1.5">
                   {c.label}
                   <Chip tone={c.tier === 'Critical' ? 'danger' : c.tier === 'Sensitive' ? 'warning' : 'neutral'} className="h-5 text-[10px] px-1.5">{c.tier}</Chip>
+                  {c.recorded && <span title="Saved and shown, not yet enforced"><Chip className="h-5 text-[10px] px-1.5">Recorded</Chip></span>}
                 </div>
                 <div className="text-[11.5px] text-ink-faint">{blocked ? 'Only a Super Admin can grant this.' : c.hint}</div>
               </div>

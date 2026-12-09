@@ -22,6 +22,7 @@ import { ArrowDownRight, ArrowUpRight, Landmark, Lock, Minus } from 'lucide-reac
 import { Button, Chip, Field, Input, Modal, Textarea, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { useNow } from '../../lib/useTick'
+import { useMyPermissions } from '../../lib/useAccess'
 import { inr, inrCompact, num } from '../../lib/format'
 import {
   billableLots, buyerPremiumFor, clearedValue, commissionFor, commissionTotal, delta, doDue, doOutstanding,
@@ -354,11 +355,16 @@ export function useFinanceQueues() {
 export function useFinanceScope() {
   const role = useStore((s) => s.role)
   const me = useStore((s) => s.currentUser)
+  const perms = useMyPermissions()
+  const finance = role === 'finance_admin' || role === 'super_admin'
   return {
     role,
     me,
-    /** True when this account may actually move money. */
-    canExecute: role === 'finance_admin' || role === 'super_admin',
+    /** True when this account may move money on at least one screen — Finance
+     *  itself, or someone an admin has lent a Finance action to. */
+    canExecute: finance || [...perms].some((k) => k.startsWith('finance.') && !k.endsWith(':view') && !k.endsWith(':export')),
+    /** One action on one Finance screen (`finance.refunds:approve`). */
+    can: (key: string) => role === 'super_admin' || perms.has(key),
   }
 }
 

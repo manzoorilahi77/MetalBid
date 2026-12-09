@@ -25,6 +25,7 @@ import {
   Avatar, Button, Chip, EmptyState, Field, Input, Modal, PageHeader, Select, Textarea, cx,
 } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useCan, useCanExport } from '../../lib/useAccess'
 import { inr, num, fmtDate, fmtDateTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { doDue } from '../../lib/money'
@@ -118,6 +119,8 @@ function IssueModal({ open, onClose }: { open: boolean; onClose: () => void }) {
 
 /* --------------------------------- page ------------------------------------ */
 export default function Invoices() {
+  const canExport = useCanExport('finance.invoices')
+  const canIssue = useCan('finance.invoices:create')
   const now = useNow()
   const invoices = useStore((s) => s.invoices)
   const deliveryOrders = useStore((s) => s.deliveryOrders)
@@ -194,8 +197,8 @@ export default function Invoices() {
         sub="The documents behind every rupee — buyer tax invoices and seller commission receipts. Generated from the records, never typed."
         actions={
           <>
-            <Button variant="secondary" size="sm" onClick={exportRegister}><Download size={14} /> Export register</Button>
-            <Button size="sm" onClick={() => setIssuing(true)}><Plus size={15} /> Issue an invoice</Button>
+            {canExport && <Button variant="secondary" size="sm" onClick={exportRegister}><Download size={14} /> Export register</Button>}
+            {canIssue && <Button size="sm" onClick={() => setIssuing(true)}><Plus size={15} /> Issue an invoice</Button>}
           </>
         }
       />
@@ -240,7 +243,7 @@ export default function Invoices() {
                       <div className="text-[12px] text-ink-muted num">{l?.lotNo} · paid {fmtDate(d.createdAt)}</div>
                     </div>
                     <div className="num text-sm font-bold tabular-nums shrink-0">{inr(doDue(d))}</div>
-                    <Button size="sm" onClick={() => setIssuing(true)}>Issue <ArrowRight size={13} /></Button>
+                    <Button size="sm" disabled={!canIssue} onClick={() => setIssuing(true)}>Issue <ArrowRight size={13} /></Button>
                   </div>
                 )
               })}

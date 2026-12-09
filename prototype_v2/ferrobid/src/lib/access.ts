@@ -20,6 +20,8 @@ import type {
   PageDef, Role, UserAccessRecord,
 } from '../types'
 import { ROLE_LABEL } from '../store/constants'
+import { AUTH_PERMISSIONS, AUTH_RULES, permissionFor, type AccessContext, type AuthCheckKey } from '../application/authorization'
+import { LOT_WRITER_PERMISSIONS, LOT_WRITER_RULES, type LotWriterKey } from '../application/lotTransitions'
 
 const roleName = (r: Role) => ROLE_LABEL[r]
 
@@ -81,11 +83,12 @@ export interface AccessModule {
   extendable: boolean
   /** Every signed-in account keeps View here; only the actions are shaped. */
   fixedView?: boolean
+  /** What this module deliberately does not let an admin set, and why. */
+  note?: string
   sections: AccessSection[]
 }
 
 const A = (...a: AccessAction[]) => a
-const ALL = A('view', 'create', 'edit', 'approve', 'void', 'export')
 
 const EXEC: ManagedRole[] = ['exec_manager', 'sub_admin']
 const AUCTION: ManagedRole[] = ['auction_manager', 'exec_manager', 'sub_admin']
@@ -107,13 +110,13 @@ export const ACCESS_MODULES: AccessModule[] = [
     key: 'admin', label: 'Admin console', category: 'Platform administration', extendable: false,
     sections: [
       sec('admin.dashboard', 'Dashboard', ['/admin'], A('view'), NONE),
-      sec('admin.users', 'User accounts', ['/admin/users'], A('view', 'create', 'edit', 'void', 'export'), SUB),
+      sec('admin.users', 'User accounts', ['/admin/users'], A('view', 'edit'), SUB),
       sec('admin.subadmins', 'Sub Admins', ['/admin/sub-admins'], A('view', 'create', 'edit'), NONE),
       sec('admin.roles', 'Roles', ['/admin/roles', '/admin/team'], A('view', 'create', 'edit', 'void'), NONE),
       sec('admin.pages', 'Page manager', ['/admin/pages'], A('view', 'edit'), SUB),
-      sec('admin.masterdata', 'Master data', ['/admin/master-data'], A('view', 'create', 'edit', 'void'), SUB),
+      sec('admin.masterdata', 'Master data', ['/admin/master-data'], A('view', 'edit'), SUB),
       sec('admin.finconfig', 'Financial config', ['/admin/finance'], A('view', 'edit'), FINANCE),
-      sec('admin.blacklist', 'Blacklist', ['/admin/blacklist'], A('view', 'create', 'approve', 'void'), SUB),
+      sec('admin.blacklist', 'Blacklist', ['/admin/blacklist'], A('view', 'approve'), SUB),
       sec('admin.content', 'Content publishing', ['/admin/content'], A('view', 'approve'), NONE),
       sec('admin.changehistory', 'Change history', ['/admin/change-history'], A('view', 'void'), SUB),
       sec('admin.controltower', 'Emergency override', ['/admin/control-tower'], A('view', 'edit'), NONE),
@@ -126,28 +129,29 @@ export const ACCESS_MODULES: AccessModule[] = [
       sec('sub.console', 'Ops console', ['/sub'], A('view'), SUB),
       sec('sub.queue', 'Work queue', ['/sub/queue'], A('view', 'edit'), SUB),
       sec('sub.approvals', 'Approvals', ['/sub/approvals'], A('view', 'approve'), SUB),
-      sec('sub.sellers', 'Seller verification', ['/sub/seller-verification'], A('view', 'approve', 'void'), SUB),
-      sec('sub.fieldexecs', 'Field executives', ['/sub/field-executives'], A('view', 'create', 'edit'), SUB),
-      sec('sub.bidmonitor', 'Bid monitor', ['/sub/bid-monitor'], A('view', 'export'), SUB),
-      sec('sub.payments', 'EMD & payment activity', ['/sub/payments'], A('view', 'export'), SUB),
+      sec('sub.sellers', 'Seller verification', ['/sub/seller-verification'], A('view', 'approve'), SUB),
+      sec('sub.fieldexecs', 'Field executives', ['/sub/field-executives'], A('view'), SUB),
+      sec('sub.bidmonitor', 'Bid monitor', ['/sub/bid-monitor'], A('view'), SUB),
+      sec('sub.payments', 'EMD & payment activity', ['/sub/payments'], A('view'), SUB),
       sec('sub.disputes', 'Disputes', ['/sub/disputes'], A('view', 'edit', 'approve'), SUB),
-      sec('sub.content', 'Content drafts', ['/sub/content'], A('view', 'create', 'edit'), SUB),
-      sec('sub.cms', 'CMS pages', ['/cms/*'], A('view', 'create', 'edit', 'approve'), SUB),
+      sec('sub.content', 'Content drafts', ['/sub/content'], A('view', 'create'), SUB),
+      sec('sub.cms', 'CMS & testimonials', ['/cms/*'], A('view', 'approve'), SUB),
       sec('sub.reports', 'Reports', ['/sub/reports'], A('view', 'export'), SUB),
-      sec('sub.activity', 'My activity', ['/sub/activity'], A('view'), SUB),
+      sec('sub.activity', 'My activity', ['/sub/activity'], A('view', 'export'), SUB),
     ],
   },
   {
     key: 'auction', label: 'Auction desk', category: 'Auctions', extendable: true,
+    note: 'Pausing, resuming, extending or cancelling a live sale and voiding a bid stay with the auction control roles and the Super Admin — they are not set here.',
     sections: [
       sec('auction.dashboard', 'Dashboard', ['/auction'], A('view'), AUCTION),
-      sec('auction.schedule', 'Schedule & publish', ['/auction/schedule'], A('view', 'create', 'edit', 'approve'), AUCTION),
+      sec('auction.schedule', 'Schedule & publish', ['/auction/schedule'], A('view', 'edit', 'approve', 'void'), AUCTION),
       sec('auction.emd', 'EMD eligibility', ['/auction/emd-eligibility'], A('view', 'approve'), AUCTION),
-      sec('auction.live', 'Live auctions', ['/auction/live'], A('view', 'edit'), AUCTION),
-      sec('auction.rooms', 'Bidding rooms', ['/auction/rooms/*'], A('view', 'edit'), AUCTION),
-      sec('auction.bidmonitor', 'Bid monitor', ['/auction/bid-monitor'], A('view', 'void', 'export'), AUCTION),
-      sec('auction.announcements', 'Announcements', ['/auction/announcements'], A('view', 'create', 'edit'), AUCTION),
-      sec('auction.results', 'Results', ['/auction/results'], A('view', 'approve', 'export'), AUCTION),
+      sec('auction.live', 'Live auctions', ['/auction/live'], A('view'), AUCTION),
+      sec('auction.rooms', 'Bidding rooms', ['/auction/rooms/*'], A('view'), AUCTION),
+      sec('auction.bidmonitor', 'Bid monitor', ['/auction/bid-monitor'], A('view', 'create', 'edit', 'void'), AUCTION),
+      sec('auction.announcements', 'Announcements', ['/auction/announcements'], A('view', 'create'), AUCTION),
+      sec('auction.results', 'Results', ['/auction/results'], A('view', 'edit', 'approve'), AUCTION),
       sec('auction.history', 'Auction history', ['/auction/history'], A('view', 'export'), AUCTION),
       sec('auction.reports', 'Auction reports', ['/auction/reports'], A('view', 'export'), AUCTION),
     ],
@@ -155,34 +159,34 @@ export const ACCESS_MODULES: AccessModule[] = [
   {
     key: 'ops', label: 'Operations', category: 'Operations & field', extendable: true,
     sections: [
-      sec('ops.pipeline', 'Lot pipeline', ['/exec'], A('view', 'edit'), EXEC),
-      sec('ops.approvals', 'Lot approval', ['/exec/approvals'], A('view', 'approve', 'void'), EXEC),
-      sec('ops.catalogue', 'Catalogue builder', ['/exec/catalogue-builder'], A('view', 'create', 'edit', 'approve'), EXEC),
-      sec('ops.logistics', 'Logistics', ['/exec/logistics'], A('view', 'create', 'edit'), EXEC),
-      sec('ops.handover', 'Handover & closure', ['/exec/handover'], A('view', 'edit', 'approve'), EXEC),
-      sec('ops.settlement', 'Post-auction exceptions', ['/exec/settlement'], A('view', 'edit', 'approve', 'export'), EXEC),
+      sec('ops.pipeline', 'Lot pipeline', ['/exec'], A('view'), EXEC),
+      sec('ops.approvals', 'Lot approval', ['/exec/approvals'], A('view', 'edit', 'approve'), EXEC),
+      sec('ops.catalogue', 'Catalogue builder', ['/exec/catalogue-builder'], A('view', 'create'), EXEC),
+      sec('ops.logistics', 'Logistics', ['/exec/logistics'], A('view'), EXEC),
+      sec('ops.handover', 'Handover & closure', ['/exec/handover'], A('view', 'approve'), EXEC),
+      sec('ops.settlement', 'Post-auction exceptions', ['/exec/settlement'], A('view', 'edit', 'approve'), EXEC),
     ],
   },
   {
     key: 'field', label: 'Field inspection', category: 'Operations & field', extendable: false,
     sections: [
-      sec('field.queue', 'Inspection queue', ['/field', '/field/catalogue/*', '/field/lot/*'], A('view', 'edit'), FIELD),
-      sec('field.inspect', 'Inspect lot', ['/field/inspect/*'], A('view', 'create', 'edit'), FIELD),
+      sec('field.queue', 'Inspection queue', ['/field', '/field/catalogue/*', '/field/lot/*'], A('view'), FIELD),
+      sec('field.inspect', 'Inspect lot', ['/field/inspect/*'], A('view', 'create'), FIELD),
     ],
   },
   {
     key: 'finance', label: 'Finance desk', category: 'Finance', extendable: true,
     sections: [
       sec('finance.dashboard', 'Dashboard', ['/finance'], A('view'), FINANCE),
-      sec('finance.deposits', 'Deposits', ['/finance/deposits'], A('view', 'create', 'edit', 'approve', 'export'), FINANCE),
-      sec('finance.emd', 'EMD ledger & forfeiture', ['/finance/emd'], A('view', 'void', 'export'), FINANCE),
-      sec('finance.payments', 'Buyer payments & DOs', ['/finance/payments'], A('view', 'create', 'edit', 'approve', 'export'), FINANCE),
-      sec('finance.commission', 'Commission', ['/finance/commission'], A('view', 'edit', 'approve', 'export'), FINANCE),
-      sec('finance.bank', 'Bank accounts', ['/finance/bank-accounts'], A('view', 'create', 'edit'), FINANCE),
-      sec('finance.refunds', 'Refunds', ['/finance/refunds'], A('view', 'create', 'edit', 'approve', 'export'), FINANCE),
-      sec('finance.withdrawals', 'Withdrawals', ['/finance/withdrawals'], A('view', 'create', 'approve', 'export'), FINANCE),
+      sec('finance.deposits', 'Deposits', ['/finance/deposits'], A('view', 'approve'), FINANCE),
+      sec('finance.emd', 'EMD ledger & forfeiture', ['/finance/emd'], A('view', 'void'), FINANCE),
+      sec('finance.payments', 'Buyer payments & DOs', ['/finance/payments'], A('view', 'create', 'edit', 'approve'), FINANCE),
+      sec('finance.commission', 'Commission', ['/finance/commission'], A('view', 'edit', 'approve'), FINANCE),
+      sec('finance.bank', 'Bank accounts', ['/finance/bank-accounts'], A('view', 'approve'), FINANCE),
+      sec('finance.refunds', 'Refunds', ['/finance/refunds'], A('view', 'edit', 'approve'), FINANCE),
+      sec('finance.withdrawals', 'Withdrawals', ['/finance/withdrawals'], A('view', 'approve', 'void'), FINANCE),
       sec('finance.invoices', 'Invoices & receipts', ['/finance/invoices'], A('view', 'create', 'edit', 'void', 'export'), FINANCE),
-      sec('finance.reconciliation', 'Reconciliation', ['/finance/reconciliation'], A('view', 'create', 'edit', 'approve', 'export'), FINANCE),
+      sec('finance.reconciliation', 'Reconciliation', ['/finance/reconciliation'], A('view', 'create', 'edit', 'approve'), FINANCE),
       sec('finance.pnl', 'Profit & loss', ['/finance/pnl'], A('view', 'export'), FINANCE),
       sec('finance.reports', 'Financial reports', ['/finance/reports'], A('view', 'export'), FINANCE),
     ],
@@ -191,37 +195,38 @@ export const ACCESS_MODULES: AccessModule[] = [
     key: 'ceo', label: 'CEO office', category: 'Leadership', extendable: false,
     sections: [
       sec('ceo.dashboard', 'Dashboard', ['/ceo'], A('view'), ['ceo']),
-      sec('ceo.pnl', 'Profit & loss', ['/ceo/pnl'], A('view', 'export'), ['ceo']),
-      sec('ceo.growth', 'Business growth', ['/ceo/growth'], A('view', 'export'), ['ceo']),
-      sec('ceo.auctions', 'Auction performance', ['/ceo/auctions'], A('view', 'export'), ['ceo']),
-      sec('ceo.risk', 'Money at risk', ['/ceo/risk'], A('view', 'export'), ['ceo']),
-      sec('ceo.issues', 'What went wrong', ['/ceo/issues'], A('view', 'edit'), ['ceo']),
+      sec('ceo.pnl', 'Profit & loss', ['/ceo/pnl'], A('view'), ['ceo']),
+      sec('ceo.growth', 'Business growth', ['/ceo/growth'], A('view'), ['ceo']),
+      sec('ceo.auctions', 'Auction performance', ['/ceo/auctions'], A('view'), ['ceo']),
+      sec('ceo.risk', 'Money at risk', ['/ceo/risk'], A('view'), ['ceo']),
+      sec('ceo.issues', 'What went wrong', ['/ceo/issues'], A('view'), ['ceo']),
       sec('ceo.approvals', 'Needs my signature', ['/ceo/approvals'], A('view', 'approve'), ['ceo']),
-      sec('ceo.delegate', 'Delegate my approvals', ['/ceo/delegate'], A('view', 'create', 'edit'), ['ceo']),
+      sec('ceo.delegate', 'Delegate my approvals', ['/ceo/delegate'], A('view', 'edit'), ['ceo']),
       sec('ceo.reports', 'Reports', ['/ceo/reports'], A('view', 'export'), ['ceo']),
     ],
   },
   {
     key: 'buyer', label: 'Buyer account', category: 'Marketplace', extendable: false,
+    note: 'Funding EMD and placing a bid are the buyer’s own acts, decided by the server — they are not set here.',
     sections: [
       sec('buyer.dashboard', 'Dashboard', ['/buyer'], A('view'), ['buyer']),
-      sec('buyer.marketplace', 'Browse & shortlist', ['/buyermarketplace'], A('view', 'create'), ['buyer']),
-      sec('buyer.emd', 'EMD & payments', ['/buyer/shortlist/*', '/buyer/emd-shortlisted-catalogue'], A('view', 'create', 'edit'), ['buyer']),
-      sec('buyer.bidnow', 'Bid now', ['/buyer/bid-now/*'], A('view', 'create'), ['buyer']),
-      sec('buyer.bids', 'My bids', ['/buyer/bids'], A('view', 'export'), ['buyer']),
+      sec('buyer.marketplace', 'Browse & shortlist', ['/buyermarketplace'], A('view'), ['buyer']),
+      sec('buyer.emd', 'EMD & payments', ['/buyer/shortlist/*', '/buyer/emd-shortlisted-catalogue'], A('view'), ['buyer']),
+      sec('buyer.bidnow', 'Bid now', ['/buyer/bid-now/*'], A('view'), ['buyer']),
+      sec('buyer.bids', 'My bids', ['/buyer/bids'], A('view'), ['buyer']),
       sec('buyer.status', 'Auction status', ['/buyer/auction-status'], A('view'), ['buyer']),
-      sec('buyer.wallet', 'Wallet & ledger', ['/buyer/wallet'], A('view', 'create', 'export'), ['buyer']),
-      sec('buyer.kyc', 'Become a seller', ['/buyer/kyc'], A('view', 'create'), ['buyer']),
+      sec('buyer.wallet', 'Wallet & ledger', ['/buyer/wallet'], A('view'), ['buyer']),
+      sec('buyer.kyc', 'Become a seller', ['/buyer/kyc'], A('view'), ['buyer']),
     ],
   },
   {
     key: 'seller', label: 'Seller account', category: 'Marketplace', extendable: false,
     sections: [
       sec('seller.workspace', 'Workspace', ['/seller', '/seller/verification'], A('view'), ['seller']),
-      sec('seller.createlot', 'Create lot', ['/seller/create-lot'], A('view', 'create'), ['seller']),
-      sec('seller.lots', 'My lots', ['/seller/lots'], A('view', 'edit', 'export'), ['seller']),
+      sec('seller.createlot', 'Create lot', ['/seller/create-lot'], A('view'), ['seller']),
+      sec('seller.lots', 'My lots', ['/seller/lots'], A('view'), ['seller']),
       sec('seller.monitor', 'Live monitor', ['/seller/monitor'], A('view'), ['seller']),
-      sec('seller.settlement', 'Settlement', ['/seller/settlement'], A('view', 'approve', 'export'), ['seller']),
+      sec('seller.settlement', 'Settlement', ['/seller/settlement'], A('view', 'approve'), ['seller']),
       sec('seller.reports', 'Results & reports', ['/seller/reports'], A('view', 'export'), ['seller']),
     ],
   },
@@ -230,8 +235,8 @@ export const ACCESS_MODULES: AccessModule[] = [
     sections: [
       sec('shared.browse', 'Browse auctions', ['/browse', '/catalogue/*'], A('view'), EVERYONE),
       sec('shared.noticeboard', 'Noticeboard', ['/noticeboard'], A('view'), EVERYONE),
-      sec('shared.disputes', 'Support & disputes', ['/disputes'], A('view', 'create'), EVERYONE),
-      sec('shared.profile', 'Profile & notifications', ['/profile', '/settings/notifications'], A('view', 'edit'), EVERYONE),
+      sec('shared.disputes', 'Support & disputes', ['/disputes'], A('view'), EVERYONE),
+      sec('shared.profile', 'Profile & notifications', ['/profile', '/settings/notifications'], A('view'), EVERYONE),
     ],
   },
 ]
@@ -263,6 +268,10 @@ export function describeKey(key: string): string {
 
 /* --------------------------------- locks ---------------------------------- */
 
+/** Screens a Sub Admin opens but whose changes the store keeps for the Super
+ *  Admin (requireSuperAdmin / setFinanceConfig). Shown, never grantable. */
+const SUPER_ADMIN_ONLY = ['admin.pages:edit', 'admin.masterdata:edit', 'admin.finconfig:edit', 'admin.changehistory:void']
+
 /** Some permissions are not the admin's to give. Returns why, or '' when the
  *  role may hold this permission. */
 export function lockReason(role: Role, key: string): string {
@@ -273,14 +282,10 @@ export function lockReason(role: Role, key: string): string {
   if (sectionId === 'ceo.delegate' || (sectionId === 'ceo.approvals' && action === 'approve')) {
     return role === 'ceo' ? '' : 'CEO only — signatures move through CEO › Delegate my approvals'
   }
-  if ((sectionId === 'auction.bidmonitor' && action === 'void')
-    || ((sectionId === 'auction.live' || sectionId === 'auction.rooms') && action === 'edit')) {
-    return CONTROL_ROLES.includes(role) ? '' : 'Live floor control — auction control roles only'
+  if (sectionId === 'auction.bidmonitor' && action === 'void') {
+    return CONTROL_ROLES.includes(role) ? '' : 'Asking to void a bid stays with the auction control roles'
   }
-  if (sectionId === 'buyer.bidnow' && action === 'create') {
-    return role === 'buyer' ? '' : 'Placing a bid is the buyer’s own act; the server decides it'
-  }
-  if (sectionId === 'admin.subadmins') return 'Super Admin only'
+  if (sectionId === 'admin.subadmins' || SUPER_ADMIN_ONLY.includes(key)) return 'Super Admin only'
   if (sectionId === 'admin.blacklist' && action === 'approve') return 'A permanent ban needs the CEO’s signature first'
   /* A customer account never borrows a staff screen. */
   if (CUSTOMER_ROLES.includes(role) && !['buyer', 'seller', 'shared'].includes(p.moduleKey)) {
@@ -298,56 +303,57 @@ export function lockReason(role: Role, key: string): string {
 
 /* -------------------------------- defaults -------------------------------- */
 
-/** 1 = read (View, Export) · 2 = manage (+ Create, Edit) · 3 = full. */
-type Level = 1 | 2 | 3
-const LEVEL_ACTIONS: Record<Level, AccessAction[]> = {
-  1: ['view', 'export'],
-  2: ['view', 'create', 'edit', 'export'],
-  3: ALL,
+/** Actions no role-rule table covers, held by default all the same. */
+const DEFAULT_EXTRA: Partial<Record<ManagedRole, string[]>> = {
+  /* The CEO's signature is decided by the signing queue itself (canSign). */
+  ceo: ['ceo.approvals:approve'],
 }
 
-/** The level each role works a module at, where it can reach it. */
-const DEFAULT_LEVELS: Record<ManagedRole, Record<string, Level>> = {
-  field_exec: { field: 3, shared: 3 },
-  exec_manager: { ops: 3, field: 2, auction: 2, shared: 3 },
-  auction_manager: { auction: 3, shared: 3 },
-  finance_admin: { finance: 3, admin: 1, shared: 3 },
-  sub_admin: { admin: 3, sub: 3, auction: 2, ops: 2, field: 1, finance: 1, shared: 3 },
-  ceo: { ceo: 3, finance: 1, admin: 1, shared: 3 },
-  buyer: { buyer: 3, shared: 3 },
-  seller: { seller: 3, shared: 3 },
-}
+let ruleKeys: Map<Role, Set<string>> | null = null
 
-/** Single sections that differ from their module's level. */
-const DEFAULT_SECTION_ACTIONS: Partial<Record<ManagedRole, Record<string, AccessAction[]>>> = {
-  /* Refund approval goes to named people, not the whole desk. */
-  finance_admin: { 'finance.refunds': ['view', 'create', 'edit', 'export'] },
-  sub_admin: {
-    'auction.emd': ['view', 'approve'],
-    'auction.results': ['view', 'approve', 'export'],
-    'ops.approvals': ['view', 'approve'],
-  },
+/** Every catalogue key each role's own rules allow today — read straight from
+ *  the role tables in application/authorization.ts and lotTransitions.ts, so
+ *  the defaults cannot drift from what the store actually permits. */
+function keysFromRoleRules(): Map<Role, Set<string>> {
+  if (ruleKeys) return ruleKeys
+  const out = new Map<Role, Set<string>>()
+  const add = (roles: Role[], key: (r: Role) => string | undefined) => {
+    for (const r of roles) {
+      const k = key(r)
+      if (!k || k.startsWith('cap:')) continue
+      if (!out.has(r)) out.set(r, new Set())
+      out.get(r)!.add(k)
+    }
+  }
+  for (const [authKey, ref] of Object.entries(AUTH_PERMISSIONS)) {
+    add(AUTH_RULES[authKey as AuthCheckKey].roles, (r) => permissionFor(ref, r))
+  }
+  for (const [writer, key] of Object.entries(LOT_WRITER_PERMISSIONS)) {
+    add(LOT_WRITER_RULES[writer as LotWriterKey].roles, () => key)
+  }
+  ruleKeys = out
+  return out
 }
 
 const defaultCache = new Map<ManagedRole, string[]>()
 
-/** What a role holds before anyone has edited it: View on every section it can
- *  open today, plus the actions its level gives it there. */
+/** What a role holds before anyone has edited it: View (and Export, where a
+ *  screen has one) on every section it can open today, plus every action its
+ *  role rules allow. Nothing more and nothing less than the platform did
+ *  before access control existed. */
 export function defaultPermissions(role: ManagedRole): string[] {
   const hit = defaultCache.get(role)
   if (hit) return hit
-  const levels = DEFAULT_LEVELS[role]
-  const overrides = DEFAULT_SECTION_ACTIONS[role] ?? {}
+  const fromRules = keysFromRoleRules().get(role) ?? new Set<string>()
+  const extra = new Set(DEFAULT_EXTRA[role] ?? [])
   const out: string[] = []
   for (const m of ACCESS_MODULES) {
-    const level = levels[m.key]
     for (const s of m.sections) {
-      if (!s.reach.includes(role)) continue
-      const actions = overrides[s.id] ?? (level ? LEVEL_ACTIONS[level] : ['view'])
       for (const a of s.actions) {
-        if (!actions.includes(a) && a !== 'view') continue
         const key = permKey(s.id, a)
-        if (!lockReason(role, key)) out.push(key)
+        const reach = s.reach.includes(role)
+        const held = (a === 'view' || a === 'export') ? reach : fromRules.has(key) || extra.has(key)
+        if (held && !lockReason(role, key)) out.push(key)
       }
     }
   }
@@ -384,11 +390,12 @@ export const LIMIT_KINDS: { key: AccessLimitKind; label: string; section: string
   { key: 'withdrawal', label: 'Withdrawal approval limit', section: 'finance.withdrawals' },
 ]
 
-export const CAPABILITIES: { key: AccessCapability; label: string; hint: string; tier: 'Critical' | 'Sensitive' | 'Standard' }[] = [
+/** `recorded` capabilities are saved and shown but not yet enforced. */
+export const CAPABILITIES: { key: AccessCapability; label: string; hint: string; tier: 'Critical' | 'Sensitive' | 'Standard'; recorded?: boolean }[] = [
   { key: 'impersonate', label: 'Log in as another user', hint: 'Opens their account without a password. Never a Sub Admin, CEO or Super Admin account.', tier: 'Critical' },
   { key: 'resetpw', label: 'Reset other users’ passwords', hint: 'Issues a one-time password, shown once.', tier: 'Sensitive' },
   { key: 'export', label: 'Bulk export to CSV', hint: 'Download full lists, not just what is on screen.', tier: 'Sensitive' },
-  { key: 'unmask', label: 'See unmasked personal data', hint: 'Phone, PAN and bank numbers in full instead of the last four digits.', tier: 'Sensitive' },
+  { key: 'unmask', label: 'See unmasked personal data', hint: 'Phone, PAN and bank numbers in full instead of the last four digits.', tier: 'Sensitive', recorded: true },
   { key: 'broadcast', label: 'Send announcements to everyone', hint: 'Platform-wide notices, SMS and email.', tier: 'Standard' },
   { key: 'afterhours', label: 'Act outside 9:00–20:00', hint: 'Without it, changes are blocked out of business hours.', tier: 'Standard' },
 ]
@@ -397,12 +404,16 @@ export const REGIONS = ['West', 'North', 'South', 'East']
 
 const NO_LIMITS: Record<AccessLimitKind, AccessLimit> = { refund: 'none', payment: 'none', withdrawal: 'none' }
 
+/* Defaults reproduce what each role could do before access control existed:
+   Finance approved payments, refunds and withdrawals with no ceiling; every
+   staff role worked at any hour; the roles that could post a platform-wide
+   announcement keep that. Tighten them per role or per person from here. */
 const DEFAULT_SETTINGS: Record<ManagedRole, AccessSettings> = {
-  field_exec: { scope: 'yard', regions: [], yards: [], limits: NO_LIMITS, caps: {} },
-  exec_manager: { scope: 'region', regions: [], yards: [], limits: NO_LIMITS, caps: { export: true } },
-  auction_manager: { scope: 'all', regions: [], yards: [], limits: NO_LIMITS, caps: { export: true, broadcast: true } },
-  finance_admin: { scope: 'all', regions: [], yards: [], limits: { refund: 'none', payment: '5l', withdrawal: '5l' }, caps: { export: true, unmask: true } },
-  sub_admin: { scope: 'all', regions: [], yards: [], limits: NO_LIMITS, caps: { impersonate: true, resetpw: true, export: true, unmask: true, broadcast: true } },
+  field_exec: { scope: 'yard', regions: [], yards: [], limits: NO_LIMITS, caps: { afterhours: true } },
+  exec_manager: { scope: 'region', regions: [], yards: [], limits: NO_LIMITS, caps: { export: true, broadcast: true, afterhours: true } },
+  auction_manager: { scope: 'all', regions: [], yards: [], limits: NO_LIMITS, caps: { export: true, broadcast: true, afterhours: true } },
+  finance_admin: { scope: 'all', regions: [], yards: [], limits: { refund: 'unlimited', payment: 'unlimited', withdrawal: 'unlimited' }, caps: { export: true, unmask: true, afterhours: true } },
+  sub_admin: { scope: 'all', regions: [], yards: [], limits: NO_LIMITS, caps: { impersonate: true, resetpw: true, export: true, unmask: true, broadcast: true, afterhours: true } },
   ceo: { scope: 'all', regions: [], yards: [], limits: { refund: 'unlimited', payment: 'unlimited', withdrawal: 'unlimited' }, caps: { export: true, unmask: true, afterhours: true } },
   buyer: { scope: 'own', regions: [], yards: [], limits: NO_LIMITS, caps: {} },
   seller: { scope: 'own', regions: [], yards: [], limits: NO_LIMITS, caps: {} },
@@ -591,4 +602,41 @@ export function overridesAgainstRole(rolePerms: string[], effective: Set<string>
     else if (!effective.has(k) && base.has(k)) out.push({ key: k, mode: 'remove' })
   }
   return out
+}
+
+/* ------------------------------ enforcement ------------------------------- */
+
+/** Label for a permission key or a `cap:` capability key. */
+export function describeAccessKey(key: string): string {
+  if (key.startsWith('cap:')) {
+    const cap = CAPABILITIES.find((c) => c.key === key.slice(4))
+    return cap ? `“${cap.label}”` : key
+  }
+  return describeKey(key)
+}
+
+const STAFF_EXCLUDED: Role[] = ['buyer', 'seller', 'guest', 'super_admin'] as Role[]
+
+/** Everything application/authorization.ts needs to decide one person's
+ *  action: built from the store's policy, role, account and clock. */
+export function accessContextFor(policy: AccessPolicy | undefined, role: Role, userId: string | undefined, now: number): AccessContext | null {
+  if (role === 'super_admin' || !isManagedRole(role)) return null
+  const perms = effectivePermissions(policy, role, userId, now)
+  const settings = effectiveSettings(policy, role, userId, now)
+  const defaults = new Set(defaultPermissions(role))
+  return {
+    role,
+    perms,
+    isDefault: (key) => defaults.has(key),
+    locked: (key) => lockReason(role, key),
+    lendable: (key) => {
+      const p = parseKey(key)
+      return !!p && !!SECTION_BY_ID.get(p.sectionId)?.module.extendable
+    },
+    caps: settings.caps,
+    limit: (kind) => limitAmount(settings.limits[kind] ?? 'none'),
+    describe: describeAccessKey,
+    staff: !STAFF_EXCLUDED.includes(role),
+    now,
+  }
 }

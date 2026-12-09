@@ -13,6 +13,7 @@ import { ArrowRight, Download, FileSpreadsheet } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import { Button, Chip, PageHeader, Segmented } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useCanExport } from '../../lib/useAccess'
 import { inr, num } from '../../lib/format'
 import { PERIOD_LABEL, type PeriodKey } from '../../lib/money'
 import {
@@ -29,6 +30,7 @@ function Pack({ title, screen, to, lines, onExport, blurb }: {
   lines: { label: string; value: string }[]
   onExport: () => void
 }) {
+  const canExport = useCanExport('ceo.reports')
   return (
     <div className="card overflow-hidden">
       <div className="px-4 py-3 border-b border-line bg-surface-2/60 flex flex-wrap items-center gap-2">
@@ -47,7 +49,7 @@ function Pack({ title, screen, to, lines, onExport, blurb }: {
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-3 mt-4">
-          <Button size="sm" variant="secondary" onClick={onExport}><Download size={14} /> Export</Button>
+          {canExport && <Button size="sm" variant="secondary" onClick={onExport}><Download size={14} /> Export</Button>}
           <Link to={to} className="text-[13px] font-bold text-ember hover:underline inline-flex items-center gap-1">
             Open {screen} <ArrowRight size={13} />
           </Link>

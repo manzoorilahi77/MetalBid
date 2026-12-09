@@ -16,6 +16,7 @@ import {
   Button, Chip, EmptyState, Field, Input, PageHeader, Segmented, Stat, cx,
 } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useCanExport } from '../../lib/useAccess'
 import { fmtDate, fmtDateTime, inr, inrCompact, num } from '../../lib/format'
 import { SectionTitle, useAuctionRows, type AuctionRow } from './shared'
 
@@ -49,6 +50,7 @@ function downloadCsv(filename: string, rows: (string | number)[][]) {
 }
 
 export default function AuctionHistory() {
+  const canExport = useCanExport('auction.history')
   const rows = useAuctionRows()
   const auditEvents = useStore((s) => s.auditEvents)
   const cancellationRequests = useStore((s) => s.cancellationRequests)
@@ -117,9 +119,11 @@ export default function AuctionHistory() {
               { key: 'completed', label: 'Completed' },
               { key: 'cancelled', label: 'Cancelled' },
             ]} />
-            <Button variant="secondary" size="sm" disabled={filtered.length === 0} onClick={exportCsv}>
-              <Download size={14} /> Export CSV
-            </Button>
+            {canExport && (
+              <Button variant="secondary" size="sm" disabled={filtered.length === 0} onClick={exportCsv}>
+                <Download size={14} /> Export CSV
+              </Button>
+            )}
           </div>
         }
       />

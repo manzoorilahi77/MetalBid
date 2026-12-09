@@ -31,7 +31,8 @@ export default function BankAccounts() {
   const verify = useStore((s) => s.verifyBankAccount)
   const reject = useStore((s) => s.rejectBankAccount)
   const pushToast = useStore((s) => s.pushToast)
-  const { canExecute } = useFinanceScope()
+  const { can } = useFinanceScope()
+  const canExecute = can('finance.bank:approve')
 
   const [tab, setTab] = useState<Tab>('pending')
   const [q, setQ] = useState('')
@@ -67,7 +68,7 @@ export default function BankAccounts() {
   const doVerify = (a: BankAccount) => {
     // The store refuses a caller who cannot move money; say so rather than
     // reporting a success that never happened.
-    if (!canExecute) { pushToast({ kind: 'warning', title: 'Read-only', body: 'Only the Finance Administrator can verify a payout account.' }); return }
+    if (!canExecute) { pushToast({ kind: 'warning', title: 'Read-only', body: 'Your access does not include verifying a payout account.' }); return }
     verify(a.id)
     const u = users.find((x) => x.id === a.userId)
     pushToast({ kind: 'success', title: 'Account verified', body: `${u?.firm ?? 'The customer'} can now receive withdrawals to ${a.bankName} ${a.accountNumberMasked}.` })
@@ -75,7 +76,7 @@ export default function BankAccounts() {
 
   const doReject = () => {
     if (!rejecting) return
-    if (!canExecute) { pushToast({ kind: 'warning', title: 'Read-only', body: 'Only the Finance Administrator can reject a payout account.' }); setRejecting(null); return }
+    if (!canExecute) { pushToast({ kind: 'warning', title: 'Read-only', body: 'Your access does not include rejecting a payout account.' }); setRejecting(null); return }
     reject(rejecting.id, reason.trim())
     pushToast({ kind: 'info', title: 'Account rejected', body: 'They have been told why and can re-register with correct details.' })
     setRejecting(null); setReason('')

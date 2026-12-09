@@ -58,11 +58,11 @@ describe('access catalogue — defaults mirror today’s routes', () => {
     }
   })
 
-  it('Finance’s refund approval is off by default; payment and withdrawal limits are ₹5 lakh', () => {
-    expect(defaultPermissions('finance_admin')).not.toContain('finance.refunds:approve')
+  it('Finance keeps every approval it has today, with no ceiling until one is set', () => {
+    expect(defaultPermissions('finance_admin')).toContain('finance.refunds:approve')
     expect(defaultPermissions('finance_admin')).toContain('finance.payments:approve')
     const s = effectiveSettings(EMPTY_POLICY, 'finance_admin', undefined, NOW)
-    expect(s.limits).toEqual({ refund: 'none', payment: '5l', withdrawal: '5l' })
+    expect(s.limits).toEqual({ refund: 'unlimited', payment: 'unlimited', withdrawal: 'unlimited' })
   })
 })
 
@@ -192,9 +192,9 @@ describe('store actions', () => {
     const role = 'finance_admin' as const
     const base = rolePermissions(useStore.getState().accessPolicy, role)
     const settings = effectiveSettings(useStore.getState().accessPolicy, role, undefined, NOW)
-    const r = useStore.getState().saveRoleAccess(role, { permissions: [...base, 'finance.refunds:approve'], settings, reason: 'Refund approval back to the desk' })
+    const r = useStore.getState().saveRoleAccess(role, { permissions: base.filter((k) => k !== 'finance.refunds:approve'), settings, reason: 'Refunds go to the CEO this quarter' })
     expect(r).toEqual({ ok: true })
-    expect(rolePermissions(useStore.getState().accessPolicy, role)).toContain('finance.refunds:approve')
+    expect(rolePermissions(useStore.getState().accessPolicy, role)).not.toContain('finance.refunds:approve')
     expect(useStore.getState().resetRoleAccess(role, 'Back to how it shipped')).toEqual({ ok: true })
     expect(useStore.getState().accessPolicy.roles[role]).toBeUndefined()
   })
@@ -204,8 +204,8 @@ describe('store actions', () => {
     useStore.getState().signIn(...SUPER)
     const base = rolePermissions(EMPTY_POLICY, 'finance_admin')
     const settings = effectiveSettings(EMPTY_POLICY, 'finance_admin', undefined, NOW)
-    const r = useStore.getState().saveRoleAccess('finance_admin', { permissions: [...base, 'auction.live:edit'], settings, reason: 'Trying a lock' })
+    const r = useStore.getState().saveRoleAccess('finance_admin', { permissions: [...base, 'auction.bidmonitor:void'], settings, reason: 'Trying a lock' })
     expect(r.ok).toBe(false)
-    expect(r.error).toMatch(/Live floor control/)
+    expect(r.error).toMatch(/void a bid stays/)
   })
 })
