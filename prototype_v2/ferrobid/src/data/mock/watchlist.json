@@ -166,5 +166,9 @@
   {
     "buyerId": "u-buyer-1",
     "catalogueId": "cat-31"
+  },
+  {
+    "buyerId": "u-buyer-1",
+    "catalogueId": "cat-32"
   }
 ]

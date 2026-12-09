@@ -275,5 +275,15 @@
     "at": "2025-12-28T02:41:00.000Z",
     "read": true,
     "href": "/seller/settlement"
+  },
+  {
+    "id": "ntf-tender-1",
+    "userId": "u-buyer-1",
+    "kind": "lifecycle",
+    "title": "Sealed tender AUC-2491 is open",
+    "body": "East Coast Railway tender is live. EMD is funded on 4 of your 6 shortlisted lots — submit your tender amount before it closes.",
+    "at": "2026-07-16T06:25:00.000Z",
+    "read": false,
+    "href": "/buyer/shortlist/cat-32"
   }
 ]

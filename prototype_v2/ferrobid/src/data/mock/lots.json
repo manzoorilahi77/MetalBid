@@ -63252,5 +63252,387 @@
     "waivedBy": null,
     "waivedReason": null,
     "waivedAt": null
+  },
+  {
+    "id": "lot-300",
+    "lotNo": "LOT-01",
+    "catalogueId": "cat-32",
+    "sellerId": "u-seller-3",
+    "metal": "MS",
+    "category": "scrap",
+    "grade": "Rail Scrap",
+    "indicativeQty": 193,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "Released rails 52/60 kg, cut pieces 1.5–6 m, class III condemned",
+    "startRate": 31800,
+    "increment": 150,
+    "reserveRate": 34150,
+    "preBidEmd": 305000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-300-p0",
+        "label": "Overview",
+        "hue": 25
+      },
+      {
+        "id": "lot-300-p1",
+        "label": "Close-up",
+        "hue": 43
+      }
+    ],
+    "inspectionReportId": "ir-270",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T14:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-301",
+    "lotNo": "LOT-02",
+    "catalogueId": "cat-32",
+    "sellerId": "u-seller-3",
+    "metal": "MS",
+    "category": "assets",
+    "grade": "Wagon Bodies",
+    "indicativeQty": 124,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "Condemned BOXN wagon bodies without wheelsets, as-is at siding",
+    "startRate": 26800,
+    "increment": 150,
+    "reserveRate": 28850,
+    "preBidEmd": 165000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-301-p0",
+        "label": "Overview",
+        "hue": 18
+      },
+      {
+        "id": "lot-301-p1",
+        "label": "Close-up",
+        "hue": 25
+      }
+    ],
+    "inspectionReportId": "ir-271",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T14:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-302",
+    "lotNo": "LOT-03",
+    "catalogueId": "cat-32",
+    "sellerId": "u-seller-3",
+    "metal": "CI",
+    "category": "scrap",
+    "grade": "Brake Blocks",
+    "indicativeQty": 19,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "Worn cast iron brake blocks, loose in heaps, yard stack no. 14",
+    "startRate": 23200,
+    "increment": 100,
+    "reserveRate": 25700,
+    "preBidEmd": 20000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-302-p0",
+        "label": "Overview",
+        "hue": 32
+      },
+      {
+        "id": "lot-302-p1",
+        "label": "Close-up",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-272",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T14:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-303",
+    "lotNo": "LOT-04",
+    "catalogueId": "cat-32",
+    "sellerId": "u-seller-3",
+    "metal": "MS",
+    "category": "scrap",
+    "grade": "PSC Sleeper Scrap",
+    "indicativeQty": 137,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "Scrap from PSC sleepers — embedded MS inserts and SGCI, mixed",
+    "startRate": 15200,
+    "increment": 100,
+    "reserveRate": 16800,
+    "preBidEmd": 105000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-303-p0",
+        "label": "Overview",
+        "hue": 35
+      },
+      {
+        "id": "lot-303-p1",
+        "label": "Close-up",
+        "hue": 42
+      },
+      {
+        "id": "lot-303-p2",
+        "label": "Stack view",
+        "hue": 34
+      },
+      {
+        "id": "lot-303-p3",
+        "label": "Weighbridge",
+        "hue": 39
+      }
+    ],
+    "inspectionReportId": "ir-273",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T14:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-304",
+    "lotNo": "LOT-05",
+    "catalogueId": "cat-32",
+    "sellerId": "u-seller-3",
+    "metal": "Copper",
+    "category": "scrap",
+    "grade": "OHE Cu Wire",
+    "indicativeQty": 2300,
+    "uom": "KG",
+    "yard": "Mancheswar Depot",
+    "description": "Released OHE copper contact wire, cut lengths, verified purity 99 %+",
+    "startRate": 623,
+    "increment": 5,
+    "reserveRate": 694,
+    "preBidEmd": 70000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-304-p0",
+        "label": "Overview",
+        "hue": 35
+      },
+      {
+        "id": "lot-304-p1",
+        "label": "Close-up",
+        "hue": 41
+      }
+    ],
+    "inspectionReportId": "ir-274",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T14:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-305",
+    "lotNo": "LOT-06",
+    "catalogueId": "cat-32",
+    "sellerId": "u-seller-3",
+    "metal": "MS",
+    "category": "scrap",
+    "grade": "Rail Scrap",
+    "indicativeQty": 153,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "Released rails 52/60 kg, cut pieces 1.5–6 m, class III condemned",
+    "startRate": 30700,
+    "increment": 150,
+    "reserveRate": 32350,
+    "preBidEmd": 235000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-305-p0",
+        "label": "Overview",
+        "hue": 26
+      },
+      {
+        "id": "lot-305-p1",
+        "label": "Close-up",
+        "hue": 28
+      }
+    ],
+    "inspectionReportId": "ir-275",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T14:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-306",
+    "lotNo": "LOT-07",
+    "catalogueId": "cat-32",
+    "sellerId": "u-seller-3",
+    "metal": "MS",
+    "category": "assets",
+    "grade": "Wagon Bodies",
+    "indicativeQty": 222,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "Condemned BOXN wagon bodies without wheelsets, as-is at siding",
+    "startRate": 26000,
+    "increment": 150,
+    "reserveRate": 28850,
+    "preBidEmd": 290000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-306-p0",
+        "label": "Overview",
+        "hue": 31
+      },
+      {
+        "id": "lot-306-p1",
+        "label": "Close-up",
+        "hue": 37
+      },
+      {
+        "id": "lot-306-p2",
+        "label": "Stack view",
+        "hue": 48
+      },
+      {
+        "id": "lot-306-p3",
+        "label": "Weighbridge",
+        "hue": 62
+      }
+    ],
+    "inspectionReportId": "ir-276",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T14:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-307",
+    "lotNo": "LOT-08",
+    "catalogueId": "cat-32",
+    "sellerId": "u-seller-3",
+    "metal": "CI",
+    "category": "scrap",
+    "grade": "Brake Blocks",
+    "indicativeQty": 50,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "Worn cast iron brake blocks, loose in heaps, yard stack no. 14",
+    "startRate": 25300,
+    "increment": 150,
+    "reserveRate": 28150,
+    "preBidEmd": 65000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-307-p0",
+        "label": "Overview",
+        "hue": 39
+      },
+      {
+        "id": "lot-307-p1",
+        "label": "Close-up",
+        "hue": 20
+      },
+      {
+        "id": "lot-307-p2",
+        "label": "Stack view",
+        "hue": 36
+      },
+      {
+        "id": "lot-307-p3",
+        "label": "Weighbridge",
+        "hue": 62
+      }
+    ],
+    "inspectionReportId": "ir-277",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T14:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
   }
 ]
