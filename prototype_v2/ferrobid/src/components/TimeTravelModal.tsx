@@ -5,6 +5,7 @@
    see the note there for what it does and does not touch.
 --------------------------------------------------------------------------- */
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Clock, RotateCcw } from 'lucide-react'
 import { useStore } from '../store/store'
 import { useNow } from '../lib/useTick'
@@ -93,7 +94,10 @@ export function TimeTravelButton() {
         <Clock size={17} />
         {isShifted && <span className="absolute top-1 right-1 size-1.5 rounded-full bg-ember" />}
       </button>
-      <TimeTravelModal open={open} onClose={() => setOpen(false)} />
+      {/* Portalled to <body>: the navbar's backdrop-blur makes it the containing
+          block for `fixed` descendants, so rendered in place the dialog was sized
+          and clipped to the header strip instead of centring in the viewport. */}
+      {createPortal(<TimeTravelModal open={open} onClose={() => setOpen(false)} />, document.body)}
     </>
   )
 }
