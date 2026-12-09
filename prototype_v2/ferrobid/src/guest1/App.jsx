@@ -5,7 +5,7 @@ import {
   ArrowRight, ShieldCheck, FileCheck, Activity, Lock,
   Truck, HelpCircle, MapPin, CheckCircle, SearchCode,
   Bell, BarChart2, Mail, LayoutGrid, Zap, Droplet,
-  ChevronLeft, ChevronRight, Menu,
+  ChevronLeft, ChevronRight, Menu, Presentation,
   ShoppingBag, Package, ClipboardCheck, Check, X, Calendar, CalendarDays, Moon, Sun
 } from 'lucide-react';
 import indiaMapData from '@svg-maps/india';
@@ -290,6 +290,7 @@ export const Footer = () => {
                     only once the footer actually goes dark. */}
                 <img src={asset('/headericon.png')} alt="FerroBid" loading="lazy" decoding="async" className="brand-logo brand-logo-light" style={{ height: '40px', marginLeft: '-8px' }} />
                 <img src={asset('/footericon.png')} alt="FerroBid" loading="lazy" decoding="async" className="brand-logo brand-logo-dark" style={{ height: '40px', marginLeft: '-8px' }} />
+                <a href={asset('/ppt/index.html#/deck/1')} target="_blank" rel="noopener noreferrer" className="footer-ppt-link"><Presentation size={13} aria-hidden="true" /> Presentation</a>
             </div>
             <p className="footer-desc" style={{fontSize: '11px', marginTop: '8px', fontWeight: 600}}>India's Trusted Digital Metal Auction Platform</p>
             {/* Legal pair closes out the brand column rather than taking a row
@@ -320,7 +321,6 @@ export const Footer = () => {
                 <li><Link to="/about-us">About Us</Link></li>
                 <li><Link to="/how-it-works">How it works</Link></li>
                 <li><Link to="/contact">Contact Us</Link></li>
-                <li><a href={asset('/ppt/index.html#/deck/1')} target="_blank" rel="noopener noreferrer">Presentation</a></li>
             </ul>
           </div>
 

@@ -1893,6 +1893,22 @@ ul {
   font-weight: 700;
   margin-bottom: 8px;
 }
+.footer-ppt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  opacity: 0.85;
+  transition: opacity .15s, color .15s;
+}
+.footer-ppt-link:hover { opacity: 1; color: var(--primary, #e8552a); }
 .footer-desc {
   color: var(--text-muted);
   font-size: 11px;
