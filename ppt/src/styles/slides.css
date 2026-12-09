@@ -125,7 +125,7 @@
 
 /* ---------- 5 · Outro ---------- */
 .outro { align-items: center; justify-content: center; text-align: center; gap: 0; }
-.outro-mark { height: 120px; width: auto; margin-bottom: 36px; filter: drop-shadow(0 16px 30px rgb(228 87 46 / .3)); }
+.outro-mark { height: 190px; width: auto; margin-bottom: 36px; filter: drop-shadow(0 16px 30px rgb(228 87 46 / .3)); }
 .outro-title { font-size: 230px; line-height: .95; margin: 0 0 56px; max-width: 1500px; }
 .next-steps { list-style: none; display: flex; gap: 18px; margin: 56px 0 0; padding: 0; }
 .step-pill { display: flex; align-items: center; gap: 16px; padding: 18px 28px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-strong); box-shadow: 0 10px 24px -16px rgb(28 25 23 / .3); font: 600 26px var(--font-display); }
@@ -181,7 +181,7 @@
 .particle { position: absolute; bottom: -40px; border-radius: 4px; background: var(--ember); opacity: 0; animation: rise linear infinite; z-index: -1; }
 .particle-steel { background: var(--steel); }
 @keyframes rise { 0% { transform: translateY(0) rotate(0); opacity: 0; } 10% { opacity: .4; } 90% { opacity: .25; } 100% { transform: translateY(-1200px) rotate(200deg); opacity: 0; } }
-.outro-logo { position: relative; display: grid; place-items: center; width: 140px; height: 140px; margin-bottom: 28px; }
+.outro-logo { position: relative; display: grid; place-items: center; width: 210px; height: 210px; margin-bottom: 20px; }
 .strike-ring { position: absolute; inset: 10px; border-radius: 50%; border: 3px solid var(--ember); opacity: 0; animation: strike 3s ease-out infinite; }
 @keyframes strike { 0% { transform: scale(.5); opacity: .6; } 100% { transform: scale(3.2); opacity: 0; } }
 .outro-mark { position: relative; z-index: 1; }
