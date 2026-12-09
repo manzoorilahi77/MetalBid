@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Bell, ChevronDown, Gavel, Lock, LogOut, Mail, Menu, Moon, Search, Sun, User as UserIcon,
+  Bell, ChevronDown, Gavel, Lock, LogOut, Mail, Menu, Moon, Presentation, Search, Sun, User as UserIcon,
   Wallet as WalletIcon, X, LifeBuoy, FileText, SlidersHorizontal,
 } from 'lucide-react'
 import { ROLE_HOME, ROLE_LABEL, pageMatches, topNavFrom, useStore } from '../store/store'
@@ -281,6 +281,10 @@ function TopNav() {
             <span className="num text-[11px] text-ink-faint hidden xl:inline">·&nbsp;EMD {inrCompact(wallet.emdLocked)}</span>
           </Link>
         )}
+        <a href={`${import.meta.env.BASE_URL}ppt/index.html#/deck/1`} target="_blank" rel="noopener noreferrer"
+          className="size-9 rounded-xl grid place-items-center text-ink-muted hover:bg-surface-2 hover:text-ink" aria-label="Presentation" title="Presentation">
+          <Presentation size={17} />
+        </a>
         <button onClick={toggleTheme} className="size-9 rounded-xl grid place-items-center text-ink-muted hover:bg-surface-2 hover:text-ink" aria-label="Toggle theme">
           {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
         </button>

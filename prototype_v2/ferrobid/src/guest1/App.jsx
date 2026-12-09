@@ -228,6 +228,7 @@ export const Navbar = ({ theme, toggleTheme }) => {
           <Link to="/marketplace">Marketplace</Link>
           <Link to="/#how-it-works">How it works</Link>
           <Link to="/about-us">About us</Link>
+          <a href={asset('/ppt/index.html#/deck/1')} target="_blank" rel="noopener noreferrer">Presentation</a>
         </div>
 
         <div className="nav-actions" style={{ alignItems: 'center' }}>
@@ -267,6 +268,7 @@ export const Navbar = ({ theme, toggleTheme }) => {
           <Link to="/#how-it-works" onClick={() => setIsMenuOpen(false)}>How it works</Link>
           <Link to="/#announcements" onClick={() => setIsMenuOpen(false)}>Announcements</Link>
           <Link to="/about-us" onClick={() => setIsMenuOpen(false)}>About us</Link>
+          <a href={asset('/ppt/index.html#/deck/1')} target="_blank" rel="noopener noreferrer" onClick={() => setIsMenuOpen(false)}>Presentation</a>
           <div className="mobile-nav-actions">
             <BrowseAsGuestButton className="btn btn-outline" style={{ width: '100%', marginBottom: '10px' }} onNavigate={() => setIsMenuOpen(false)} />
             <Link to="/auth" className="btn btn-primary" style={{width: '100%', textDecoration: 'none'}} onClick={() => setIsMenuOpen(false)}>Login / Register</Link>
