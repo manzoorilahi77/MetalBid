@@ -17,7 +17,7 @@
 --------------------------------------------------------------------------- */
 import type {
   AccessCapability, AccessLimit, AccessLimitKind, AccessPolicy, AccessScope, AccessSettings,
-  PageDef, Role, UserAccessRecord,
+  Catalogue, Lot, MasterYard, PageDef, Role, UserAccessRecord,
 } from '../types'
 import { ROLE_LABEL } from '../store/constants'
 import { AUTH_PERMISSIONS, AUTH_RULES, permissionFor, type AccessContext, type AuthCheckKey } from '../application/authorization'
@@ -365,8 +365,8 @@ export function defaultPermissions(role: ManagedRole): string[] {
 
 export const SCOPE_LABEL: Record<AccessScope, string> = {
   all: 'All regions and yards',
-  region: 'Own region(s)',
-  yard: 'Own yard(s)',
+  region: 'Chosen regions',
+  yard: 'Chosen yards',
   assigned: 'Only work assigned to them',
   own: 'Own records only (customers)',
 }
@@ -400,7 +400,7 @@ export const CAPABILITIES: { key: AccessCapability; label: string; hint: string;
   { key: 'afterhours', label: 'Act outside 9:00–20:00', hint: 'Without it, changes are blocked out of business hours.', tier: 'Standard' },
 ]
 
-export const REGIONS = ['West', 'North', 'South', 'East']
+export const REGIONS = ['North', 'West', 'Central', 'East', 'South']
 
 const NO_LIMITS: Record<AccessLimitKind, AccessLimit> = { refund: 'none', payment: 'none', withdrawal: 'none' }
 
@@ -619,10 +619,11 @@ const STAFF_EXCLUDED: Role[] = ['buyer', 'seller', 'guest', 'super_admin'] as Ro
 
 /** Everything application/authorization.ts needs to decide one person's
  *  action: built from the store's policy, role, account and clock. */
-export function accessContextFor(policy: AccessPolicy | undefined, role: Role, userId: string | undefined, now: number): AccessContext | null {
+export function accessContextFor(policy: AccessPolicy | undefined, role: Role, userId: string | undefined, now: number, data?: ScopeData): AccessContext | null {
   if (role === 'super_admin' || !isManagedRole(role)) return null
   const perms = effectivePermissions(policy, role, userId, now)
   const settings = effectiveSettings(policy, role, userId, now)
+  const scope = data ? scopeFor(settings, role, userId, data) : null
   const defaults = new Set(defaultPermissions(role))
   return {
     role,
@@ -638,6 +639,7 @@ export function accessContextFor(policy: AccessPolicy | undefined, role: Role, u
     describe: describeAccessKey,
     staff: !STAFF_EXCLUDED.includes(role),
     now,
+    inScope: (t) => !scope || ((!t.catalogue || scope.catalogue(t.catalogue)) && (!t.lot || scope.lot(t.lot))),
   }
 }
 
@@ -658,4 +660,73 @@ export function maskTail(value: string | null | undefined, keep = 4): string {
     if (seen > keep) chars[i] = BULLET
   }
   return chars.join('')
+}
+
+/* ------------------------------- data scope ------------------------------- */
+
+/** Indian states by the platform's five operating zones. A catalogue's region
+ *  reads "City, ST"; a yard's region is copied from its first catalogue. */
+const STATE_ZONE: Record<string, string> = {
+  HR: 'North', UP: 'North', DL: 'North', PB: 'North', HP: 'North', UK: 'North', JK: 'North', CH: 'North',
+  RJ: 'West', GJ: 'West', MH: 'West', GA: 'West',
+  CG: 'Central', MP: 'Central',
+  JH: 'East', OD: 'East', OR: 'East', WB: 'East', BR: 'East', AS: 'East',
+  TS: 'South', AP: 'South', TN: 'South', KA: 'South', KL: 'South', PY: 'South',
+}
+
+/** The operating zone of a "City, ST" region, or null when it can't be told. */
+export function zoneOf(region: string | null | undefined): string | null {
+  const m = region?.match(/,\s*([A-Z]{2})\s*$/)
+  return m ? STATE_ZONE[m[1]] ?? null : null
+}
+
+export interface ScopeData {
+  yards: MasterYard[]
+  catalogues: Catalogue[]
+}
+
+export interface ScopePredicate {
+  /** False when nothing is filtered — every record is in scope. */
+  active: boolean
+  catalogue: (c: Catalogue) => boolean
+  lot: (l: Lot) => boolean
+}
+
+const EVERYTHING: ScopePredicate = { active: false, catalogue: () => true, lot: () => true }
+
+/** Which catalogues and lots a person's data scope covers. A region or yard
+ *  scope with nothing picked covers everything — accounts carry no home
+ *  region or yard of their own, so an empty pick cannot mean "theirs". */
+export function scopeFor(settings: AccessSettings, role: Role, userId: string | undefined, data: ScopeData): ScopePredicate {
+  if (role === 'super_admin' || role === 'buyer' || role === 'seller') return EVERYTHING
+  const byId = new Map(data.catalogues.map((c) => [c.id, c]))
+  const yardRegion = new Map(data.yards.map((y) => [y.name, y.region]))
+  const catOf = (l: Lot) => byId.get(l.catalogueId)
+  switch (settings.scope) {
+    case 'region': {
+      if (!settings.regions.length) return EVERYTHING
+      const ok = (region: string | null | undefined) => { const z = zoneOf(region); return !!z && settings.regions.includes(z) }
+      return {
+        active: true,
+        catalogue: (c) => ok(c.region),
+        lot: (l) => ok(yardRegion.get(l.yard) ?? catOf(l)?.region),
+      }
+    }
+    case 'yard': {
+      if (!settings.yards.length) return EVERYTHING
+      return {
+        active: true,
+        catalogue: (c) => settings.yards.includes(c.yardName),
+        lot: (l) => settings.yards.includes(l.yard),
+      }
+    }
+    case 'assigned':
+      return {
+        active: true,
+        catalogue: (c) => !!userId && c.assignedFieldExecId === userId,
+        lot: (l) => !!userId && catOf(l)?.assignedFieldExecId === userId,
+      }
+    default:
+      return EVERYTHING
+  }
 }

@@ -20,7 +20,7 @@ import {
 import { selectionSummary, useStore } from '../../store/store'
 import { fmtDateTime, inr, inrCompact, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
-import { useActionRefusal } from '../../lib/useAccess'
+import { useActionRefusal, useScopedLots, useScopedCatalogues } from '../../lib/useAccess'
 import { ReasonModal, ScopeNote } from './shared'
 import type { EmdExemptionRequest, Standing } from '../../types'
 
@@ -34,11 +34,11 @@ const STANDING_LABEL: Record<Standing, string> = {
 export default function EmdEligibility() {
   const now = useNow()
   const requests = useStore((s) => s.emdExemptionRequests)
-  const catalogues = useStore((s) => s.catalogues)
+  const catalogues = useScopedCatalogues()
   const users = useStore((s) => s.users)
   const wallets = useStore((s) => s.wallets)
   const bids = useStore((s) => s.bids)
-  const lots = useStore((s) => s.lots)
+  const lots = useScopedLots()
   const selections = useStore((s) => s.selections)
   const deliveryOrders = useStore((s) => s.deliveryOrders)
   const approve = useStore((s) => s.approveEmdExemption)

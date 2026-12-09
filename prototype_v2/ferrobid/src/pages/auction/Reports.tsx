@@ -15,7 +15,7 @@ import { useStore } from '../../store/store'
 import { useCanExport } from '../../lib/useAccess'
 import { fmtDate, inrCompact, num } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
-import { SectionTitle, useAuctionRows } from './shared'
+import { SectionTitle, useScopedAuctionRows } from './shared'
 
 /** Reporting periods. `days: 0` means "everything, no cut-off". */
 const WINDOWS = [
@@ -58,7 +58,7 @@ function MeterRow({ label, value, max, display, tone }: {
 export default function AuctionReports() {
   const canExport = useCanExport('auction.reports')
   const now = useNow()
-  const rows = useAuctionRows()
+  const rows = useScopedAuctionRows()
   const voidRequests = useStore((s) => s.bidVoidRequests)
   const cancellationRequests = useStore((s) => s.cancellationRequests)
   const pushToast = useStore((s) => s.pushToast)

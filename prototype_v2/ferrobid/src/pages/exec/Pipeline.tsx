@@ -11,7 +11,7 @@ import { Page } from '../../layout/Chrome'
 import { PageHeader, Button, Chip, StatusChip, Stat, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { num } from '../../lib/format'
-import { useActionRefusal } from '../../lib/useAccess'
+import { useActionRefusal, useScopedLots, useScopedCatalogues } from '../../lib/useAccess'
 import type { Lot } from '../../types'
 
 type ColKey = 'pending' | 'inspected' | 'approved' | 'live' | 'resolved' | 'attention'
@@ -31,8 +31,8 @@ const CARD_CAP = 8
 const COL_STEP = 288 + 16
 
 export default function Pipeline() {
-  const lots = useStore((s) => s.lots)
-  const catalogues = useStore((s) => s.catalogues)
+  const lots = useScopedLots()
+  const catalogues = useScopedCatalogues()
   const users = useStore((s) => s.users)
   const reports = useStore((s) => s.inspectionReports)
   const resolveFlaggedLot = useStore((s) => s.resolveFlaggedLot)

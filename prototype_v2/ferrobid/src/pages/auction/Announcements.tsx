@@ -19,7 +19,7 @@ import { useStore } from '../../store/store'
 import { fmtDateTime, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { useActionRefusal } from '../../lib/useAccess'
-import { ScopeNote, SectionTitle, useAuctionRows } from './shared'
+import { ScopeNote, SectionTitle, useScopedAuctionRows } from './shared'
 import type { Announcement } from '../../types'
 
 const SEVERITY: { key: Announcement['severity']; label: string; hint: string; icon: React.ReactNode }[] = [
@@ -34,7 +34,7 @@ const SEVERITY_TONE: Record<Announcement['severity'], 'neutral' | 'warning' | 'd
 
 export default function AuctionAnnouncements() {
   const now = useNow()
-  const rows = useAuctionRows()
+  const rows = useScopedAuctionRows()
   const announcements = useStore((s) => s.announcements)
   const selections = useStore((s) => s.selections)
   const bids = useStore((s) => s.bids)

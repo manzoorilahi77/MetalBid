@@ -6,8 +6,8 @@
 --------------------------------------------------------------------------- */
 import { useMemo } from 'react'
 import { useStore } from '../store/store'
-import { effectivePermissions, effectiveSettings, isoDay, limitAmount, maskTail, pagesForAccess } from './access'
-import type { AccessLimitKind } from '../types'
+import { effectivePermissions, effectiveSettings, isoDay, limitAmount, maskTail, pagesForAccess, scopeFor, type ScopePredicate } from './access'
+import type { AccessLimitKind, Catalogue, Lot } from '../types'
 import { checkAuth, type AuthCheckKey } from '../application/authorization'
 import { LOT_WRITER_RULES, checkLotWriterRole, type LotWriterKey } from '../application/lotTransitions'
 
@@ -98,4 +98,28 @@ export function useActionRefusal(key: AuthCheckKey | LotWriterKey): string | nul
     /* policy, userId and minute are read by the store's resolver inside the check */
     [key, role, policy, userId, minute],
   )
+}
+
+/** The signed-in person's data scope as two predicates — see scopeFor. */
+export function useScope(): ScopePredicate {
+  const role = useStore((s) => s.role)
+  const userId = useStore((s) => s.currentUser?.id)
+  const yards = useStore((s) => s.masterYards)
+  const catalogues = useStore((s) => s.catalogues)
+  const settings = useMySettings()
+  return useMemo(() => scopeFor(settings, role, userId, { yards, catalogues }), [settings, role, userId, yards, catalogues])
+}
+
+/** Lots inside the person's data scope — every lot when nothing is scoped. */
+export function useScopedLots(): Lot[] {
+  const lots = useStore((s) => s.lots)
+  const scope = useScope()
+  return useMemo(() => (scope.active ? lots.filter(scope.lot) : lots), [lots, scope])
+}
+
+/** Catalogues inside the person's data scope. */
+export function useScopedCatalogues(): Catalogue[] {
+  const catalogues = useStore((s) => s.catalogues)
+  const scope = useScope()
+  return useMemo(() => (scope.active ? catalogues.filter(scope.catalogue) : catalogues), [catalogues, scope])
 }

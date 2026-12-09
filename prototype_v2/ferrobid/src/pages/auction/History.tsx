@@ -18,7 +18,7 @@ import {
 import { useStore } from '../../store/store'
 import { useCanExport } from '../../lib/useAccess'
 import { fmtDate, fmtDateTime, inr, inrCompact, num } from '../../lib/format'
-import { SectionTitle, useAuctionRows, type AuctionRow } from './shared'
+import { SectionTitle, useScopedAuctionRows, type AuctionRow } from './shared'
 
 /** Audit actions that count as somebody stepping into a running sale. */
 const INTERVENTION_ICON: Record<string, React.ReactNode> = {
@@ -51,7 +51,7 @@ function downloadCsv(filename: string, rows: (string | number)[][]) {
 
 export default function AuctionHistory() {
   const canExport = useCanExport('auction.history')
-  const rows = useAuctionRows()
+  const rows = useScopedAuctionRows()
   const auditEvents = useStore((s) => s.auditEvents)
   const cancellationRequests = useStore((s) => s.cancellationRequests)
   const users = useStore((s) => s.users)

@@ -11,7 +11,7 @@
 import { uid, num } from '../lib/format'
 import { inspectionOutcomeToLotStatus, type InspectionOutcome } from '../lib/lotStatus'
 import { checkLotWriterRole } from './lotTransitions'
-import { checkAuth } from './authorization'
+import { checkAuth, checkScope } from './authorization'
 import { WEIGHMENT_WITNESS_ROLES } from '../store/constants'
 import type { Catalogue, DeliveryOrder, InspectionReport, Lot, LotStatus, NotificationKind, Role, User } from '../types'
 
@@ -54,6 +54,8 @@ export function planSubmitInspection(
 ): SubmitInspectionResult {
   const roleError = checkLotWriterRole('submitInspection', ctx.role)
   if (roleError) return { ok: false, error: roleError }
+  const scopeError = ctx.lot ? checkScope(ctx.role, { lot: ctx.lot }) : null
+  if (scopeError) return { ok: false, error: scopeError }
   const version = ctx.priorReportCount + 1
   const rep: InspectionReport = {
     ...report, id: uid('ir'), lotId, date: new Date(ctx.now).toISOString(),
@@ -117,6 +119,8 @@ export function planDecideLot(
   const roleError = checkLotWriterRole('decideLot', ctx.role)
   if (roleError) return { ok: false, error: roleError }
   if (!ctx.lot) return { ok: false, error: 'Lot not found' }
+  const scopeError = checkScope(ctx.role, { lot: ctx.lot })
+  if (scopeError) return { ok: false, error: scopeError }
   if (outcome !== 'approved' && !reason?.trim()) {
     return { ok: false, error: 'A reason is required — the seller is shown it word for word' }
   }
@@ -187,6 +191,8 @@ export function planWaiveInspection(
   if (roleError) return { ok: false, error: roleError }
   const lot = ctx.lot
   if (!lot) return { ok: false, error: 'Lot not found' }
+  const scopeError = checkScope(ctx.role, { lot })
+  if (scopeError) return { ok: false, error: scopeError }
   // The typed reason *is* the control. Bypass is deliberately not gated
   // behind a second approver, so an empty reason would leave nothing at all
   // standing between a seller's word and the marketplace.

@@ -23,7 +23,7 @@ import { fmtDateTime, inr, inrCompact, num, relTime } from '../../lib/format'
 import { emdDeadlineMs, emdOpensAtMs } from '../../lib/emd'
 import { useNow } from '../../lib/useTick'
 import { useActionRefusal } from '../../lib/useAccess'
-import { AuctionIdentity, ReasonModal, ScopeNote, SectionTitle, isAwaitingPublish, useAuctionRows, type AuctionRow } from './shared'
+import { AuctionIdentity, ReasonModal, ScopeNote, SectionTitle, isAwaitingPublish, useScopedAuctionRows, type AuctionRow } from './shared'
 import type { Catalogue } from '../../types'
 
 /* The rupee value above which a publish needs the CEO's signature now lives in
@@ -130,7 +130,7 @@ function BuyerPreview({ row }: { row: AuctionRow }) {
 
 /* --------------------------------- page ------------------------------------ */
 export default function AuctionSchedule() {
-  const rows = useAuctionRows()
+  const rows = useScopedAuctionRows()
   const now = useNow()
   const publishDraftCatalogue = useStore((s) => s.publishDraftCatalogue)
   const rescheduleCatalogue = useStore((s) => s.rescheduleCatalogue)

@@ -20,7 +20,7 @@ import {
 import { useStore } from '../../store/store'
 import { fmtDateTime, fmtTime, inr, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
-import { useActionRefusal } from '../../lib/useAccess'
+import { useActionRefusal, useScopedLots, useScopedCatalogues } from '../../lib/useAccess'
 import { ReasonModal, ScopeNote, SectionTitle } from './shared'
 import type { Bid, BidType, BidVoidRequest } from '../../types'
 
@@ -32,8 +32,8 @@ const HOT_LOT_BIDS = 6
 export default function AuctionBidMonitor() {
   const now = useNow()
   const bids = useStore((s) => s.bids)
-  const lots = useStore((s) => s.lots)
-  const catalogues = useStore((s) => s.catalogues)
+  const lots = useScopedLots()
+  const catalogues = useScopedCatalogues()
   const users = useStore((s) => s.users)
   const voidRequests = useStore((s) => s.bidVoidRequests)
   const flagBid = useStore((s) => s.flagBid)

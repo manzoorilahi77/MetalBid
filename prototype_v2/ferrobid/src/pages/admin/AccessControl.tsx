@@ -79,8 +79,8 @@ function EnforcementNote() {
         <strong className="text-ink">What takes effect:</strong> every ticked cell. View opens the menu, the page and its
         data; Create, Edit, Approve and Void are checked by the action itself, so taking one away refuses it and lending one
         lets that person do it; Export shows or hides the download. Money approval limits, log in as, password resets,
-        platform announcements, after-hours working and masking of other people’s phone numbers and GSTINs are enforced
-        too. <strong className="text-ink">Recorded only, for now:</strong> data scope. Locked cells are never the admin's to give — live-sale floor controls,
+        platform announcements, after-hours working, masking of other people’s phone numbers and GSTINs, and data scope
+        (region, yard or assigned work) are enforced too. Locked cells are never the admin's to give — live-sale floor controls,
         bidding and EMD funding stay with their own roles.
       </div>
     </div>
@@ -317,7 +317,7 @@ function SettingsEditor({ value, base, onChange, readOnly, isSub, role }: {
     <div className="grid lg:grid-cols-3 gap-4 items-start">
       <div className="card p-4 space-y-3">
         <div className="font-display font-bold text-[14px]">Data scope</div>
-        <p className="text-xs text-ink-muted -mt-2">Which records they see inside the sections they hold. <span className="text-ink-faint">Recorded — screens do not filter by it yet.</span></p>
+        <p className="text-xs text-ink-muted -mt-2">Which lots and catalogues they see and act on in Operations, Field and the Auction desk’s planning screens. Nothing picked means every one.</p>
         <Select value={value.scope} disabled={readOnly || customer} className={mark(!!base && base.scope !== value.scope)}
           onChange={(e) => onChange({ ...value, scope: e.target.value as AccessScope })}>
           {scopes.map((k) => <option key={k} value={k}>{SCOPE_LABEL[k]}</option>)}
@@ -331,8 +331,11 @@ function SettingsEditor({ value, base, onChange, readOnly, isSub, role }: {
                 {r}
               </button>
             ))}
-            {!value.regions.length && <span className="text-xs text-ink-faint">Their own region, from their profile</span>}
+            {!value.regions.length && <span className="text-xs text-ink-faint">Every region until you pick some</span>}
           </div>
+        )}
+        {value.scope === 'assigned' && (
+          <span className="text-xs text-ink-faint">Only catalogues assigned to them for inspection, and their lots.</span>
         )}
         {value.scope === 'yard' && (
           <div className="flex flex-wrap gap-1.5">
@@ -343,7 +346,7 @@ function SettingsEditor({ value, base, onChange, readOnly, isSub, role }: {
                 {y.name}
               </button>
             ))}
-            {!value.yards.length && <span className="text-xs text-ink-faint">Their own yard, from their profile</span>}
+            {!value.yards.length && <span className="text-xs text-ink-faint">Every yard until you pick some</span>}
           </div>
         )}
       </div>
@@ -472,7 +475,7 @@ export function RolePermissionsTab() {
               Applies to <strong className="text-ink num">{holders}</strong> active account{holders === 1 ? '' : 's'}.{' '}
               {record
                 ? <>Changed from the defaults {relTime(record.updatedAt, now)} — “{record.reason}”.</>
-                : <>On the shipped defaults: View on every screen this role opens today.</>}
+                : <>On the shipped defaults: every screen this role opens and every action it could take before access control existed.</>}
             </p>
           </div>
           {locked && <Chip tone="warning"><Lock size={11} /> Only a Super Admin can change this role</Chip>}

@@ -5,7 +5,7 @@ import { Page } from '../../layout/Chrome'
 import { PageHeader, Button, Chip, Stat, ProgressBar, EmptyState, Modal, Field, Input, LockChip } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { inr, inrCompact, num } from '../../lib/format'
-import { useActionRefusal } from '../../lib/useAccess'
+import { useActionRefusal, useScopedLots, useScopedCatalogues } from '../../lib/useAccess'
 import type { DeliveryOrder, AuctionStatusStage } from '../../types'
 
 const STAGE_LABEL: Record<AuctionStatusStage, string> = {
@@ -27,9 +27,9 @@ const doTotal = (d: DeliveryOrder) => d.materialValue + d.gstAmount + d.tcsAmoun
 
 export default function Settlement() {
   const role = useStore((s) => s.role)
-  const lots = useStore((s) => s.lots)
+  const lots = useScopedLots()
   const users = useStore((s) => s.users)
-  const catalogues = useStore((s) => s.catalogues)
+  const catalogues = useScopedCatalogues()
   const deliveryOrders = useStore((s) => s.deliveryOrders)
   const returnRefusedLotToPipeline = useStore((s) => s.returnRefusedLotToPipeline)
   const approveStaSale = useStore((s) => s.approveStaSale)

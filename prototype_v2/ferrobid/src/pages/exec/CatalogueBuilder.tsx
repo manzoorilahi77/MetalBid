@@ -26,7 +26,7 @@ import {
 } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { defaultEmdDeadline } from '../../lib/emd'
-import { useActionRefusal } from '../../lib/useAccess'
+import { useActionRefusal, useScopedLots } from '../../lib/useAccess'
 import { inr, inrCompact, num, uid, fmtDateTime, fmtDate } from '../../lib/format'
 import type { Catalogue, CatalogueDocument, Lot, Uom } from '../../types'
 
@@ -69,9 +69,10 @@ const ATTACH_TILES = [
 
 export default function CatalogueBuilder() {
   const navigate = useNavigate()
-  const lots = useStore((s) => s.lots)
+  const lots = useScopedLots()
   const users = useStore((s) => s.users)
-  const catalogues = useStore((s) => s.catalogues)
+  /* Numbering counts every catalogue, not just the ones in this person's scope. */
+  const catalogueCount = useStore((s) => s.catalogues.length)
   const termsSets = useStore((s) => s.termsSets)
   const publishCatalogue = useStore((s) => s.publishCatalogue)
   const pushToast = useStore((s) => s.pushToast)
@@ -135,7 +136,7 @@ export default function CatalogueBuilder() {
   )
   const selected = selectedIds.map((id) => lots.find((l) => l.id === id)).filter((l): l is Lot => !!l)
   const firstLot = selected[0]
-  const code = `AUC-${2430 + catalogues.length}`
+  const code = `AUC-${2430 + catalogueCount}`
   const effective = (l: Lot) => ({ ...l, ...overrides[l.id] })
   const firmOf = (sellerId: string) => users.find((u) => u.id === sellerId)?.firm ?? 'Unknown seller'
   /** How many of this lot's own terms this build has changed. */

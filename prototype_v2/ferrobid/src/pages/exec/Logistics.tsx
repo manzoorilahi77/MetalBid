@@ -12,6 +12,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Lock } from 'lucide-react'
 import { PageHeader, Button, Chip, Field, Input, Modal, Stat, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useScopedLots, useScopedCatalogues } from '../../lib/useAccess'
 import { num, relTime, fmtDate } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import type { DeliveryOrder } from '../../types'
@@ -25,9 +26,9 @@ const gatePassFor = (d: DeliveryOrder) => `GP-${String(1000 + (hash(d.id) % 9000
 export default function Logistics() {
   const now = useNow()
   const deliveryOrders = useStore((s) => s.deliveryOrders)
-  const lots = useStore((s) => s.lots)
+  const lots = useScopedLots()
   const users = useStore((s) => s.users)
-  const catalogues = useStore((s) => s.catalogues)
+  const catalogues = useScopedCatalogues()
   const advanceDeliveryOrder = useStore((s) => s.advanceDeliveryOrder)
   const recordWeighment = useStore((s) => s.recordWeighment)
   const toggleLiftingChecklistItem = useStore((s) => s.toggleLiftingChecklistItem)

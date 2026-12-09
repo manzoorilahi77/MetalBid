@@ -21,7 +21,7 @@ import { useStore } from '../../store/store'
 import { fmtDateTime, inr, inrCompact, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { useActionRefusal } from '../../lib/useAccess'
-import { ReasonModal, ScopeNote, SectionTitle, useAuctionRows, type AuctionRow } from './shared'
+import { ReasonModal, ScopeNote, SectionTitle, useScopedAuctionRows, type AuctionRow } from './shared'
 import type { Lot } from '../../types'
 
 /** Uplift over the opening rate — the number that says whether the sale worked. */
@@ -36,7 +36,7 @@ const vsReservePct = (l: Lot) => {
 
 export default function AuctionResults() {
   const now = useNow()
-  const rows = useAuctionRows()
+  const rows = useScopedAuctionRows()
   const users = useStore((s) => s.users)
   const staReferrals = useStore((s) => s.staReferrals)
   const resultConfirmations = useStore((s) => s.resultConfirmations)

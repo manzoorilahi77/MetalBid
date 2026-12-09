@@ -4,6 +4,7 @@ import { Check, ChevronLeft, ClipboardCheck, MapPin, Phone } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import { Button, Chip, EmptyState, PhotoThumb, StatusChip, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useScopedLots, useScopedCatalogues } from '../../lib/useAccess'
 import { fmtDate, num } from '../../lib/format'
 
 const CHECK_ITEMS = [
@@ -16,8 +17,8 @@ const CHECK_ITEMS = [
 
 export default function FieldLotDetail() {
   const { lotId } = useParams()
-  const lots = useStore((s) => s.lots)
-  const catalogues = useStore((s) => s.catalogues)
+  const lots = useScopedLots()
+  const catalogues = useScopedCatalogues()
   const users = useStore((s) => s.users)
   const inspectionReports = useStore((s) => s.inspectionReports)
 

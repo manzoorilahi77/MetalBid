@@ -6,7 +6,7 @@ import { Page } from '../../layout/Chrome'
 import { Button, Chip, EmptyState, Field, Input, PhotoThumb, Segmented, Textarea, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { num } from '../../lib/format'
-import { useActionRefusal } from '../../lib/useAccess'
+import { useActionRefusal, useScopedLots } from '../../lib/useAccess'
 import type { InspectionReport } from '../../types'
 
 const CHECK_ITEMS = [
@@ -21,7 +21,7 @@ export default function InspectLot() {
   const { lotId } = useParams()
   const nav = useNavigate()
   const me = useStore((s) => s.currentUser)
-  const lots = useStore((s) => s.lots)
+  const lots = useScopedLots()
   const reports = useStore((s) => s.inspectionReports)
   const submitInspection = useStore((s) => s.submitInspection)
   const pushToast = useStore((s) => s.pushToast)

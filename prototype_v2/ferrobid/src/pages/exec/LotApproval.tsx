@@ -20,7 +20,7 @@ import {
 import { useStore } from '../../store/store'
 import { num, fmtDate, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
-import { useActionRefusal } from '../../lib/useAccess'
+import { useActionRefusal, useScopedLots, useScopedCatalogues } from '../../lib/useAccess'
 import type { Lot } from '../../types'
 
 /** Yard → seller firm (pipeline lots carry no sellerId — derive from the yard). */
@@ -65,9 +65,9 @@ const OUTCOME_COPY: Record<Outcome, { title: string; confirm: string; intent: 'w
 
 export default function LotApproval() {
   const now = useNow()
-  const lots = useStore((s) => s.lots)
+  const lots = useScopedLots()
   const reports = useStore((s) => s.inspectionReports)
-  const catalogues = useStore((s) => s.catalogues)
+  const catalogues = useScopedCatalogues()
   const users = useStore((s) => s.users)
   const me = useStore((s) => s.currentUser)
   const decideLot = useStore((s) => s.decideLot)

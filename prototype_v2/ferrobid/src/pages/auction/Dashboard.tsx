@@ -14,9 +14,10 @@ import {
 import { Page } from '../../layout/Chrome'
 import { Chip, Countdown, EmptyState, PageHeader, Stat, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useScopedLots } from '../../lib/useAccess'
 import { inrCompact, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
-import { AuctionIdentity, PausedOverlay, SectionTitle, isAwaitingPublish, useAuctionRows } from './shared'
+import { AuctionIdentity, PausedOverlay, SectionTitle, isAwaitingPublish, useScopedAuctionRows } from './shared'
 
 /* --------------------------- the sale-day strip ---------------------------- */
 /** The five states an auction passes through on this desk, as one band. It is
@@ -77,11 +78,11 @@ function WorkRow({ icon, tone, title, body, meta, to, cta }: {
 
 export default function AuctionDashboard() {
   const now = useNow()
-  const rows = useAuctionRows()
+  const rows = useScopedAuctionRows()
   const users = useStore((s) => s.users)
   const exemptions = useStore((s) => s.emdExemptionRequests)
   const voidRequests = useStore((s) => s.bidVoidRequests)
-  const lots = useStore((s) => s.lots)
+  const lots = useScopedLots()
 
   const live = rows.filter((r) => r.ui === 'live' || r.ui === 'closing')
   const scheduled = rows.filter((r) => r.ui === 'upcoming')

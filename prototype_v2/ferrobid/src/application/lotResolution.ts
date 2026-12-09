@@ -8,6 +8,7 @@
    rendering its button — no new rule, no new audit entry, no new threshold.
 --------------------------------------------------------------------------- */
 import { checkLotWriterRole, checkLotWriterSourceStatus, type LotWriterKey } from './lotTransitions'
+import { checkScope } from './authorization'
 import type { Catalogue, Lot, Role } from '../types'
 
 /* --------------------------- resolveFlaggedLot --------------------------- */
@@ -29,6 +30,8 @@ export function planResolveFlaggedLot(lotId: string, ctx: ResolveFlaggedLotConte
   if (roleError) return { ok: false, error: roleError }
   const lot = ctx.lot
   if (!lot) return { ok: false, error: 'Lot not found' }
+  const scopeError = checkScope(ctx.role, { lot })
+  if (scopeError) return { ok: false, error: scopeError }
   const statusError = checkLotWriterSourceStatus('resolveFlaggedLot', lot.status)
   if (statusError) return { ok: false, error: statusError }
   return { ok: true, plan: { lotId } }
@@ -42,6 +45,8 @@ function checkStaLot(key: LotWriterKey, role: Role, lot: Lot | undefined, catalo
   const roleError = checkLotWriterRole(key, role)
   if (roleError) return roleError
   if (!lot) return 'Lot not found'
+  const scopeError = checkScope(role, { lot })
+  if (scopeError) return scopeError
   const statusError = checkLotWriterSourceStatus(key, lot.status)
   if (statusError) return statusError
   if (catalogue?.status !== 'closed') return 'The auction has not closed yet'
@@ -94,6 +99,8 @@ export function planReturnRefusedLotToPipeline(lotId: string, ctx: ReturnRefused
   if (roleError) return { ok: false, error: roleError }
   const lot = ctx.lot
   if (!lot) return { ok: false, error: 'Lot not found' }
+  const scopeError = checkScope(ctx.role, { lot })
+  if (scopeError) return { ok: false, error: scopeError }
   if (lot.sellerDecision !== 'rejected') return { ok: false, error: 'The seller has not refused a price on this lot' }
   if (ctx.catalogue?.status !== 'closed') return { ok: false, error: 'The auction has not closed yet' }
   return { ok: true, plan: { lotId } }

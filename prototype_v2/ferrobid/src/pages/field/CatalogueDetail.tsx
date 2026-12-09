@@ -4,13 +4,14 @@ import { ChevronLeft, MapPin, Phone } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import { Button, Chip, EmptyState, PhotoThumb, StatusChip, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useScopedLots, useScopedCatalogues } from '../../lib/useAccess'
 import { fmtDate, num } from '../../lib/format'
 import type { Lot } from '../../types'
 
 export default function FieldCatalogueDetail() {
   const { catalogueId } = useParams()
-  const catalogues = useStore((s) => s.catalogues)
-  const lots = useStore((s) => s.lots)
+  const catalogues = useScopedCatalogues()
+  const lots = useScopedLots()
   const users = useStore((s) => s.users)
 
   const cat = catalogues.find((c) => c.id === catalogueId)

@@ -7,6 +7,7 @@ import { ClipboardCheck, MapPin } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import { Chip, EmptyState, StatusChip } from '../../components/ui'
 import { useStore } from '../../store/store'
+import { useScopedLots, useScopedCatalogues } from '../../lib/useAccess'
 import { fmtDate, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 
@@ -17,8 +18,8 @@ const OPEN_LOT = ['pending_inspection', 'flagged', 'rejected']
 export default function FieldQueue() {
   const now = useNow()
   const me = useStore((s) => s.currentUser)
-  const catalogues = useStore((s) => s.catalogues)
-  const lots = useStore((s) => s.lots)
+  const catalogues = useScopedCatalogues()
+  const lots = useScopedLots()
   const users = useStore((s) => s.users)
   const reports = useStore((s) => s.inspectionReports)
 

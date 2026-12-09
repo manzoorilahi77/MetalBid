@@ -170,3 +170,58 @@ describe('masking personal data (phase 3)', () => {
     }
   })
 })
+
+describe('data scope (phase 6)', () => {
+  const yards = [{ id: 'y1', name: 'BSP Scrap Yard 3', region: 'Bhilai, CG', address: '' }, { id: 'y2', name: 'Burma Mines Yard', region: 'Jamshedpur, JH', address: '' }] as never
+  const cats = [
+    { id: 'c1', region: 'Bhilai, CG', yardName: 'BSP Scrap Yard 3', assignedFieldExecId: 'f1' },
+    { id: 'c2', region: 'Jamshedpur, JH', yardName: 'Burma Mines Yard', assignedFieldExecId: null },
+  ] as never[]
+  const lot = (id: string, catalogueId: string, yard: string) => ({ id, catalogueId, yard }) as never
+  const settings = (over: object) => ({ scope: 'all', regions: [], yards: [], limits: {}, caps: {}, ...over }) as never
+
+  it('reads the zone from a “City, ST” region', async () => {
+    const { zoneOf } = await import('../../src/lib/access')
+    expect(zoneOf('Bhilai, CG')).toBe('Central')
+    expect(zoneOf('Yamunanagar, HR')).toBe('North')
+    expect(zoneOf('Trichy, TN')).toBe('South')
+    expect(zoneOf('Somewhere')).toBeNull()
+  })
+
+  it('an empty pick covers everything — today’s defaults filter nothing', async () => {
+    const { scopeFor, effectiveSettings } = await import('../../src/lib/access')
+    for (const role of MANAGED_ROLES) {
+      expect(scopeFor(effectiveSettings(EMPTY_POLICY, role, 'u', NOON_IST), role, 'u', { yards, catalogues: cats as never }).active, role).toBe(false)
+    }
+  })
+
+  it('region, yard and assigned scopes narrow catalogues and lots', async () => {
+    const { scopeFor } = await import('../../src/lib/access')
+    const data = { yards, catalogues: cats as never }
+    const region = scopeFor(settings({ scope: 'region', regions: ['East'] }), 'exec_manager', 'e1', data)
+    expect(cats.map((c) => region.catalogue(c as never))).toEqual([false, true])
+    expect(region.lot(lot('l1', 'c1', 'BSP Scrap Yard 3'))).toBe(false)
+    expect(region.lot(lot('l2', 'c2', 'Burma Mines Yard'))).toBe(true)
+    const yard = scopeFor(settings({ scope: 'yard', yards: ['BSP Scrap Yard 3'] }), 'field_exec', 'f2', data)
+    expect(yard.lot(lot('l1', 'c1', 'BSP Scrap Yard 3'))).toBe(true)
+    expect(yard.catalogue(cats[1] as never)).toBe(false)
+    const assigned = scopeFor(settings({ scope: 'assigned' }), 'field_exec', 'f1', data)
+    expect(assigned.lot(lot('l1', 'c1', 'x'))).toBe(true)
+    expect(assigned.lot(lot('l2', 'c2', 'x'))).toBe(false)
+  })
+
+  it('a lot decision outside the person’s scope is refused by the store', async () => {
+    const useStore = await freshStore()
+    useStore.getState().signIn('executive@gmail.com', PASS)
+    useStore.setState({ now: NOON_IST })
+    const s = useStore.getState()
+    const { zoneOf, REGIONS } = await import('../../src/lib/access')
+    const yardZone = new Map(s.masterYards.map((y) => [y.name, zoneOf(y.region)]))
+    const target = s.lots.find((l) => l.status === 'inspected' && yardZone.get(l.yard)) ?? s.lots.find((l) => yardZone.get(l.yard))!
+    const elsewhere = REGIONS.filter((r) => r !== yardZone.get(target.yard))
+    const id = s.currentUser!.id
+    useStore.setState({ accessPolicy: { version: 1, roles: {}, users: { [id]: { overrides: [], extended: { scope: 'region', regions: elsewhere }, reason: 'North desk only', updatedAt: '', updatedBy: '' } } } })
+    const r = useStore.getState().decideLot(target.id, 'approved')
+    expect(r).toEqual({ ok: false, error: expect.stringMatching(/outside your data scope/) })
+  })
+})

@@ -12,6 +12,7 @@ import { Link } from 'react-router-dom'
 import { Lock } from 'lucide-react'
 import { Button, Chip, Field, Modal, Textarea, cx } from '../../components/ui'
 import { catalogueUiStatus, useStore } from '../../store/store'
+import { useScope } from '../../lib/useAccess'
 import { useNow } from '../../lib/useTick'
 import type { Bid, Catalogue, Lot, User } from '../../types'
 
@@ -42,6 +43,14 @@ export interface AuctionRow {
   seller?: User
   resultsConfirmed: boolean
   cancellationPending: boolean
+}
+
+/** useAuctionRows, narrowed to the signed-in person's data scope — for the
+ *  desk's planning screens. The live floor screens keep every row. */
+export function useScopedAuctionRows(): AuctionRow[] {
+  const rows = useAuctionRows()
+  const scope = useScope()
+  return useMemo(() => (scope.active ? rows.filter((r) => scope.catalogue(r.cat)) : rows), [rows, scope])
 }
 
 /** Every catalogue as one row, computed once per render of whichever screen

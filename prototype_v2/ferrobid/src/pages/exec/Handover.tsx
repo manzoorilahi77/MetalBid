@@ -15,7 +15,7 @@ import { FileCheck2, BadgeCheck, PackageCheck } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import { PageHeader, Button, Chip, Avatar, EmptyState, Modal, Field, Textarea } from '../../components/ui'
 import { useStore } from '../../store/store'
-import { useActionRefusal, useMasked } from '../../lib/useAccess'
+import { useActionRefusal, useMasked, useScopedLots, useScopedCatalogues } from '../../lib/useAccess'
 import { inr, num, fmtDate, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 import { useCmsPage } from '../../api/useCmsPage'
@@ -26,9 +26,9 @@ export default function Handover() {
   const now = useNow()
   const cms = useCmsPage('/exec/handover')
   const deliveryOrders = useStore((s) => s.deliveryOrders)
-  const lots = useStore((s) => s.lots)
+  const lots = useScopedLots()
   const users = useStore((s) => s.users)
-  const catalogues = useStore((s) => s.catalogues)
+  const catalogues = useScopedCatalogues()
   const extendCatalogue = useStore((s) => s.extendCatalogue)
   const confirmHandover = useStore((s) => s.confirmHandover)
   const decideSellerKyc = useStore((s) => s.decideSellerKyc)

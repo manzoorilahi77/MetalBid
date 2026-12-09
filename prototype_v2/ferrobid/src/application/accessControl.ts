@@ -90,6 +90,9 @@ function summarise(added: string[], removed: string[]): string {
 function settingsSummary(before: AccessSettings, after: Partial<AccessSettings> | UserAccessExtension): string[] {
   const out: string[] = []
   if (after.scope && after.scope !== before.scope) out.push(`scope ${before.scope} → ${after.scope}`)
+  const list = (v: string[] | undefined) => (v?.length ? [...v].sort().join(', ') : 'any')
+  if (after.regions && list(after.regions) !== list(before.regions)) out.push(`regions ${list(before.regions)} → ${list(after.regions)}`)
+  if (after.yards && list(after.yards) !== list(before.yards)) out.push(`yards ${list(before.yards)} → ${list(after.yards)}`)
   for (const { key } of LIMIT_KINDS) {
     const l = after.limits?.[key]
     if (l && l !== before.limits[key]) out.push(`${key} limit ${before.limits[key]} → ${l}`)

@@ -7,6 +7,7 @@ import { defaultEmdDeadline } from '../lib/emd'
 import { catalogueReserveValue } from '../lib/money'
 import { inr } from '../lib/format'
 import { checkLotWriterRole } from './lotTransitions'
+import { checkScope } from './authorization'
 import type { Catalogue, CeoApprovalRequest, Lot, LotOverride, LotStatus, Role, User } from '../types'
 import type { NotificationPlan } from './opsInspection'
 
@@ -50,6 +51,8 @@ export function planPublishDraftCatalogue(
   if (roleError) return { ok: false, error: roleError }
   const cat = ctx.catalogue
   if (!cat) return { ok: false, error: 'Catalogue not found' }
+  const scopeError = checkScope(ctx.role, { catalogue: cat })
+  if (scopeError) return { ok: false, error: scopeError }
   const catLots = ctx.catalogueLots
   const unresolved = catLots.filter((l) => l.status !== 'approved')
   if (unresolved.length > 0) {
@@ -211,6 +214,8 @@ export function planPublishCatalogue(
 ): PublishCatalogueResult {
   const publishRoleError = checkLotWriterRole('publishCatalogue', ctx.role)
   if (publishRoleError) return { ok: false, error: publishRoleError }
+  const publishScopeError = checkScope(ctx.role, { catalogue: cat })
+  if (publishScopeError) return { ok: false, error: publishScopeError }
   const isDraft = cat.status === 'draft'
   const at = new Date(ctx.now).toISOString()
   const by = ctx.actorId ?? 'u-exec-1'

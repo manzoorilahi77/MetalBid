@@ -942,7 +942,7 @@ export const useStore = create<State>((set, get) => {
    untouched policy the answer is exactly the role rule's. */
 registerAccessResolver(() => {
   const s = useStore.getState()
-  return accessContextFor(s.accessPolicy, s.role, s.currentUser?.id, s.now)
+  return accessContextFor(s.accessPolicy, s.role, s.currentUser?.id, s.now, { yards: s.masterYards, catalogues: s.catalogues })
 })
 
 /* ------------------------- derived-data helpers --------------------------- */

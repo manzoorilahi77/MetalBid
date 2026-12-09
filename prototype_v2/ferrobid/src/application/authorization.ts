@@ -35,7 +35,7 @@
      CLAUDE.md's standing exclusions, not touched by any phase in this
      methodology regardless of how ad hoc their role checks look.
 --------------------------------------------------------------------------- */
-import type { Role } from '../types'
+import type { Catalogue, Lot, Role } from '../types'
 
 export function checkRole(roles: Role[], role: Role, error: string): string | null {
   return roles.includes(role) ? null : error
@@ -241,6 +241,9 @@ export interface AccessContext {
   describe: (key: string) => string
   staff: boolean
   now: number
+  /** False when a catalogue or lot is outside their data scope (region, yard
+   *  or assigned work). Absent means no scope is applied. */
+  inScope?: (target: { catalogue?: Catalogue; lot?: Lot }) => boolean
 }
 
 let resolveAccess: (() => AccessContext | null) | null = null
@@ -296,6 +299,14 @@ export function checkAccess(roles: Role[], role: Role, error: string, key?: stri
     return 'Changes are only allowed between 9:00 and 20:00 for this account — ask for after-hours access'
   }
   return null
+}
+
+/** A record outside the signed-in person's data scope. Runs after the role
+ *  check in the lot and catalogue writers; null when in scope or unscoped. */
+export function checkScope(role: Role, target: { catalogue?: Catalogue; lot?: Lot }): string | null {
+  const ctx = currentAccess(role)
+  if (!ctx?.inScope) return null
+  return ctx.inScope(target) ? null : 'This is outside your data scope — ask an admin to widen it'
 }
 
 /** A capability the signed-in person holds — or, with no policy wired in, the

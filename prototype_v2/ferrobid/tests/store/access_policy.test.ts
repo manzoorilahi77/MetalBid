@@ -209,3 +209,15 @@ describe('store actions', () => {
     expect(r.error).toMatch(/void a bid stays/)
   })
 })
+
+describe('settings changes count regions and yards (phase 6)', () => {
+  it('picking a region on a role is a change, saved and audited', async () => {
+    const useStore = await freshStore()
+    useStore.getState().signIn(...SUB)
+    const s = useStore.getState()
+    const st = effectiveSettings(s.accessPolicy, 'exec_manager', undefined, NOW)
+    const r = s.saveRoleAccess('exec_manager', { permissions: rolePermissions(s.accessPolicy, 'exec_manager'), settings: { ...st, scope: 'region', regions: ['East'] }, reason: 'Operations split by zone' })
+    expect(r).toEqual({ ok: true })
+    expect(useStore.getState().accessPolicy.roles.exec_manager?.settings.regions).toEqual(['East'])
+  })
+})
