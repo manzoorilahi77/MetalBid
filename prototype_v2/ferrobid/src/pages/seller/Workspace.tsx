@@ -1,15 +1,20 @@
 /* Seller workspace — overview of my catalogues, pipeline and live action. */
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, BadgeCheck, FileCheck2, Gavel, ShieldAlert, TrendingUp } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
-import { Chip, Countdown, EmptyState, PageHeader, Stat, StatusChip } from '../../components/ui'
+import { Button, Chip, Countdown, EmptyState, Modal, PageHeader, Stat, StatusChip } from '../../components/ui'
 import { catalogueUiStatus, useStore } from '../../store/store'
 import { inr, inrCompact, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
 
 export default function SellerWorkspace() {
   const now = useNow()
+  const nav = useNavigate()
+  const [gateOpen, setGateOpen] = useState(false)
   const me = useStore((s) => s.currentUser)
+  // Same definition CreateLot uses to decide whether a seller may submit lots.
+  const isVerified = !!me && (me.sellerVerified || me.kycStatus === 'verified')
   const catalogues = useStore((s) => s.catalogues)
   const lots = useStore((s) => s.lots)
   const bids = useStore((s) => s.bids)
@@ -76,8 +81,25 @@ export default function SellerWorkspace() {
       <PageHeader
         title={<>Namaste, {me?.name.split(' ')[0] ?? 'Seller'}{me?.sellerId && <Chip tone="steel" className="num ml-2 align-middle text-xs">{me.sellerId}</Chip>}</>}
         sub={`${me?.firm ?? 'Your firm'} · lots are inspected & catalogued by the ferroBid ops team before auction.`}
-        actions={<Link to="/seller/create-lot"><button className="h-10 px-4 rounded-xl bg-ember text-white text-sm font-semibold hover:bg-ember-strong">+ Create lot</button></Link>}
+        actions={isVerified
+          ? <Link to="/seller/create-lot"><button className="h-10 px-4 rounded-xl bg-ember text-white text-sm font-semibold hover:bg-ember-strong">+ Create lot</button></Link>
+          : <button onClick={() => setGateOpen(true)} className="h-10 px-4 rounded-xl bg-ember text-white text-sm font-semibold hover:bg-ember-strong">+ Create lot</button>}
       />
+
+      {/* unverified sellers can't create lots — send them to verification instead */}
+      <Modal open={gateOpen} onClose={() => setGateOpen(false)} title="Complete your seller verification to create a lot">
+        <p className="text-sm text-ink-muted">
+          {me?.kycStatus === 'pending'
+            ? 'Your verification is still under review. You can create lots as soon as Operations approves it — track its progress on the verification page.'
+            : 'We verify every seller before their material goes in front of buyers. Submit your firm details to start creating lots.'}
+        </p>
+        <div className="mt-5 flex justify-end gap-2">
+          <Button variant="ghost" onClick={() => setGateOpen(false)}>Not now</Button>
+          <Button onClick={() => { setGateOpen(false); nav('/seller/verification') }}>
+            {me?.kycStatus === 'pending' ? 'Track verification' : 'Go to seller verification'}
+          </Button>
+        </div>
+      </Modal>
 
       {/* seller verification — reached from here, not from the header */}
       <Link
