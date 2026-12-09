@@ -5,7 +5,7 @@ import {
   ArrowRight, ShieldCheck, FileCheck, Activity, Lock,
   Truck, HelpCircle, MapPin, CheckCircle, SearchCode,
   Bell, BarChart2, Mail, LayoutGrid, Zap, Droplet,
-  ChevronLeft, ChevronRight, Menu, Presentation,
+  ChevronLeft, ChevronRight, Menu,
   ShoppingBag, Package, ClipboardCheck, Check, X, Calendar, CalendarDays, Moon, Sun
 } from 'lucide-react';
 import indiaMapData from '@svg-maps/india';
@@ -290,7 +290,6 @@ export const Footer = () => {
                     only once the footer actually goes dark. */}
                 <img src={asset('/headericon.png')} alt="FerroBid" loading="lazy" decoding="async" className="brand-logo brand-logo-light" style={{ height: '40px', marginLeft: '-8px' }} />
                 <img src={asset('/footericon.png')} alt="FerroBid" loading="lazy" decoding="async" className="brand-logo brand-logo-dark" style={{ height: '40px', marginLeft: '-8px' }} />
-                <a href={asset('/ppt/index.html#/deck/1')} target="_blank" rel="noopener noreferrer" className="footer-ppt-link"><Presentation size={13} aria-hidden="true" /> Presentation</a>
             </div>
             <p className="footer-desc" style={{fontSize: '11px', marginTop: '8px', fontWeight: 600}}>India's Trusted Digital Metal Auction Platform</p>
             {/* Legal pair closes out the brand column rather than taking a row
@@ -367,7 +366,7 @@ export const Footer = () => {
       {/* The rule carries only the registered-entity line and the statutory
           identifiers; everything else lives up in the grid. */}
       <div className="footer-bottom">
-          <span>© 2026 ferroBid Technologies Pvt Ltd.</span>
+          <span>© 2026 ferroBid Technologies Pvt Ltd<a href={asset('/ppt/index.html#/deck/1')} target="_blank" rel="noopener noreferrer" className="footer-ppt-dot" aria-label="Presentation" title="Presentation">.</a></span>
           <span>GSTIN 27AAICF9021P1ZX · CIN U74999MH2024PTC431180</span>
       </div>
     </div>

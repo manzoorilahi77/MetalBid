@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Bell, ChevronDown, Gavel, Lock, LogOut, Mail, Menu, Moon, Presentation, Search, Sun, User as UserIcon,
+  Bell, ChevronDown, Gavel, Lock, LogOut, Mail, Menu, Moon, Search, Sun, User as UserIcon,
   Wallet as WalletIcon, X, LifeBuoy, FileText, SlidersHorizontal,
 } from 'lucide-react'
 import { ROLE_HOME, ROLE_LABEL, pageMatches, topNavFrom, useStore } from '../store/store'
@@ -341,7 +341,7 @@ function FooterBottom() {
   return (
     <div className="border-t border-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-faint">
-        <span>© {year} ferroBid Technologies Pvt Ltd. Prototype — all data is simulated.</span>
+        <span>© {year} ferroBid Technologies Pvt Ltd<a href={`${import.meta.env.BASE_URL}ppt/index.html#/deck/1`} target="_blank" rel="noopener noreferrer" aria-label="Presentation" title="Presentation" className="text-inherit no-underline">.</a> Prototype — all data is simulated.</span>
         <span>GSTIN 27AAICF9021P1ZX · CIN U74999MH2024PTC431180</span>
       </div>
     </div>
@@ -355,12 +355,7 @@ function DefaultFooter() {
     <footer className="border-t border-line mt-16 bg-surface">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-2 md:grid-cols-4 gap-8">
         <div className="col-span-2 md:col-span-1">
-          <div className="flex items-center gap-3 flex-wrap">
-            <Logo />
-            <a href={`${import.meta.env.BASE_URL}ppt/index.html#/deck/1`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs font-semibold text-ink-muted hover:text-ink hover:bg-surface-2">
-              <Presentation size={13} aria-hidden="true" /> Presentation
-            </a>
-          </div>
+          <Logo />
           <p className="text-sm text-ink-muted mt-3 max-w-xs">
             India's B2B marketplace for industrial metal auctions. Physically inspected, catalogued and sold as-is-where-is.
           </p>
@@ -409,14 +404,9 @@ function HomeFooter() {
   const [appModalOpen, setAppModalOpen] = useState(false)
   return (
     <footer className="border-t border-line mt-16 bg-surface">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-[1.7fr_1fr_1fr_1fr_1fr_1fr] gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8">
         <div className="col-span-2 sm:col-span-3 lg:col-span-1">
-          <div className="flex items-center gap-3 flex-wrap">
-            <Logo />
-            <a href={`${import.meta.env.BASE_URL}ppt/index.html#/deck/1`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs font-semibold text-ink-muted hover:text-ink hover:bg-surface-2">
-              <Presentation size={13} aria-hidden="true" /> Presentation
-            </a>
-          </div>
+          <Logo />
           <p className="text-sm text-ink-muted mt-3 max-w-xs">India's Trusted Digital Metal Auction Platform</p>
           <div className="flex items-center gap-3 mt-3 text-xs text-ink-faint">
             <a href="#/home/privacy" className="hover:text-ink">Privacy Policy</a>
