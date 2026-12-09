@@ -285,5 +285,25 @@
     "at": "2026-07-16T06:25:00.000Z",
     "read": false,
     "href": "/buyer/shortlist/cat-32"
+  },
+  {
+    "id": "ntf-dt-1",
+    "userId": "u-buyer-1",
+    "kind": "lifecycle",
+    "title": "Sealed tender AUC-2502 is open",
+    "body": "Tata Steel stainless tender is live. EMD is funded on 3 of your 5 shortlisted lots — submit your tender amount before it closes.",
+    "at": "2026-07-16T05:00:00.000Z",
+    "read": false,
+    "href": "/buyer/shortlist/cat-41"
+  },
+  {
+    "id": "ntf-dt-2",
+    "userId": "u-buyer-1",
+    "kind": "lifecycle",
+    "title": "Sealed tender AUC-2501 closes today",
+    "body": "SAIL Bhilai tender closes in about 5 hours. You have EMD funded on 2 shortlisted lots.",
+    "at": "2026-07-16T05:45:00.000Z",
+    "read": false,
+    "href": "/buyer/shortlist/cat-40"
   }
 ]

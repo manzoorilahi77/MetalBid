@@ -52718,5 +52718,985 @@
     "at": "2026-07-04T06:08:00.000Z",
     "type": "auto",
     "status": "valid"
+  },
+  {
+    "id": "bid-d0001",
+    "lotId": "lot-400",
+    "catalogueId": "cat-40",
+    "bidderId": "u-buyer-5",
+    "rate": 29950,
+    "at": "2026-07-16T04:07:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0002",
+    "lotId": "lot-400",
+    "catalogueId": "cat-40",
+    "bidderId": "u-buyer-2",
+    "rate": 28550,
+    "at": "2026-07-15T17:33:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0003",
+    "lotId": "lot-400",
+    "catalogueId": "cat-40",
+    "bidderId": "u-buyer-6",
+    "rate": 29500,
+    "at": "2026-07-15T17:00:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0004",
+    "lotId": "lot-401",
+    "catalogueId": "cat-40",
+    "bidderId": "u-buyer-5",
+    "rate": 26800,
+    "at": "2026-07-15T19:52:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0005",
+    "lotId": "lot-401",
+    "catalogueId": "cat-40",
+    "bidderId": "u-buyer-2",
+    "rate": 27050,
+    "at": "2026-07-15T20:10:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0006",
+    "lotId": "lot-401",
+    "catalogueId": "cat-40",
+    "bidderId": "u-buyer-7",
+    "rate": 27400,
+    "at": "2026-07-15T21:23:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0007",
+    "lotId": "lot-405",
+    "catalogueId": "cat-40",
+    "bidderId": "u-buyer-7",
+    "rate": 36550,
+    "at": "2026-07-15T22:08:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0008",
+    "lotId": "lot-405",
+    "catalogueId": "cat-40",
+    "bidderId": "u-buyer-5",
+    "rate": 34150,
+    "at": "2026-07-15T22:42:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0009",
+    "lotId": "lot-405",
+    "catalogueId": "cat-40",
+    "bidderId": "u-buyer-3",
+    "rate": 35750,
+    "at": "2026-07-15T14:06:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0010",
+    "lotId": "lot-406",
+    "catalogueId": "cat-41",
+    "bidderId": "u-buyer-5",
+    "rate": 140,
+    "at": "2026-07-15T15:18:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0011",
+    "lotId": "lot-406",
+    "catalogueId": "cat-41",
+    "bidderId": "u-buyer-3",
+    "rate": 141,
+    "at": "2026-07-15T14:45:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0012",
+    "lotId": "lot-406",
+    "catalogueId": "cat-41",
+    "bidderId": "u-buyer-6",
+    "rate": 137,
+    "at": "2026-07-15T21:12:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0013",
+    "lotId": "lot-407",
+    "catalogueId": "cat-41",
+    "bidderId": "u-buyer-2",
+    "rate": 193,
+    "at": "2026-07-15T23:13:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0014",
+    "lotId": "lot-407",
+    "catalogueId": "cat-41",
+    "bidderId": "u-buyer-3",
+    "rate": 195,
+    "at": "2026-07-15T10:42:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0015",
+    "lotId": "lot-407",
+    "catalogueId": "cat-41",
+    "bidderId": "u-buyer-5",
+    "rate": 194,
+    "at": "2026-07-15T16:20:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0016",
+    "lotId": "lot-409",
+    "catalogueId": "cat-41",
+    "bidderId": "u-buyer-2",
+    "rate": 97,
+    "at": "2026-07-15T12:56:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0017",
+    "lotId": "lot-409",
+    "catalogueId": "cat-41",
+    "bidderId": "u-buyer-7",
+    "rate": 100,
+    "at": "2026-07-15T21:45:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0018",
+    "lotId": "lot-410",
+    "catalogueId": "cat-41",
+    "bidderId": "u-buyer-5",
+    "rate": 41950,
+    "at": "2026-07-16T01:40:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0019",
+    "lotId": "lot-411",
+    "catalogueId": "cat-42",
+    "bidderId": "u-buyer-2",
+    "rate": 162,
+    "at": "2026-07-16T06:12:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0020",
+    "lotId": "lot-411",
+    "catalogueId": "cat-42",
+    "bidderId": "u-buyer-3",
+    "rate": 174,
+    "at": "2026-07-16T03:58:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0021",
+    "lotId": "lot-411",
+    "catalogueId": "cat-42",
+    "bidderId": "u-buyer-5",
+    "rate": 169,
+    "at": "2026-07-16T04:05:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0022",
+    "lotId": "lot-412",
+    "catalogueId": "cat-42",
+    "bidderId": "u-buyer-2",
+    "rate": 172,
+    "at": "2026-07-16T04:33:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0023",
+    "lotId": "lot-412",
+    "catalogueId": "cat-42",
+    "bidderId": "u-buyer-3",
+    "rate": 175,
+    "at": "2026-07-16T05:10:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0024",
+    "lotId": "lot-413",
+    "catalogueId": "cat-42",
+    "bidderId": "u-buyer-6",
+    "rate": 732,
+    "at": "2026-07-16T05:39:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0025",
+    "lotId": "lot-413",
+    "catalogueId": "cat-42",
+    "bidderId": "u-buyer-7",
+    "rate": 677,
+    "at": "2026-07-16T04:01:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0026",
+    "lotId": "lot-413",
+    "catalogueId": "cat-42",
+    "bidderId": "u-buyer-5",
+    "rate": 674,
+    "at": "2026-07-16T06:04:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0027",
+    "lotId": "lot-415",
+    "catalogueId": "cat-42",
+    "bidderId": "u-buyer-2",
+    "rate": 140700,
+    "at": "2026-07-16T04:50:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0028",
+    "lotId": "lot-415",
+    "catalogueId": "cat-42",
+    "bidderId": "u-buyer-5",
+    "rate": 137850,
+    "at": "2026-07-16T05:00:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0029",
+    "lotId": "lot-415",
+    "catalogueId": "cat-42",
+    "bidderId": "u-buyer-3",
+    "rate": 131950,
+    "at": "2026-07-16T05:37:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0030",
+    "lotId": "lot-416",
+    "catalogueId": "cat-42",
+    "bidderId": "u-buyer-3",
+    "rate": 79150,
+    "at": "2026-07-16T05:26:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0031",
+    "lotId": "lot-416",
+    "catalogueId": "cat-42",
+    "bidderId": "u-buyer-5",
+    "rate": 73550,
+    "at": "2026-07-16T05:43:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0032",
+    "lotId": "lot-416",
+    "catalogueId": "cat-42",
+    "bidderId": "u-buyer-7",
+    "rate": 78850,
+    "at": "2026-07-16T06:02:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0033",
+    "lotId": "lot-432",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-2",
+    "rate": 36900,
+    "at": "2026-07-14T01:07:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0034",
+    "lotId": "lot-432",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-3",
+    "rate": 35800,
+    "at": "2026-07-13T22:05:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0035",
+    "lotId": "lot-432",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-5",
+    "rate": 33800,
+    "at": "2026-07-13T23:39:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0036",
+    "lotId": "lot-432",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-6",
+    "rate": 36050,
+    "at": "2026-07-14T05:11:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0037",
+    "lotId": "lot-432",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-7",
+    "rate": 36150,
+    "at": "2026-07-14T04:50:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0038",
+    "lotId": "lot-433",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-3",
+    "rate": 30200,
+    "at": "2026-07-14T05:47:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0039",
+    "lotId": "lot-433",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-7",
+    "rate": 28550,
+    "at": "2026-07-14T04:42:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0040",
+    "lotId": "lot-433",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-2",
+    "rate": 27850,
+    "at": "2026-07-14T04:04:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0041",
+    "lotId": "lot-434",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-7",
+    "rate": 26150,
+    "at": "2026-07-14T00:50:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0042",
+    "lotId": "lot-434",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-6",
+    "rate": 26500,
+    "at": "2026-07-14T01:53:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0043",
+    "lotId": "lot-434",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-5",
+    "rate": 25450,
+    "at": "2026-07-14T02:59:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0044",
+    "lotId": "lot-435",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-5",
+    "rate": 15400,
+    "at": "2026-07-14T04:10:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0045",
+    "lotId": "lot-435",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-6",
+    "rate": 14700,
+    "at": "2026-07-13T23:30:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0046",
+    "lotId": "lot-435",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-3",
+    "rate": 15450,
+    "at": "2026-07-14T03:20:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0047",
+    "lotId": "lot-435",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-7",
+    "rate": 15500,
+    "at": "2026-07-14T02:56:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0048",
+    "lotId": "lot-435",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-2",
+    "rate": 15150,
+    "at": "2026-07-14T03:20:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0049",
+    "lotId": "lot-436",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-2",
+    "rate": 741,
+    "at": "2026-07-14T00:45:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0050",
+    "lotId": "lot-436",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-6",
+    "rate": 684,
+    "at": "2026-07-14T01:42:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0051",
+    "lotId": "lot-436",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-7",
+    "rate": 664,
+    "at": "2026-07-14T00:27:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0052",
+    "lotId": "lot-436",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-3",
+    "rate": 662,
+    "at": "2026-07-14T05:41:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0053",
+    "lotId": "lot-436",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-5",
+    "rate": 723,
+    "at": "2026-07-13T22:00:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0054",
+    "lotId": "lot-437",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-7",
+    "rate": 27350,
+    "at": "2026-07-14T06:01:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0055",
+    "lotId": "lot-437",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-3",
+    "rate": 28200,
+    "at": "2026-07-14T05:53:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0056",
+    "lotId": "lot-437",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-2",
+    "rate": 26100,
+    "at": "2026-07-14T03:45:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0057",
+    "lotId": "lot-437",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-6",
+    "rate": 28800,
+    "at": "2026-07-14T02:09:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0058",
+    "lotId": "lot-437",
+    "catalogueId": "cat-46",
+    "bidderId": "u-buyer-5",
+    "rate": 27900,
+    "at": "2026-07-14T00:35:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0059",
+    "lotId": "lot-439",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-7",
+    "rate": 584,
+    "at": "2026-07-11T01:12:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0060",
+    "lotId": "lot-439",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-2",
+    "rate": 558,
+    "at": "2026-07-11T02:08:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0061",
+    "lotId": "lot-439",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-3",
+    "rate": 514,
+    "at": "2026-07-11T00:25:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0062",
+    "lotId": "lot-439",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-5",
+    "rate": 519,
+    "at": "2026-07-11T02:10:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0063",
+    "lotId": "lot-440",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-3",
+    "rate": 590,
+    "at": "2026-07-11T00:04:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0064",
+    "lotId": "lot-440",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-6",
+    "rate": 594,
+    "at": "2026-07-11T05:49:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0065",
+    "lotId": "lot-440",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-2",
+    "rate": 527,
+    "at": "2026-07-11T02:10:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0066",
+    "lotId": "lot-440",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-7",
+    "rate": 581,
+    "at": "2026-07-11T00:31:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0067",
+    "lotId": "lot-441",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-3",
+    "rate": 436,
+    "at": "2026-07-11T02:55:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0068",
+    "lotId": "lot-441",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-2",
+    "rate": 492,
+    "at": "2026-07-10T23:46:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0069",
+    "lotId": "lot-441",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-5",
+    "rate": 455,
+    "at": "2026-07-11T01:25:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0070",
+    "lotId": "lot-442",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-7",
+    "rate": 150,
+    "at": "2026-07-11T02:17:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0071",
+    "lotId": "lot-442",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-6",
+    "rate": 145,
+    "at": "2026-07-11T01:48:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0072",
+    "lotId": "lot-442",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-5",
+    "rate": 143,
+    "at": "2026-07-11T03:35:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0073",
+    "lotId": "lot-442",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-3",
+    "rate": 147,
+    "at": "2026-07-11T02:25:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0074",
+    "lotId": "lot-443",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-6",
+    "rate": 519,
+    "at": "2026-07-11T02:23:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0075",
+    "lotId": "lot-443",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-3",
+    "rate": 469,
+    "at": "2026-07-11T03:59:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0076",
+    "lotId": "lot-443",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-5",
+    "rate": 529,
+    "at": "2026-07-11T04:46:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0077",
+    "lotId": "lot-443",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-7",
+    "rate": 494,
+    "at": "2026-07-11T05:42:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0078",
+    "lotId": "lot-444",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-2",
+    "rate": 449,
+    "at": "2026-07-11T01:42:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0079",
+    "lotId": "lot-444",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-3",
+    "rate": 444,
+    "at": "2026-07-10T22:56:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0080",
+    "lotId": "lot-444",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-7",
+    "rate": 430,
+    "at": "2026-07-10T23:44:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0081",
+    "lotId": "lot-444",
+    "catalogueId": "cat-47",
+    "bidderId": "u-buyer-5",
+    "rate": 410,
+    "at": "2026-07-11T02:14:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0082",
+    "lotId": "lot-445",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-3",
+    "rate": 143,
+    "at": "2026-07-06T23:21:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0083",
+    "lotId": "lot-445",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-6",
+    "rate": 150,
+    "at": "2026-07-07T06:04:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0084",
+    "lotId": "lot-445",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-7",
+    "rate": 149,
+    "at": "2026-07-06T20:42:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0085",
+    "lotId": "lot-445",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-2",
+    "rate": 138,
+    "at": "2026-07-06T22:15:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0086",
+    "lotId": "lot-445",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-5",
+    "rate": 150,
+    "at": "2026-07-06T22:47:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0087",
+    "lotId": "lot-446",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-6",
+    "rate": 206,
+    "at": "2026-07-06T21:43:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0088",
+    "lotId": "lot-446",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-2",
+    "rate": 214,
+    "at": "2026-07-06T22:01:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0089",
+    "lotId": "lot-446",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-7",
+    "rate": 211,
+    "at": "2026-07-07T02:27:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0090",
+    "lotId": "lot-447",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-6",
+    "rate": 69,
+    "at": "2026-07-07T02:10:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0091",
+    "lotId": "lot-447",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-2",
+    "rate": 72,
+    "at": "2026-07-06T20:32:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0092",
+    "lotId": "lot-447",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-3",
+    "rate": 77,
+    "at": "2026-07-07T03:54:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0093",
+    "lotId": "lot-447",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-5",
+    "rate": 70,
+    "at": "2026-07-06T20:37:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0094",
+    "lotId": "lot-447",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-7",
+    "rate": 72,
+    "at": "2026-07-07T03:20:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0095",
+    "lotId": "lot-448",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-6",
+    "rate": 95,
+    "at": "2026-07-07T01:35:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0096",
+    "lotId": "lot-448",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-2",
+    "rate": 106,
+    "at": "2026-07-06T23:22:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0097",
+    "lotId": "lot-448",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-3",
+    "rate": 93,
+    "at": "2026-07-07T02:04:00.000Z",
+    "type": "tender",
+    "status": "valid"
+  },
+  {
+    "id": "bid-d0098",
+    "lotId": "lot-448",
+    "catalogueId": "cat-48",
+    "bidderId": "u-buyer-5",
+    "rate": 101,
+    "at": "2026-07-07T03:37:00.000Z",
+    "type": "tender",
+    "status": "valid"
   }
 ]

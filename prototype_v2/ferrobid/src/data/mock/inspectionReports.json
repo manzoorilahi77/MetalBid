@@ -42940,5 +42940,1705 @@
     ],
     "photoCount": 4,
     "status": "verified"
+  },
+  {
+    "id": "ir-400",
+    "lotId": "lot-400",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-12T08:40:00.000Z",
+    "measuredQty": 93.39,
+    "uom": "MT",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-401",
+    "lotId": "lot-401",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-15T03:00:00.000Z",
+    "measuredQty": 120.78,
+    "uom": "MT",
+    "condition": "good",
+    "notes": "Material matches description. Minor surface rust observed, within norms.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-402",
+    "lotId": "lot-402",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-13T09:44:00.000Z",
+    "measuredQty": 68.6,
+    "uom": "MT",
+    "condition": "fair",
+    "notes": "Segregation acceptable. Access for 20 ft trucks confirmed at yard gate.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 4,
+    "status": "verified"
+  },
+  {
+    "id": "ir-403",
+    "lotId": "lot-403",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-14T14:53:00.000Z",
+    "measuredQty": 54.23,
+    "uom": "MT",
+    "condition": "mixed",
+    "notes": "Photos captured from all sides. Weighbridge within 2 km of the yard.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-404",
+    "lotId": "lot-404",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-12T13:48:00.000Z",
+    "measuredQty": 61.55,
+    "uom": "MT",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-405",
+    "lotId": "lot-405",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-14T15:33:00.000Z",
+    "measuredQty": 43.56,
+    "uom": "MT",
+    "condition": "good",
+    "notes": "Material matches description. Minor surface rust observed, within norms.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 4,
+    "status": "verified"
+  },
+  {
+    "id": "ir-406",
+    "lotId": "lot-406",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-12T03:08:00.000Z",
+    "measuredQty": 14720.81,
+    "uom": "KG",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-407",
+    "lotId": "lot-407",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-13T14:02:00.000Z",
+    "measuredQty": 8481.24,
+    "uom": "KG",
+    "condition": "good",
+    "notes": "Material matches description. Minor surface rust observed, within norms.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-408",
+    "lotId": "lot-408",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-13T08:42:00.000Z",
+    "measuredQty": 17112.93,
+    "uom": "KG",
+    "condition": "fair",
+    "notes": "Segregation acceptable. Access for 20 ft trucks confirmed at yard gate.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 4,
+    "status": "verified"
+  },
+  {
+    "id": "ir-409",
+    "lotId": "lot-409",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-12T16:38:00.000Z",
+    "measuredQty": 11248.09,
+    "uom": "KG",
+    "condition": "mixed",
+    "notes": "Photos captured from all sides. Weighbridge within 2 km of the yard.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-410",
+    "lotId": "lot-410",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-14T17:05:00.000Z",
+    "measuredQty": 35.04,
+    "uom": "MT",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-411",
+    "lotId": "lot-411",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-13T03:09:00.000Z",
+    "measuredQty": 9383.75,
+    "uom": "KG",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-412",
+    "lotId": "lot-412",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-13T21:50:00.000Z",
+    "measuredQty": 6721.43,
+    "uom": "KG",
+    "condition": "good",
+    "notes": "Material matches description. Minor surface rust observed, within norms.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-413",
+    "lotId": "lot-413",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-14T09:58:00.000Z",
+    "measuredQty": 2614.98,
+    "uom": "KG",
+    "condition": "fair",
+    "notes": "Segregation acceptable. Access for 20 ft trucks confirmed at yard gate.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 4,
+    "status": "verified"
+  },
+  {
+    "id": "ir-414",
+    "lotId": "lot-414",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-13T10:55:00.000Z",
+    "measuredQty": 2984.38,
+    "uom": "KG",
+    "condition": "mixed",
+    "notes": "Photos captured from all sides. Weighbridge within 2 km of the yard.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-415",
+    "lotId": "lot-415",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-14T20:04:00.000Z",
+    "measuredQty": 13.32,
+    "uom": "MT",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-416",
+    "lotId": "lot-416",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-13T04:23:00.000Z",
+    "measuredQty": 16.44,
+    "uom": "MT",
+    "condition": "good",
+    "notes": "Material matches description. Minor surface rust observed, within norms.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 4,
+    "status": "verified"
+  },
+  {
+    "id": "ir-417",
+    "lotId": "lot-417",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-16T03:58:00.000Z",
+    "measuredQty": 1588.16,
+    "uom": "MT",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-418",
+    "lotId": "lot-418",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-13T09:38:00.000Z",
+    "measuredQty": 973.34,
+    "uom": "MT",
+    "condition": "good",
+    "notes": "Material matches description. Minor surface rust observed, within norms.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-419",
+    "lotId": "lot-419",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-14T19:55:00.000Z",
+    "measuredQty": 3750.26,
+    "uom": "MT",
+    "condition": "fair",
+    "notes": "Segregation acceptable. Access for 20 ft trucks confirmed at yard gate.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 4,
+    "status": "verified"
+  },
+  {
+    "id": "ir-420",
+    "lotId": "lot-420",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-14T20:27:00.000Z",
+    "measuredQty": 14668.92,
+    "uom": "KG",
+    "condition": "mixed",
+    "notes": "Photos captured from all sides. Weighbridge within 2 km of the yard.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": false
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-421",
+    "lotId": "lot-421",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-15T01:03:00.000Z",
+    "measuredQty": 2854.94,
+    "uom": "MT",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-422",
+    "lotId": "lot-422",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-14T09:54:00.000Z",
+    "measuredQty": 6567.64,
+    "uom": "KG",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-423",
+    "lotId": "lot-423",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-15T01:33:00.000Z",
+    "measuredQty": 4740.27,
+    "uom": "KG",
+    "condition": "good",
+    "notes": "Material matches description. Minor surface rust observed, within norms.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-424",
+    "lotId": "lot-424",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-15T01:44:00.000Z",
+    "measuredQty": 3321.27,
+    "uom": "KG",
+    "condition": "fair",
+    "notes": "Segregation acceptable. Access for 20 ft trucks confirmed at yard gate.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 4,
+    "status": "verified"
+  },
+  {
+    "id": "ir-425",
+    "lotId": "lot-425",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-15T17:51:00.000Z",
+    "measuredQty": 6431.03,
+    "uom": "KG",
+    "condition": "mixed",
+    "notes": "Photos captured from all sides. Weighbridge within 2 km of the yard.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-426",
+    "lotId": "lot-426",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-15T20:34:00.000Z",
+    "measuredQty": 2537.57,
+    "uom": "KG",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-427",
+    "lotId": "lot-427",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-15T10:34:00.000Z",
+    "measuredQty": 5.03,
+    "uom": "PCS",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-428",
+    "lotId": "lot-428",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-13T20:23:00.000Z",
+    "measuredQty": 1.01,
+    "uom": "LOT",
+    "condition": "good",
+    "notes": "Material matches description. Minor surface rust observed, within norms.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-429",
+    "lotId": "lot-429",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-15T20:03:00.000Z",
+    "measuredQty": 2.99,
+    "uom": "PCS",
+    "condition": "fair",
+    "notes": "Segregation acceptable. Access for 20 ft trucks confirmed at yard gate.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 4,
+    "status": "verified"
+  },
+  {
+    "id": "ir-430",
+    "lotId": "lot-430",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-15T13:38:00.000Z",
+    "measuredQty": 72.6,
+    "uom": "MT",
+    "condition": "mixed",
+    "notes": "Photos captured from all sides. Weighbridge within 2 km of the yard.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-431",
+    "lotId": "lot-431",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-13T18:55:00.000Z",
+    "measuredQty": 4.09,
+    "uom": "PCS",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-432",
+    "lotId": "lot-432",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-12T14:55:00.000Z",
+    "measuredQty": 150.42,
+    "uom": "MT",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-433",
+    "lotId": "lot-433",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-10T13:07:00.000Z",
+    "measuredQty": 180.74,
+    "uom": "MT",
+    "condition": "good",
+    "notes": "Material matches description. Minor surface rust observed, within norms.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-434",
+    "lotId": "lot-434",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-10T14:16:00.000Z",
+    "measuredQty": 34.8,
+    "uom": "MT",
+    "condition": "fair",
+    "notes": "Segregation acceptable. Access for 20 ft trucks confirmed at yard gate.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 4,
+    "status": "verified"
+  },
+  {
+    "id": "ir-435",
+    "lotId": "lot-435",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-11T15:14:00.000Z",
+    "measuredQty": 208.07,
+    "uom": "MT",
+    "condition": "mixed",
+    "notes": "Photos captured from all sides. Weighbridge within 2 km of the yard.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-436",
+    "lotId": "lot-436",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-12T03:32:00.000Z",
+    "measuredQty": 3652.96,
+    "uom": "KG",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-437",
+    "lotId": "lot-437",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-13T02:07:00.000Z",
+    "measuredQty": 125.54,
+    "uom": "MT",
+    "condition": "good",
+    "notes": "Material matches description. Minor surface rust observed, within norms.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 4,
+    "status": "verified"
+  },
+  {
+    "id": "ir-438",
+    "lotId": "lot-438",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-11T23:46:00.000Z",
+    "measuredQty": 59.93,
+    "uom": "MT",
+    "condition": "fair",
+    "notes": "Segregation acceptable. Access for 20 ft trucks confirmed at yard gate.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-439",
+    "lotId": "lot-439",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-07T16:47:00.000Z",
+    "measuredQty": 5724.2,
+    "uom": "KG",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-440",
+    "lotId": "lot-440",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-09T05:46:00.000Z",
+    "measuredQty": 4047.39,
+    "uom": "KG",
+    "condition": "good",
+    "notes": "Material matches description. Minor surface rust observed, within norms.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-441",
+    "lotId": "lot-441",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-08T12:15:00.000Z",
+    "measuredQty": 3415.2,
+    "uom": "KG",
+    "condition": "fair",
+    "notes": "Segregation acceptable. Access for 20 ft trucks confirmed at yard gate.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 4,
+    "status": "verified"
+  },
+  {
+    "id": "ir-442",
+    "lotId": "lot-442",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-08T08:49:00.000Z",
+    "measuredQty": 7424.46,
+    "uom": "KG",
+    "condition": "mixed",
+    "notes": "Photos captured from all sides. Weighbridge within 2 km of the yard.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-443",
+    "lotId": "lot-443",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-07T23:11:00.000Z",
+    "measuredQty": 3050.1,
+    "uom": "KG",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-444",
+    "lotId": "lot-444",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-07T11:51:00.000Z",
+    "measuredQty": 2891.19,
+    "uom": "KG",
+    "condition": "good",
+    "notes": "Material matches description. Minor surface rust observed, within norms.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 4,
+    "status": "verified"
+  },
+  {
+    "id": "ir-445",
+    "lotId": "lot-445",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-04T23:04:00.000Z",
+    "measuredQty": 13040.67,
+    "uom": "KG",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-446",
+    "lotId": "lot-446",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-04T01:09:00.000Z",
+    "measuredQty": 9418.2,
+    "uom": "KG",
+    "condition": "good",
+    "notes": "Material matches description. Minor surface rust observed, within norms.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
+  },
+  {
+    "id": "ir-447",
+    "lotId": "lot-447",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-03T07:47:00.000Z",
+    "measuredQty": 18691.94,
+    "uom": "KG",
+    "condition": "fair",
+    "notes": "Segregation acceptable. Access for 20 ft trucks confirmed at yard gate.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 4,
+    "status": "verified"
+  },
+  {
+    "id": "ir-448",
+    "lotId": "lot-448",
+    "inspectorId": "u-field-2",
+    "date": "2026-07-04T16:31:00.000Z",
+    "measuredQty": 11861.18,
+    "uom": "KG",
+    "condition": "mixed",
+    "notes": "Photos captured from all sides. Weighbridge within 2 km of the yard.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 2,
+    "status": "verified"
+  },
+  {
+    "id": "ir-449",
+    "lotId": "lot-449",
+    "inspectorId": "u-field-1",
+    "date": "2026-07-04T03:36:00.000Z",
+    "measuredQty": 36.86,
+    "uom": "MT",
+    "condition": "good",
+    "notes": "Stack verified against yard register. Quantity indicative — final on weighment.",
+    "checklist": [
+      {
+        "item": "Material matches declared grade",
+        "ok": true
+      },
+      {
+        "item": "Quantity verified (visual/weighment)",
+        "ok": true
+      },
+      {
+        "item": "No hazardous contamination",
+        "ok": true
+      },
+      {
+        "item": "Loading access available",
+        "ok": true
+      },
+      {
+        "item": "Photos captured",
+        "ok": true
+      }
+    ],
+    "photoCount": 3,
+    "status": "verified"
   }
 ]

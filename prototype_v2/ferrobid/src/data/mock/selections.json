@@ -644,5 +644,35 @@
       "lot-302",
       "lot-303"
     ]
+  },
+  {
+    "buyerId": "u-buyer-1",
+    "catalogueId": "cat-41",
+    "lotIds": [
+      "lot-406",
+      "lot-407",
+      "lot-408",
+      "lot-409",
+      "lot-410"
+    ],
+    "emdFundedLotIds": [
+      "lot-406",
+      "lot-407",
+      "lot-408"
+    ]
+  },
+  {
+    "buyerId": "u-buyer-1",
+    "catalogueId": "cat-40",
+    "lotIds": [
+      "lot-400",
+      "lot-401",
+      "lot-402",
+      "lot-403"
+    ],
+    "emdFundedLotIds": [
+      "lot-400",
+      "lot-401"
+    ]
   }
 ]

@@ -63634,5 +63634,2425 @@
     "waivedBy": null,
     "waivedReason": null,
     "waivedAt": null
+  },
+  {
+    "id": "lot-400",
+    "lotNo": "LOT-01",
+    "catalogueId": "cat-40",
+    "sellerId": "u-seller-1",
+    "metal": "MS",
+    "category": "scrap",
+    "grade": "HMS 1",
+    "indicativeQty": 93,
+    "uom": "MT",
+    "yard": "BSP Scrap Yard 3",
+    "description": "Heavy melting scrap — plate cuttings, structural offcuts, thickness ≥ 6 mm",
+    "startRate": 27700,
+    "increment": 150,
+    "reserveRate": 29250,
+    "preBidEmd": 130000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-400-p0",
+        "label": "Overview",
+        "hue": 20
+      },
+      {
+        "id": "lot-400-p1",
+        "label": "Close-up",
+        "hue": 28
+      }
+    ],
+    "inspectionReportId": "ir-400",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 3,
+    "endsAt": "2026-07-16T11:40:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-401",
+    "lotNo": "LOT-02",
+    "catalogueId": "cat-40",
+    "sellerId": "u-seller-1",
+    "metal": "MS",
+    "category": "scrap",
+    "grade": "HMS 2",
+    "indicativeQty": 120,
+    "uom": "MT",
+    "yard": "BSP Scrap Yard 3",
+    "description": "Mixed heavy melting scrap incl. sheet, pipe and light structural, some rust",
+    "startRate": 25800,
+    "increment": 150,
+    "reserveRate": 27450,
+    "preBidEmd": 155000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-401-p0",
+        "label": "Overview",
+        "hue": 24
+      },
+      {
+        "id": "lot-401-p1",
+        "label": "Close-up",
+        "hue": 32
+      },
+      {
+        "id": "lot-401-p2",
+        "label": "Stack view",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-401",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 3,
+    "endsAt": "2026-07-16T11:40:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-402",
+    "lotNo": "LOT-03",
+    "catalogueId": "cat-40",
+    "sellerId": "u-seller-1",
+    "metal": "MS",
+    "category": "melting-products",
+    "grade": "Turnings",
+    "indicativeQty": 68,
+    "uom": "MT",
+    "yard": "BSP Scrap Yard 3",
+    "description": "MS turnings and borings from machine shop, loose, oil traces present",
+    "startRate": 20400,
+    "increment": 100,
+    "reserveRate": 22600,
+    "preBidEmd": 70000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-402-p0",
+        "label": "Overview",
+        "hue": 28
+      },
+      {
+        "id": "lot-402-p1",
+        "label": "Close-up",
+        "hue": 36
+      },
+      {
+        "id": "lot-402-p2",
+        "label": "Stack view",
+        "hue": 44
+      },
+      {
+        "id": "lot-402-p3",
+        "label": "Loading bay",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-402",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T11:40:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-403",
+    "lotNo": "LOT-04",
+    "catalogueId": "cat-40",
+    "sellerId": "u-seller-1",
+    "metal": "MS",
+    "category": "scrap",
+    "grade": "Plate Cuttings",
+    "indicativeQty": 54,
+    "uom": "MT",
+    "yard": "BSP Scrap Yard 3",
+    "description": "Prime plate end-cuttings, 8–40 mm, sizes suitable for re-rolling",
+    "startRate": 30300,
+    "increment": 150,
+    "reserveRate": 32350,
+    "preBidEmd": 80000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-403-p0",
+        "label": "Overview",
+        "hue": 32
+      },
+      {
+        "id": "lot-403-p1",
+        "label": "Close-up",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-403",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T11:40:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-404",
+    "lotNo": "LOT-05",
+    "catalogueId": "cat-40",
+    "sellerId": "u-seller-1",
+    "metal": "CI",
+    "category": "melting-products",
+    "grade": "Borings",
+    "indicativeQty": 62,
+    "uom": "MT",
+    "yard": "BSP Scrap Yard 3",
+    "description": "Cast iron borings, dry, free from foreign material as inspected",
+    "startRate": 22300,
+    "increment": 100,
+    "reserveRate": 23350,
+    "preBidEmd": 70000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-404-p0",
+        "label": "Overview",
+        "hue": 36
+      },
+      {
+        "id": "lot-404-p1",
+        "label": "Close-up",
+        "hue": 44
+      },
+      {
+        "id": "lot-404-p2",
+        "label": "Stack view",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-404",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-16T11:40:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-405",
+    "lotNo": "LOT-06",
+    "catalogueId": "cat-40",
+    "sellerId": "u-seller-1",
+    "metal": "MS",
+    "category": "long-products",
+    "grade": "Rejected TMT",
+    "indicativeQty": 45,
+    "uom": "MT",
+    "yard": "BSP Scrap Yard 3",
+    "description": "Rejected/off-grade TMT bars, mixed dia 8–32 mm, bent and bundled",
+    "startRate": 34000,
+    "increment": 150,
+    "reserveRate": 37500,
+    "preBidEmd": 75000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-405-p0",
+        "label": "Overview",
+        "hue": 40
+      },
+      {
+        "id": "lot-405-p1",
+        "label": "Close-up",
+        "hue": 48
+      },
+      {
+        "id": "lot-405-p2",
+        "label": "Stack view",
+        "hue": 56
+      },
+      {
+        "id": "lot-405-p3",
+        "label": "Loading bay",
+        "hue": 64
+      }
+    ],
+    "inspectionReportId": "ir-405",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 3,
+    "endsAt": "2026-07-16T11:40:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-406",
+    "lotNo": "LOT-01",
+    "catalogueId": "cat-41",
+    "sellerId": "u-seller-2",
+    "metal": "SS 304",
+    "category": "flat-products",
+    "grade": "304 Offcuts",
+    "indicativeQty": 14200,
+    "uom": "KG",
+    "yard": "Burma Mines Yard",
+    "description": "SS 304 coil-end offcuts and side trims, 0.5–3 mm, coils strapped",
+    "startRate": 131,
+    "increment": 2,
+    "reserveRate": 138,
+    "preBidEmd": 95000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-406-p0",
+        "label": "Overview",
+        "hue": 20
+      },
+      {
+        "id": "lot-406-p1",
+        "label": "Close-up",
+        "hue": 28
+      }
+    ],
+    "inspectionReportId": "ir-406",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 3,
+    "endsAt": "2026-07-17T12:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-407",
+    "lotNo": "LOT-02",
+    "catalogueId": "cat-41",
+    "sellerId": "u-seller-2",
+    "metal": "SS 316",
+    "category": "flat-products",
+    "grade": "316 Offcuts",
+    "indicativeQty": 8400,
+    "uom": "KG",
+    "yard": "Burma Mines Yard",
+    "description": "SS 316L sheet offcuts, mixed sizes, mill finish, bundled on pallets",
+    "startRate": 179,
+    "increment": 2,
+    "reserveRate": 188,
+    "preBidEmd": 75000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-407-p0",
+        "label": "Overview",
+        "hue": 24
+      },
+      {
+        "id": "lot-407-p1",
+        "label": "Close-up",
+        "hue": 32
+      },
+      {
+        "id": "lot-407-p2",
+        "label": "Stack view",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-407",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 3,
+    "endsAt": "2026-07-17T12:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-408",
+    "lotNo": "LOT-03",
+    "catalogueId": "cat-41",
+    "sellerId": "u-seller-2",
+    "metal": "SS 409",
+    "category": "scrap",
+    "grade": "409 Scrap",
+    "indicativeQty": 18100,
+    "uom": "KG",
+    "yard": "Burma Mines Yard",
+    "description": "SS 409 ferritic scrap, punchings and skeletons, baled",
+    "startRate": 67,
+    "increment": 2,
+    "reserveRate": 74,
+    "preBidEmd": 60000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-408-p0",
+        "label": "Overview",
+        "hue": 28
+      },
+      {
+        "id": "lot-408-p1",
+        "label": "Close-up",
+        "hue": 36
+      },
+      {
+        "id": "lot-408-p2",
+        "label": "Stack view",
+        "hue": 44
+      },
+      {
+        "id": "lot-408-p3",
+        "label": "Loading bay",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-408",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-17T12:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-409",
+    "lotNo": "LOT-04",
+    "catalogueId": "cat-41",
+    "sellerId": "u-seller-2",
+    "metal": "SS 304",
+    "category": "melting-products",
+    "grade": "304 Turnings",
+    "indicativeQty": 11400,
+    "uom": "KG",
+    "yard": "Burma Mines Yard",
+    "description": "SS 304 turnings, compacted briquettes, oil ≤ 2 % as inspected",
+    "startRate": 93,
+    "increment": 2,
+    "reserveRate": 104,
+    "preBidEmd": 55000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-409-p0",
+        "label": "Overview",
+        "hue": 32
+      },
+      {
+        "id": "lot-409-p1",
+        "label": "Close-up",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-409",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 2,
+    "endsAt": "2026-07-17T12:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-410",
+    "lotNo": "LOT-05",
+    "catalogueId": "cat-41",
+    "sellerId": "u-seller-2",
+    "metal": "MS",
+    "category": "flat-products",
+    "grade": "CRC End Cuts",
+    "indicativeQty": 36,
+    "uom": "MT",
+    "yard": "Burma Mines Yard",
+    "description": "Cold-rolled coil end cuts, prime surface, 0.6–1.6 mm",
+    "startRate": 41600,
+    "increment": 200,
+    "reserveRate": 43700,
+    "preBidEmd": 75000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-410-p0",
+        "label": "Overview",
+        "hue": 36
+      },
+      {
+        "id": "lot-410-p1",
+        "label": "Close-up",
+        "hue": 44
+      },
+      {
+        "id": "lot-410-p2",
+        "label": "Stack view",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-410",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 1,
+    "endsAt": "2026-07-17T12:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-411",
+    "lotNo": "LOT-01",
+    "catalogueId": "cat-42",
+    "sellerId": "u-seller-4",
+    "metal": "Aluminium",
+    "category": "flat-products",
+    "grade": "Al Sheet 1050",
+    "indicativeQty": 9200,
+    "uom": "KG",
+    "yard": "VJNR Yard B",
+    "description": "Aluminium sheet offcuts 1050 grade, 0.8–3 mm, palletised",
+    "startRate": 161,
+    "increment": 2,
+    "reserveRate": 178,
+    "preBidEmd": 75000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-411-p0",
+        "label": "Overview",
+        "hue": 20
+      },
+      {
+        "id": "lot-411-p1",
+        "label": "Close-up",
+        "hue": 28
+      }
+    ],
+    "inspectionReportId": "ir-411",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 3,
+    "endsAt": "2026-07-18T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-412",
+    "lotNo": "LOT-02",
+    "catalogueId": "cat-42",
+    "sellerId": "u-seller-4",
+    "metal": "Aluminium",
+    "category": "melting-products",
+    "grade": "Al Ingot Rejects",
+    "indicativeQty": 6500,
+    "uom": "KG",
+    "yard": "VJNR Yard B",
+    "description": "Off-spec aluminium ingots, analysis reports attached",
+    "startRate": 171,
+    "increment": 2,
+    "reserveRate": 189,
+    "preBidEmd": 55000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-412-p0",
+        "label": "Overview",
+        "hue": 24
+      },
+      {
+        "id": "lot-412-p1",
+        "label": "Close-up",
+        "hue": 32
+      },
+      {
+        "id": "lot-412-p2",
+        "label": "Stack view",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-412",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 2,
+    "endsAt": "2026-07-18T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-413",
+    "lotNo": "LOT-03",
+    "catalogueId": "cat-42",
+    "sellerId": "u-seller-4",
+    "metal": "Copper",
+    "category": "scrap",
+    "grade": "Cu Wire Millberry",
+    "indicativeQty": 2700,
+    "uom": "KG",
+    "yard": "VJNR Yard B",
+    "description": "Bright bare copper wire scrap (Millberry), coiled, no attachments",
+    "startRate": 668,
+    "increment": 2,
+    "reserveRate": 742,
+    "preBidEmd": 90000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-413-p0",
+        "label": "Overview",
+        "hue": 28
+      },
+      {
+        "id": "lot-413-p1",
+        "label": "Close-up",
+        "hue": 36
+      },
+      {
+        "id": "lot-413-p2",
+        "label": "Stack view",
+        "hue": 44
+      },
+      {
+        "id": "lot-413-p3",
+        "label": "Loading bay",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-413",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 3,
+    "endsAt": "2026-07-18T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-414",
+    "lotNo": "LOT-04",
+    "catalogueId": "cat-42",
+    "sellerId": "u-seller-4",
+    "metal": "Brass",
+    "category": "scrap",
+    "grade": "Brass Honey",
+    "indicativeQty": 3100,
+    "uom": "KG",
+    "yard": "VJNR Yard B",
+    "description": "Mixed brass scrap (honey), valves and fittings, dezinced excluded",
+    "startRate": 415,
+    "increment": 2,
+    "reserveRate": 442,
+    "preBidEmd": 65000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-414-p0",
+        "label": "Overview",
+        "hue": 32
+      },
+      {
+        "id": "lot-414-p1",
+        "label": "Close-up",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-414",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-18T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-415",
+    "lotNo": "LOT-05",
+    "catalogueId": "cat-42",
+    "sellerId": "u-seller-4",
+    "metal": "Zinc",
+    "category": "melting-products",
+    "grade": "Zinc Dross",
+    "indicativeQty": 13,
+    "uom": "MT",
+    "yard": "VJNR Yard B",
+    "description": "Galvanising zinc dross, top dross, drummed, Zn ≥ 85 %",
+    "startRate": 128200,
+    "increment": 650,
+    "reserveRate": 134650,
+    "preBidEmd": 85000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-415-p0",
+        "label": "Overview",
+        "hue": 36
+      },
+      {
+        "id": "lot-415-p1",
+        "label": "Close-up",
+        "hue": 44
+      },
+      {
+        "id": "lot-415-p2",
+        "label": "Stack view",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-415",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 3,
+    "endsAt": "2026-07-18T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-416",
+    "lotNo": "LOT-06",
+    "catalogueId": "cat-42",
+    "sellerId": "u-seller-4",
+    "metal": "Ferro Alloys",
+    "category": "ferro-alloys",
+    "grade": "FeSiMg Fines",
+    "indicativeQty": 17,
+    "uom": "MT",
+    "yard": "VJNR Yard B",
+    "description": "Ferro silicon magnesium fines, bagged 1 MT jumbo bags",
+    "startRate": 72200,
+    "increment": 350,
+    "reserveRate": 80600,
+    "preBidEmd": 60000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-416-p0",
+        "label": "Overview",
+        "hue": 40
+      },
+      {
+        "id": "lot-416-p1",
+        "label": "Close-up",
+        "hue": 48
+      },
+      {
+        "id": "lot-416-p2",
+        "label": "Stack view",
+        "hue": 56
+      },
+      {
+        "id": "lot-416-p3",
+        "label": "Loading bay",
+        "hue": 64
+      }
+    ],
+    "inspectionReportId": "ir-416",
+    "status": "live",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 3,
+    "endsAt": "2026-07-18T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-417",
+    "lotNo": "LOT-01",
+    "catalogueId": "cat-43",
+    "sellerId": "u-seller-5",
+    "metal": "Coal",
+    "category": "coal",
+    "grade": "Washery Rejects",
+    "indicativeQty": 1638,
+    "uom": "MT",
+    "yard": "RSTPS Ash Yard",
+    "description": "Coal washery rejects, GCV 2200–2800, ex-stack loading",
+    "startRate": 1610,
+    "increment": 50,
+    "reserveRate": 1700,
+    "preBidEmd": 130000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-417-p0",
+        "label": "Overview",
+        "hue": 20
+      },
+      {
+        "id": "lot-417-p1",
+        "label": "Close-up",
+        "hue": 28
+      }
+    ],
+    "inspectionReportId": "ir-417",
+    "status": "approved",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-17T16:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-418",
+    "lotNo": "LOT-02",
+    "catalogueId": "cat-43",
+    "sellerId": "u-seller-5",
+    "metal": "Coal",
+    "category": "coal",
+    "grade": "Unburnt Coal",
+    "indicativeQty": 990,
+    "uom": "MT",
+    "yard": "RSTPS Ash Yard",
+    "description": "Mill reject unburnt coal, GCV 3000–3600, loose at ash dyke",
+    "startRate": 2705,
+    "increment": 50,
+    "reserveRate": 3000,
+    "preBidEmd": 135000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-418-p0",
+        "label": "Overview",
+        "hue": 24
+      },
+      {
+        "id": "lot-418-p1",
+        "label": "Close-up",
+        "hue": 32
+      },
+      {
+        "id": "lot-418-p2",
+        "label": "Stack view",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-418",
+    "status": "approved",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-17T16:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-419",
+    "lotNo": "LOT-03",
+    "catalogueId": "cat-43",
+    "sellerId": "u-seller-5",
+    "metal": "Minerals",
+    "category": "minerals",
+    "grade": "Fly Ash",
+    "indicativeQty": 3832,
+    "uom": "MT",
+    "yard": "RSTPS Ash Yard",
+    "description": "Dry fly ash ex-silo, suitable for cement/brick units, self-lifting",
+    "startRate": 435,
+    "increment": 50,
+    "reserveRate": 450,
+    "preBidEmd": 85000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-419-p0",
+        "label": "Overview",
+        "hue": 28
+      },
+      {
+        "id": "lot-419-p1",
+        "label": "Close-up",
+        "hue": 36
+      },
+      {
+        "id": "lot-419-p2",
+        "label": "Stack view",
+        "hue": 44
+      },
+      {
+        "id": "lot-419-p3",
+        "label": "Loading bay",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-419",
+    "status": "approved",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-17T16:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-420",
+    "lotNo": "LOT-04",
+    "catalogueId": "cat-43",
+    "sellerId": "u-seller-5",
+    "metal": "Chemicals",
+    "category": "chemicals",
+    "grade": "Used Transformer Oil",
+    "indicativeQty": 14900,
+    "uom": "KG",
+    "yard": "RSTPS Ash Yard",
+    "description": "Used transformer oil in sealed drums, PCB-free certificates available",
+    "startRate": 45,
+    "increment": 2,
+    "reserveRate": 48,
+    "preBidEmd": 35000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": true,
+    "photos": [
+      {
+        "id": "lot-420-p0",
+        "label": "Overview",
+        "hue": 32
+      },
+      {
+        "id": "lot-420-p1",
+        "label": "Close-up",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-420",
+    "status": "approved",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-17T16:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-421",
+    "lotNo": "LOT-05",
+    "catalogueId": "cat-43",
+    "sellerId": "u-seller-5",
+    "metal": "Minerals",
+    "category": "minerals",
+    "grade": "Bottom Ash",
+    "indicativeQty": 2883,
+    "uom": "MT",
+    "yard": "RSTPS Ash Yard",
+    "description": "Bottom ash ex-dyke, self-loading, moisture ≤ 20 %",
+    "startRate": 305,
+    "increment": 50,
+    "reserveRate": 350,
+    "preBidEmd": 45000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-421-p0",
+        "label": "Overview",
+        "hue": 36
+      },
+      {
+        "id": "lot-421-p1",
+        "label": "Close-up",
+        "hue": 44
+      },
+      {
+        "id": "lot-421-p2",
+        "label": "Stack view",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-421",
+    "status": "approved",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-17T16:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-422",
+    "lotNo": "LOT-01",
+    "catalogueId": "cat-44",
+    "sellerId": "u-seller-6",
+    "metal": "Copper",
+    "category": "scrap",
+    "grade": "Cu Cable Scrap",
+    "indicativeQty": 6800,
+    "uom": "KG",
+    "yard": "MSTC Paradip Yard",
+    "description": "PVC insulated copper cable scrap, recovery 55–65 %, baled",
+    "startRate": 489,
+    "increment": 2,
+    "reserveRate": 536,
+    "preBidEmd": 165000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-422-p0",
+        "label": "Overview",
+        "hue": 20
+      },
+      {
+        "id": "lot-422-p1",
+        "label": "Close-up",
+        "hue": 28
+      }
+    ],
+    "inspectionReportId": "ir-422",
+    "status": "approved",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-19T14:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-423",
+    "lotNo": "LOT-02",
+    "catalogueId": "cat-44",
+    "sellerId": "u-seller-6",
+    "metal": "Copper",
+    "category": "scrap",
+    "grade": "Cu Armature",
+    "indicativeQty": 4600,
+    "uom": "KG",
+    "yard": "MSTC Paradip Yard",
+    "description": "Copper armature scrap — motors and stators, iron attachments",
+    "startRate": 520,
+    "increment": 2,
+    "reserveRate": 568,
+    "preBidEmd": 120000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-423-p0",
+        "label": "Overview",
+        "hue": 24
+      },
+      {
+        "id": "lot-423-p1",
+        "label": "Close-up",
+        "hue": 32
+      },
+      {
+        "id": "lot-423-p2",
+        "label": "Stack view",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-423",
+    "status": "approved",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-19T14:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-424",
+    "lotNo": "LOT-03",
+    "catalogueId": "cat-44",
+    "sellerId": "u-seller-6",
+    "metal": "Brass",
+    "category": "scrap",
+    "grade": "Brass Shell Scrap",
+    "indicativeQty": 3400,
+    "uom": "KG",
+    "yard": "MSTC Paradip Yard",
+    "description": "Brass shell/pipe scrap, clean, moisture-free as inspected",
+    "startRate": 423,
+    "increment": 2,
+    "reserveRate": 448,
+    "preBidEmd": 70000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-424-p0",
+        "label": "Overview",
+        "hue": 28
+      },
+      {
+        "id": "lot-424-p1",
+        "label": "Close-up",
+        "hue": 36
+      },
+      {
+        "id": "lot-424-p2",
+        "label": "Stack view",
+        "hue": 44
+      },
+      {
+        "id": "lot-424-p3",
+        "label": "Loading bay",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-424",
+    "status": "approved",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-19T14:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-425",
+    "lotNo": "LOT-04",
+    "catalogueId": "cat-44",
+    "sellerId": "u-seller-6",
+    "metal": "Aluminium",
+    "category": "scrap",
+    "grade": "Al Utensil Scrap",
+    "indicativeQty": 6500,
+    "uom": "KG",
+    "yard": "MSTC Paradip Yard",
+    "description": "Aluminium utensil scrap (taint/tabor), loose in bags",
+    "startRate": 143,
+    "increment": 2,
+    "reserveRate": 157,
+    "preBidEmd": 45000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-425-p0",
+        "label": "Overview",
+        "hue": 32
+      },
+      {
+        "id": "lot-425-p1",
+        "label": "Close-up",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-425",
+    "status": "approved",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-19T14:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-426",
+    "lotNo": "LOT-05",
+    "catalogueId": "cat-44",
+    "sellerId": "u-seller-6",
+    "metal": "Copper",
+    "category": "scrap",
+    "grade": "Cu Radiators",
+    "indicativeQty": 2600,
+    "uom": "KG",
+    "yard": "MSTC Paradip Yard",
+    "description": "Copper-brass radiators, drained, no iron attachments",
+    "startRate": 452,
+    "increment": 2,
+    "reserveRate": 486,
+    "preBidEmd": 60000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-426-p0",
+        "label": "Overview",
+        "hue": 36
+      },
+      {
+        "id": "lot-426-p1",
+        "label": "Close-up",
+        "hue": 44
+      },
+      {
+        "id": "lot-426-p2",
+        "label": "Stack view",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-426",
+    "status": "approved",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-19T14:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-427",
+    "lotNo": "LOT-01",
+    "catalogueId": "cat-45",
+    "sellerId": "u-seller-7",
+    "metal": "Assets",
+    "category": "assets",
+    "grade": "Lathe Machines",
+    "indicativeQty": 5,
+    "uom": "PCS",
+    "yard": "BHEL Unit II Yard",
+    "description": "Condemned centre lathes 8–12 ft, motors included, seized condition",
+    "startRate": 249400,
+    "increment": 1250,
+    "reserveRate": 265000,
+    "preBidEmd": 60000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-427-p0",
+        "label": "Overview",
+        "hue": 20
+      },
+      {
+        "id": "lot-427-p1",
+        "label": "Close-up",
+        "hue": 28
+      }
+    ],
+    "inspectionReportId": "ir-427",
+    "status": "approved",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-21T15:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-428",
+    "lotNo": "LOT-02",
+    "catalogueId": "cat-45",
+    "sellerId": "u-seller-7",
+    "metal": "Assets",
+    "category": "assets",
+    "grade": "EOT Crane Parts",
+    "indicativeQty": 1,
+    "uom": "LOT",
+    "yard": "BHEL Unit II Yard",
+    "description": "Dismantled 20 T EOT crane — girders, trolley, hoist as one lot",
+    "startRate": 710700,
+    "increment": 3550,
+    "reserveRate": 741100,
+    "preBidEmd": 35000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-428-p0",
+        "label": "Overview",
+        "hue": 24
+      },
+      {
+        "id": "lot-428-p1",
+        "label": "Close-up",
+        "hue": 32
+      },
+      {
+        "id": "lot-428-p2",
+        "label": "Stack view",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-428",
+    "status": "approved",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-21T15:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-429",
+    "lotNo": "LOT-03",
+    "catalogueId": "cat-45",
+    "sellerId": "u-seller-7",
+    "metal": "Assets",
+    "category": "assets",
+    "grade": "DG Sets",
+    "indicativeQty": 3,
+    "uom": "PCS",
+    "yard": "BHEL Unit II Yard",
+    "description": "Non-working 500 kVA DG sets, engine + alternator, as-is",
+    "startRate": 326800,
+    "increment": 1650,
+    "reserveRate": 355300,
+    "preBidEmd": 50000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-429-p0",
+        "label": "Overview",
+        "hue": 28
+      },
+      {
+        "id": "lot-429-p1",
+        "label": "Close-up",
+        "hue": 36
+      },
+      {
+        "id": "lot-429-p2",
+        "label": "Stack view",
+        "hue": 44
+      },
+      {
+        "id": "lot-429-p3",
+        "label": "Loading bay",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-429",
+    "status": "approved",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-21T15:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-430",
+    "lotNo": "LOT-04",
+    "catalogueId": "cat-45",
+    "sellerId": "u-seller-7",
+    "metal": "MS",
+    "category": "assets",
+    "grade": "Storage Tanks",
+    "indicativeQty": 76,
+    "uom": "MT",
+    "yard": "BHEL Unit II Yard",
+    "description": "Dismantled MS storage tanks, plate 8–12 mm, gas-cut pieces",
+    "startRate": 25800,
+    "increment": 150,
+    "reserveRate": 28100,
+    "preBidEmd": 100000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-430-p0",
+        "label": "Overview",
+        "hue": 32
+      },
+      {
+        "id": "lot-430-p1",
+        "label": "Close-up",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-430",
+    "status": "approved",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-21T15:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-431",
+    "lotNo": "LOT-05",
+    "catalogueId": "cat-45",
+    "sellerId": "u-seller-7",
+    "metal": "Assets",
+    "category": "assets",
+    "grade": "Compressors",
+    "indicativeQty": 4,
+    "uom": "PCS",
+    "yard": "BHEL Unit II Yard",
+    "description": "Reciprocating air compressors, condemned, foundation bolts cut",
+    "startRate": 134500,
+    "increment": 650,
+    "reserveRate": 146850,
+    "preBidEmd": 25000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-431-p0",
+        "label": "Overview",
+        "hue": 36
+      },
+      {
+        "id": "lot-431-p1",
+        "label": "Close-up",
+        "hue": 44
+      },
+      {
+        "id": "lot-431-p2",
+        "label": "Stack view",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-431",
+    "status": "approved",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-21T15:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-432",
+    "lotNo": "LOT-01",
+    "catalogueId": "cat-46",
+    "sellerId": "u-seller-3",
+    "metal": "MS",
+    "category": "scrap",
+    "grade": "Rail Scrap",
+    "indicativeQty": 145,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "Released rails 52/60 kg, cut pieces 1.5–6 m, class III condemned",
+    "startRate": 32300,
+    "increment": 150,
+    "reserveRate": 34150,
+    "preBidEmd": 235000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-432-p0",
+        "label": "Overview",
+        "hue": 20
+      },
+      {
+        "id": "lot-432-p1",
+        "label": "Close-up",
+        "hue": 28
+      }
+    ],
+    "inspectionReportId": "ir-432",
+    "status": "sold",
+    "currentRate": 36900,
+    "leadingBidderId": "u-buyer-2",
+    "bidCount": 5,
+    "endsAt": "2026-07-14T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 36900,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-433",
+    "lotNo": "LOT-02",
+    "catalogueId": "cat-46",
+    "sellerId": "u-seller-3",
+    "metal": "MS",
+    "category": "assets",
+    "grade": "Wagon Bodies",
+    "indicativeQty": 184,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "Condemned BOXN wagon bodies without wheelsets, as-is at siding",
+    "startRate": 27400,
+    "increment": 150,
+    "reserveRate": 28500,
+    "preBidEmd": 250000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-433-p0",
+        "label": "Overview",
+        "hue": 24
+      },
+      {
+        "id": "lot-433-p1",
+        "label": "Close-up",
+        "hue": 32
+      },
+      {
+        "id": "lot-433-p2",
+        "label": "Stack view",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-433",
+    "status": "sold",
+    "currentRate": 30200,
+    "leadingBidderId": "u-buyer-3",
+    "bidCount": 3,
+    "endsAt": "2026-07-14T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 30200,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-434",
+    "lotNo": "LOT-03",
+    "catalogueId": "cat-46",
+    "sellerId": "u-seller-3",
+    "metal": "CI",
+    "category": "scrap",
+    "grade": "Brake Blocks",
+    "indicativeQty": 35,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "Worn cast iron brake blocks, loose in heaps, yard stack no. 14",
+    "startRate": 23000,
+    "increment": 100,
+    "reserveRate": 24200,
+    "preBidEmd": 40000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-434-p0",
+        "label": "Overview",
+        "hue": 28
+      },
+      {
+        "id": "lot-434-p1",
+        "label": "Close-up",
+        "hue": 36
+      },
+      {
+        "id": "lot-434-p2",
+        "label": "Stack view",
+        "hue": 44
+      },
+      {
+        "id": "lot-434-p3",
+        "label": "Loading bay",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-434",
+    "status": "sold",
+    "currentRate": 26500,
+    "leadingBidderId": "u-buyer-6",
+    "bidCount": 3,
+    "endsAt": "2026-07-14T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 26500,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-435",
+    "lotNo": "LOT-04",
+    "catalogueId": "cat-46",
+    "sellerId": "u-seller-3",
+    "metal": "MS",
+    "category": "scrap",
+    "grade": "PSC Sleeper Scrap",
+    "indicativeQty": 207,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "Scrap from PSC sleepers — embedded MS inserts and SGCI, mixed",
+    "startRate": 13600,
+    "increment": 50,
+    "reserveRate": 15000,
+    "preBidEmd": 140000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-435-p0",
+        "label": "Overview",
+        "hue": 32
+      },
+      {
+        "id": "lot-435-p1",
+        "label": "Close-up",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-435",
+    "status": "sold",
+    "currentRate": 15500,
+    "leadingBidderId": "u-buyer-7",
+    "bidCount": 5,
+    "endsAt": "2026-07-14T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 15500,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-436",
+    "lotNo": "LOT-05",
+    "catalogueId": "cat-46",
+    "sellerId": "u-seller-3",
+    "metal": "Copper",
+    "category": "scrap",
+    "grade": "OHE Cu Wire",
+    "indicativeQty": 3700,
+    "uom": "KG",
+    "yard": "Mancheswar Depot",
+    "description": "Released OHE copper contact wire, cut lengths, verified purity 99 %+",
+    "startRate": 659,
+    "increment": 2,
+    "reserveRate": 713,
+    "preBidEmd": 120000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-436-p0",
+        "label": "Overview",
+        "hue": 36
+      },
+      {
+        "id": "lot-436-p1",
+        "label": "Close-up",
+        "hue": 44
+      },
+      {
+        "id": "lot-436-p2",
+        "label": "Stack view",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-436",
+    "status": "sold",
+    "currentRate": 741,
+    "leadingBidderId": "u-buyer-2",
+    "bidCount": 5,
+    "endsAt": "2026-07-14T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 741,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-437",
+    "lotNo": "LOT-06",
+    "catalogueId": "cat-46",
+    "sellerId": "u-seller-3",
+    "metal": "MS",
+    "category": "scrap",
+    "grade": "HMS 2",
+    "indicativeQty": 121,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "Mixed heavy melting scrap incl. sheet, pipe and light structural, some rust",
+    "startRate": 25000,
+    "increment": 150,
+    "reserveRate": 27350,
+    "preBidEmd": 150000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-437-p0",
+        "label": "Overview",
+        "hue": 40
+      },
+      {
+        "id": "lot-437-p1",
+        "label": "Close-up",
+        "hue": 48
+      },
+      {
+        "id": "lot-437-p2",
+        "label": "Stack view",
+        "hue": 56
+      },
+      {
+        "id": "lot-437-p3",
+        "label": "Loading bay",
+        "hue": 64
+      }
+    ],
+    "inspectionReportId": "ir-437",
+    "status": "sold",
+    "currentRate": 28800,
+    "leadingBidderId": "u-buyer-6",
+    "bidCount": 5,
+    "endsAt": "2026-07-14T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 28800,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-438",
+    "lotNo": "LOT-07",
+    "catalogueId": "cat-46",
+    "sellerId": "u-seller-3",
+    "metal": "MS",
+    "category": "melting-products",
+    "grade": "Turnings",
+    "indicativeQty": 59,
+    "uom": "MT",
+    "yard": "Mancheswar Depot",
+    "description": "MS turnings and borings from machine shop, loose, oil traces present",
+    "startRate": 20300,
+    "increment": 100,
+    "reserveRate": 21400,
+    "preBidEmd": 60000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-438-p0",
+        "label": "Overview",
+        "hue": 44
+      },
+      {
+        "id": "lot-438-p1",
+        "label": "Close-up",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-438",
+    "status": "unsold",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-14T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-439",
+    "lotNo": "LOT-01",
+    "catalogueId": "cat-47",
+    "sellerId": "u-seller-6",
+    "metal": "Copper",
+    "category": "scrap",
+    "grade": "Cu Cable Scrap",
+    "indicativeQty": 5800,
+    "uom": "KG",
+    "yard": "MSTC Paradip Yard",
+    "description": "PVC insulated copper cable scrap, recovery 55–65 %, baled",
+    "startRate": 505,
+    "increment": 2,
+    "reserveRate": 561,
+    "preBidEmd": 145000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-439-p0",
+        "label": "Overview",
+        "hue": 20
+      },
+      {
+        "id": "lot-439-p1",
+        "label": "Close-up",
+        "hue": 28
+      }
+    ],
+    "inspectionReportId": "ir-439",
+    "status": "sold",
+    "currentRate": 584,
+    "leadingBidderId": "u-buyer-7",
+    "bidCount": 4,
+    "endsAt": "2026-07-11T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 584,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-440",
+    "lotNo": "LOT-02",
+    "catalogueId": "cat-47",
+    "sellerId": "u-seller-6",
+    "metal": "Copper",
+    "category": "scrap",
+    "grade": "Cu Armature",
+    "indicativeQty": 4200,
+    "uom": "KG",
+    "yard": "MSTC Paradip Yard",
+    "description": "Copper armature scrap — motors and stators, iron attachments",
+    "startRate": 518,
+    "increment": 2,
+    "reserveRate": 575,
+    "preBidEmd": 110000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-440-p0",
+        "label": "Overview",
+        "hue": 24
+      },
+      {
+        "id": "lot-440-p1",
+        "label": "Close-up",
+        "hue": 32
+      },
+      {
+        "id": "lot-440-p2",
+        "label": "Stack view",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-440",
+    "status": "sold",
+    "currentRate": 594,
+    "leadingBidderId": "u-buyer-6",
+    "bidCount": 4,
+    "endsAt": "2026-07-11T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 594,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-441",
+    "lotNo": "LOT-03",
+    "catalogueId": "cat-47",
+    "sellerId": "u-seller-6",
+    "metal": "Brass",
+    "category": "scrap",
+    "grade": "Brass Shell Scrap",
+    "indicativeQty": 3400,
+    "uom": "KG",
+    "yard": "MSTC Paradip Yard",
+    "description": "Brass shell/pipe scrap, clean, moisture-free as inspected",
+    "startRate": 435,
+    "increment": 2,
+    "reserveRate": 458,
+    "preBidEmd": 75000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-441-p0",
+        "label": "Overview",
+        "hue": 28
+      },
+      {
+        "id": "lot-441-p1",
+        "label": "Close-up",
+        "hue": 36
+      },
+      {
+        "id": "lot-441-p2",
+        "label": "Stack view",
+        "hue": 44
+      },
+      {
+        "id": "lot-441-p3",
+        "label": "Loading bay",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-441",
+    "status": "sold",
+    "currentRate": 492,
+    "leadingBidderId": "u-buyer-2",
+    "bidCount": 3,
+    "endsAt": "2026-07-11T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 492,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-442",
+    "lotNo": "LOT-04",
+    "catalogueId": "cat-47",
+    "sellerId": "u-seller-6",
+    "metal": "Aluminium",
+    "category": "scrap",
+    "grade": "Al Utensil Scrap",
+    "indicativeQty": 7600,
+    "uom": "KG",
+    "yard": "MSTC Paradip Yard",
+    "description": "Aluminium utensil scrap (taint/tabor), loose in bags",
+    "startRate": 143,
+    "increment": 2,
+    "reserveRate": 159,
+    "preBidEmd": 55000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-442-p0",
+        "label": "Overview",
+        "hue": 32
+      },
+      {
+        "id": "lot-442-p1",
+        "label": "Close-up",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-442",
+    "status": "sta",
+    "currentRate": 150,
+    "leadingBidderId": "u-buyer-7",
+    "bidCount": 4,
+    "endsAt": "2026-07-11T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 150,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-443",
+    "lotNo": "LOT-05",
+    "catalogueId": "cat-47",
+    "sellerId": "u-seller-6",
+    "metal": "Copper",
+    "category": "scrap",
+    "grade": "Cu Radiators",
+    "indicativeQty": 3100,
+    "uom": "KG",
+    "yard": "MSTC Paradip Yard",
+    "description": "Copper-brass radiators, drained, no iron attachments",
+    "startRate": 461,
+    "increment": 2,
+    "reserveRate": 496,
+    "preBidEmd": 70000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-443-p0",
+        "label": "Overview",
+        "hue": 36
+      },
+      {
+        "id": "lot-443-p1",
+        "label": "Close-up",
+        "hue": 44
+      },
+      {
+        "id": "lot-443-p2",
+        "label": "Stack view",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-443",
+    "status": "sold",
+    "currentRate": 529,
+    "leadingBidderId": "u-buyer-5",
+    "bidCount": 4,
+    "endsAt": "2026-07-11T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 529,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-444",
+    "lotNo": "LOT-06",
+    "catalogueId": "cat-47",
+    "sellerId": "u-seller-6",
+    "metal": "Brass",
+    "category": "scrap",
+    "grade": "Brass Honey",
+    "indicativeQty": 2900,
+    "uom": "KG",
+    "yard": "MSTC Paradip Yard",
+    "description": "Mixed brass scrap (honey), valves and fittings, dezinced excluded",
+    "startRate": 398,
+    "increment": 2,
+    "reserveRate": 443,
+    "preBidEmd": 60000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-444-p0",
+        "label": "Overview",
+        "hue": 40
+      },
+      {
+        "id": "lot-444-p1",
+        "label": "Close-up",
+        "hue": 48
+      },
+      {
+        "id": "lot-444-p2",
+        "label": "Stack view",
+        "hue": 56
+      },
+      {
+        "id": "lot-444-p3",
+        "label": "Loading bay",
+        "hue": 64
+      }
+    ],
+    "inspectionReportId": "ir-444",
+    "status": "sold",
+    "currentRate": 449,
+    "leadingBidderId": "u-buyer-2",
+    "bidCount": 4,
+    "endsAt": "2026-07-11T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 449,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-445",
+    "lotNo": "LOT-01",
+    "catalogueId": "cat-48",
+    "sellerId": "u-seller-2",
+    "metal": "SS 304",
+    "category": "flat-products",
+    "grade": "304 Offcuts",
+    "indicativeQty": 12700,
+    "uom": "KG",
+    "yard": "Burma Mines Yard",
+    "description": "SS 304 coil-end offcuts and side trims, 0.5–3 mm, coils strapped",
+    "startRate": 130,
+    "increment": 2,
+    "reserveRate": 136,
+    "preBidEmd": 85000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-445-p0",
+        "label": "Overview",
+        "hue": 20
+      },
+      {
+        "id": "lot-445-p1",
+        "label": "Close-up",
+        "hue": 28
+      }
+    ],
+    "inspectionReportId": "ir-445",
+    "status": "sold",
+    "currentRate": 150,
+    "leadingBidderId": "u-buyer-6",
+    "bidCount": 5,
+    "endsAt": "2026-07-07T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 150,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-446",
+    "lotNo": "LOT-02",
+    "catalogueId": "cat-48",
+    "sellerId": "u-seller-2",
+    "metal": "SS 316",
+    "category": "flat-products",
+    "grade": "316 Offcuts",
+    "indicativeQty": 9300,
+    "uom": "KG",
+    "yard": "Burma Mines Yard",
+    "description": "SS 316L sheet offcuts, mixed sizes, mill finish, bundled on pallets",
+    "startRate": 186,
+    "increment": 2,
+    "reserveRate": 194,
+    "preBidEmd": 85000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-446-p0",
+        "label": "Overview",
+        "hue": 24
+      },
+      {
+        "id": "lot-446-p1",
+        "label": "Close-up",
+        "hue": 32
+      },
+      {
+        "id": "lot-446-p2",
+        "label": "Stack view",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-446",
+    "status": "sold",
+    "currentRate": 214,
+    "leadingBidderId": "u-buyer-2",
+    "bidCount": 3,
+    "endsAt": "2026-07-07T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 214,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-447",
+    "lotNo": "LOT-03",
+    "catalogueId": "cat-48",
+    "sellerId": "u-seller-2",
+    "metal": "SS 409",
+    "category": "scrap",
+    "grade": "409 Scrap",
+    "indicativeQty": 18000,
+    "uom": "KG",
+    "yard": "Burma Mines Yard",
+    "description": "SS 409 ferritic scrap, punchings and skeletons, baled",
+    "startRate": 69,
+    "increment": 2,
+    "reserveRate": 72,
+    "preBidEmd": 60000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-447-p0",
+        "label": "Overview",
+        "hue": 28
+      },
+      {
+        "id": "lot-447-p1",
+        "label": "Close-up",
+        "hue": 36
+      },
+      {
+        "id": "lot-447-p2",
+        "label": "Stack view",
+        "hue": 44
+      },
+      {
+        "id": "lot-447-p3",
+        "label": "Loading bay",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-447",
+    "status": "sold",
+    "currentRate": 77,
+    "leadingBidderId": "u-buyer-3",
+    "bidCount": 5,
+    "endsAt": "2026-07-07T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 77,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-448",
+    "lotNo": "LOT-04",
+    "catalogueId": "cat-48",
+    "sellerId": "u-seller-2",
+    "metal": "SS 304",
+    "category": "melting-products",
+    "grade": "304 Turnings",
+    "indicativeQty": 11500,
+    "uom": "KG",
+    "yard": "Burma Mines Yard",
+    "description": "SS 304 turnings, compacted briquettes, oil ≤ 2 % as inspected",
+    "startRate": 92,
+    "increment": 2,
+    "reserveRate": 102,
+    "preBidEmd": 55000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-448-p0",
+        "label": "Overview",
+        "hue": 32
+      },
+      {
+        "id": "lot-448-p1",
+        "label": "Close-up",
+        "hue": 40
+      }
+    ],
+    "inspectionReportId": "ir-448",
+    "status": "sold",
+    "currentRate": 106,
+    "leadingBidderId": "u-buyer-2",
+    "bidCount": 4,
+    "endsAt": "2026-07-07T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": 106,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
+  },
+  {
+    "id": "lot-449",
+    "lotNo": "LOT-05",
+    "catalogueId": "cat-48",
+    "sellerId": "u-seller-2",
+    "metal": "MS",
+    "category": "flat-products",
+    "grade": "CRC End Cuts",
+    "indicativeQty": 36,
+    "uom": "MT",
+    "yard": "Burma Mines Yard",
+    "description": "Cold-rolled coil end cuts, prime surface, 0.6–1.6 mm",
+    "startRate": 40300,
+    "increment": 200,
+    "reserveRate": 45150,
+    "preBidEmd": 75000,
+    "saleBasis": "as-is-where-is",
+    "hazardous": false,
+    "photos": [
+      {
+        "id": "lot-449-p0",
+        "label": "Overview",
+        "hue": 36
+      },
+      {
+        "id": "lot-449-p1",
+        "label": "Close-up",
+        "hue": 44
+      },
+      {
+        "id": "lot-449-p2",
+        "label": "Stack view",
+        "hue": 52
+      }
+    ],
+    "inspectionReportId": "ir-449",
+    "status": "unsold",
+    "currentRate": null,
+    "leadingBidderId": null,
+    "bidCount": 0,
+    "endsAt": "2026-07-07T06:30:00.000Z",
+    "extensions": 0,
+    "resultH1Rate": null,
+    "knownSeller": false,
+    "inspectionWaived": false,
+    "waivedBy": null,
+    "waivedReason": null,
+    "waivedAt": null
   }
 ]
