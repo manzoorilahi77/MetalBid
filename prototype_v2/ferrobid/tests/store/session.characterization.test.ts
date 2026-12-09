@@ -7,7 +7,7 @@ describe('session', () => {
     const useStore = await freshStore()
     const result = useStore.getState().signIn('buy@gmail.com', 'FerroBid@Dev2026')
     expect(result).toEqual({ ok: true, role: 'buyer' })
-    expect(useStore.getState().currentUser?.id).toBe('u-buyer-1')
+    expect(useStore.getState().currentUser?.id).toBe('u-buyer-9')
     expect(useStore.getState().role).toBe('buyer')
   })
 

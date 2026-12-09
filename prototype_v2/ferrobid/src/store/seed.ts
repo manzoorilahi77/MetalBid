@@ -88,7 +88,10 @@ export interface SeedData {
 
 /* Offline demo build only — see demoIdentities.ts. Not `SEEDED_LOCALLY`, which
    is also true under Node, where the scripts must see the unmodified JSON. */
-const DEMO_BUILD: boolean = import.meta.env?.VITE_LOCAL_SEED === '1'
+/* vitest forces VITE_LOCAL_SEED on (vitest.config.ts) so the store seeds itself;
+   MODE === 'test' keeps the demo identity handover out of the characterization
+   suites, which are written against the unmodified JSON. */
+const DEMO_BUILD: boolean = import.meta.env?.VITE_LOCAL_SEED === '1' && import.meta.env?.MODE !== 'test'
 
 export function loadSeed(): SeedData {
   const seed = loadRawSeed()
