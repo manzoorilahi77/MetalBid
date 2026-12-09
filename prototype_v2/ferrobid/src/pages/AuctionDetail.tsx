@@ -147,7 +147,7 @@ export default function AuctionDetail() {
                   <span title={notOpen
                     ? `EMD funding opens ${relTime(new Date(emdOpensAtMs(cat)).toISOString(), now)}`
                     : fundedLocked
-                      ? 'EMD funded — this catalogue is read only until it closes'
+                      ? 'EMD already paid on a lot — this catalogue stays shortlisted until it closes'
                       : deadlinePassed
                         ? 'EMD deadline passed — this catalogue is read only'
                         : undefined}>
