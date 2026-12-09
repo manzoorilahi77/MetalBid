@@ -3,17 +3,17 @@
    status) alongside the full lot list so you can add more. */
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, ArrowRight, Gavel, Lock, Star, Trash2, UserRound } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowRight, Lock, Star, Trash2, UserRound } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import {
-  Button, Chip, Countdown, EmptyState, Input, Modal, MockOtpModal, MockPayModal, PageHeader, PhotoThumb, StatusChip, Tabs, cx,
+  Button, Chip, Countdown, EmptyState, Modal, MockOtpModal, MockPayModal, PageHeader, PhotoThumb, StatusChip, Tabs, cx,
 } from '../../components/ui'
 import { EmdExemptionControl } from '../../components/EmdExemption'
+import TenderCatalogue from './TenderCatalogue'
 import { useStore, selectionSummary, catalogueUiStatus, latestEmdExemptionRequest } from '../../store/store'
 import { EMD_MODE_LABEL, emdBlockedMessage, emdDeadlineMs, emdModeOf, emdOpensAtMs, emdWindowClosed, emdWindowNotOpen } from '../../lib/emd'
-import { fmtDate, fmtDateTime, inr, inrCompact, inrWords, num, relTime } from '../../lib/format'
+import { fmtDate, fmtDateTime, inr, inrCompact, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
-import type { Bid, Lot } from '../../types'
 
 type LotsTab = 'shortlisted' | 'all'
 
@@ -25,10 +25,8 @@ export default function ShortlistCatalogue() {
   const catalogues = useStore((s) => s.catalogues)
   const users = useStore((s) => s.users)
   const emdExemptionRequests = useStore((s) => s.emdExemptionRequests)
-  const bids = useStore((s) => s.bids)
   const termsSets = useStore((s) => s.termsSets)
   const fundEmd = useStore((s) => s.fundEmd)
-  const placeBid = useStore((s) => s.placeBid)
   const acceptTerms = useStore((s) => s.acceptTerms)
   const toggleShortlist = useStore((s) => s.toggleShortlist)
   const pushToast = useStore((s) => s.pushToast)
@@ -39,8 +37,6 @@ export default function ShortlistCatalogue() {
   const [termsOpen, setTermsOpen] = useState(false)
   const [agree, setAgree] = useState(false)
   const [payOpen, setPayOpen] = useState(false)
-  // sealed-tender per-lot offer confirmation — shared by both tabs' lot rows
-  const [tenderFlow, setTenderFlow] = useState<{ lot: Lot; rate: number; phase: 'ask' | 'confirm' } | null>(null)
 
   if (!me) {
     return (
@@ -68,9 +64,8 @@ export default function ShortlistCatalogue() {
   }
 
   const terms = termsSets.find((t) => t.id === cat.termsSetId)
-  const isTender = cat.type === 'tender'
-  const myTenderBid = (lotId: string): Bid | undefined =>
-    bids.find((b) => b.lotId === lotId && b.bidderId === me.id && b.status === 'valid' && b.type === 'tender')
+  // Tenders have no lot shortlisting: amounts first, then EMD — their own page.
+  if (cat.type === 'tender') return <TenderCatalogue cat={cat} />
 
   const catLots = lots.filter((l) => l.catalogueId === cat.id)
   const totalEmd = catLots.reduce((sum, l) => sum + l.preBidEmd, 0)
@@ -284,10 +279,6 @@ export default function ShortlistCatalogue() {
                     <Trash2 size={16} />
                   </button>
                 </div>
-                {isTender && funded && (
-                  <TenderOfferRow lot={lot} myOffer={myTenderBid(lot.id)}
-                    onSubmit={(l, rate) => setTenderFlow({ lot: l, rate, phase: 'ask' })} />
-                )}
               </div>
             )
           })}
@@ -364,10 +355,6 @@ export default function ShortlistCatalogue() {
                   ? (funded ? <Chip tone="success">EMD funded</Chip> : <Chip tone="warning">EMD pending</Chip>)
                   : <Chip tone="neutral">Not shortlisted</Chip>}
               </div>
-              {isTender && selected && funded && (
-                <TenderOfferRow lot={lot} myOffer={myTenderBid(lot.id)}
-                  onSubmit={(l, rate) => setTenderFlow({ lot: l, rate, phase: 'ask' })} />
-              )}
             </div>
           )
         })}
@@ -453,56 +440,13 @@ export default function ShortlistCatalogue() {
             pushToast({
               kind: 'success',
               title: `EMD funded for ${summary.unfundedLotIds.length} lot${summary.unfundedLotIds.length > 1 ? 's' : ''}`,
-              body: isTender ? (cat.status === 'live' ? 'Enter your tender amount below for each funded lot.' : 'The tender amount box opens when this tender goes live.') : 'You can now bid on these lots in the bidding room.',
+              body: 'You can now bid on these lots in the bidding room.',
             })
           }
           setPayOpen(false)
         }}
       />
 
-      {/* sealed-tender offer — step 1: do you want to offer at all? */}
-      <Modal open={tenderFlow?.phase === 'ask'} onClose={() => setTenderFlow(null)} title="Submit an offer?">
-        {tenderFlow && (
-          <div className="space-y-4">
-            <p className="text-sm text-ink-muted">
-              Do you want to offer <b className="num text-ink">{inr(tenderFlow.rate)}/{tenderFlow.lot.uom}</b> on{' '}
-              <b className="num text-ink">{tenderFlow.lot.lotNo}</b>?
-            </p>
-            <div className="flex gap-2">
-              <Button variant="secondary" className="flex-1" onClick={() => setTenderFlow(null)}>No</Button>
-              <Button className="flex-1" onClick={() => setTenderFlow((f) => (f ? { ...f, phase: 'confirm' } : f))}>Yes</Button>
-            </div>
-          </div>
-        )}
-      </Modal>
-
-      {/* step 2 — final confirm. Amount spelled out in words, same as the bidding
-          room's confirm step, so a mistyped digit is easy to catch before it locks. */}
-      <Modal open={tenderFlow?.phase === 'confirm'} onClose={() => setTenderFlow(null)} title="Confirm your offer">
-        {tenderFlow && (
-          <div className="space-y-4">
-            <p className="text-sm text-ink-muted">
-              Confirm offer of <b className="num text-ink">{inr(tenderFlow.rate)}/{tenderFlow.lot.uom}</b> for{' '}
-              <b className="num text-ink">{tenderFlow.lot.lotNo}</b>? This is final — it cannot be revised or resubmitted.
-            </p>
-            <div className="card bg-surface-2 border-0 px-3.5 py-2.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-ink-faint">Offer amount</div>
-              <div className="num text-xl font-bold mt-0.5">{inr(tenderFlow.rate)}<span className="text-sm text-ink-faint font-medium">/{tenderFlow.lot.uom}</span></div>
-              <div className="text-xs text-ink-muted mt-1 italic">{inrWords(tenderFlow.rate)} per {tenderFlow.lot.uom}</div>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="secondary" className="flex-1" onClick={() => setTenderFlow(null)}>Cancel</Button>
-              <Button className="flex-1" onClick={() => {
-                const res = placeBid(tenderFlow.lot.id, tenderFlow.rate, undefined, 'tender')
-                pushToast(res.ok
-                  ? { kind: 'success', title: `Offer submitted — ${inr(tenderFlow.rate)}/${tenderFlow.lot.uom}`, body: `${tenderFlow.lot.lotNo} · sealed, cannot be revised` }
-                  : { kind: 'danger', title: 'Offer rejected', body: res.error })
-                setTenderFlow(null)
-              }}>Confirm</Button>
-            </div>
-          </div>
-        )}
-      </Modal>
       </Page>
 
       {/* --------------------- sticky selection summary bar ---------------------- */}
@@ -532,48 +476,5 @@ export default function ShortlistCatalogue() {
         </div>
       )}
     </>
-  )
-}
-
-/** Inline sealed-tender offer control for a funded lot — full-width so it wraps
- *  onto its own line under the lot row (both tabs' rows are flex-wrap). Once
- *  `myOffer` exists the input is gone for good: one sealed offer, no revisions. */
-function TenderOfferRow({ lot, myOffer, onSubmit }: {
-  lot: Lot
-  myOffer: Bid | undefined
-  onSubmit: (lot: Lot, rate: number) => void
-}) {
-  const [rate, setRate] = useState(lot.startRate)
-
-  if (myOffer) {
-    return (
-      <div className="w-full mt-1 pt-2.5 border-t border-line/70 flex items-center justify-end gap-2 text-sm">
-        <Lock size={13} className="text-ink-faint shrink-0" />
-        <span className="font-semibold text-success">Offer submitted {inr(myOffer.rate)}/{lot.uom}</span>
-        <span className="text-ink-faint text-xs">— sealed, cannot be revised</span>
-      </div>
-    )
-  }
-  if (lot.status !== 'live') {
-    return (
-      <div className="w-full mt-1 pt-2.5 border-t border-line/70 flex items-center justify-end gap-2 text-xs text-ink-muted">
-        <Lock size={13} className="text-ink-faint shrink-0" />
-        <span>EMD funded — the tender amount box opens when this tender goes live.</span>
-      </div>
-    )
-  }
-
-  return (
-    <div className="w-full mt-1 pt-2.5 border-t border-line/70 flex flex-wrap items-center justify-end gap-2">
-      {rate < lot.startRate && (
-        <span className="text-xs font-semibold text-danger">Minimum offer is {inr(lot.startRate)}/{lot.uom}.</span>
-      )}
-      <span className="text-xs font-semibold text-ink-muted shrink-0">Tender amount (₹/{lot.uom})</span>
-      <Input inputMode="numeric" className="num h-8 w-32 text-right" value={rate.toLocaleString('en-IN')}
-        onChange={(e) => setRate(Number(e.target.value.replace(/[^\d]/g, '')) || 0)} />
-      <Button size="sm" disabled={rate < lot.startRate} onClick={() => onSubmit(lot, rate)}>
-        <Gavel size={13} /> Submit offer
-      </Button>
-    </div>
   )
 }
