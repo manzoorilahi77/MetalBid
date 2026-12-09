@@ -34,7 +34,7 @@
 import { pool } from '../db.mjs'
 import { ENTITIES } from './entities.mjs'
 import { hasRole, isStaff, ADMIN_ROLES } from '../auth/roles.mjs'
-import { isLentWriter, loadAccessPolicy } from '../auth/access.mjs'
+import { isLentWriter, loadAccessPolicy, removedWriteRefusal } from '../auth/access.mjs'
 
 const deny = (message) =>
   Object.assign(new Error(message), { status: 403, code: 'forbidden', expected: true })
@@ -138,6 +138,10 @@ export async function authorizeOps(ops, auth) {
       if (!staff || !isLentWriter(await loadAccessPolicy(), auth, entity)) {
         throw deny(`Your role cannot change ${label(entity)}`)
       }
+    } else if (staff) {
+      /* …and take a desk's actions away from someone inside it. */
+      const removed = removedWriteRefusal(await loadAccessPolicy(), auth, entity)
+      if (removed) throw deny(`${removed} ${label(entity)}`)
     }
     if (ADMIN_ONLY.has(entity) && !admin) {
       throw deny(`Only an administrator can change ${label(entity)}`)

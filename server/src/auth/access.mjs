@@ -23,8 +23,8 @@ import { hasRole } from './roles.mjs'
 import { EMPTY_POLICY, hasCapability, isLentModule, writesOnModule } from './accessPolicy.mjs'
 
 export {
-  EMPTY_POLICY, LENDABLE_MODULES, hasCapability, isLentModule, isLentWriter, viewsOnModule, writesOnModule,
-  validateAccessPolicyChange,
+  EMPTY_POLICY, LENDABLE_MODULES, hasCapability, holdsKey, isLentModule, isLentWriter, removedWriteRefusal, viewsOnModule,
+  writesOnModule, validateAccessPolicyChange,
 } from './accessPolicy.mjs'
 
 const fail = (status, error, message) =>

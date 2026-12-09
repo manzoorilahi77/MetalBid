@@ -87,6 +87,59 @@ export function isLentWriter(policy, auth, entity, day) {
     (LENT_WRITE_ENTITIES[m] ?? []).includes(entity) && writesOnModule(policy, auth, m, day).size > 0)
 }
 
+/* ---------------------------- removed actions ----------------------------- */
+
+/** Records that only the named actions ever write, for a staff caller. A
+ *  caller whose access no longer holds any of them may not write the record
+ *  at all — the server half of an admin taking an action away. Entities that
+ *  an unmapped action also writes (refunds raised from a dispute, EMD
+ *  forfeitures, wallets, lots, delivery orders) are deliberately absent: the
+ *  app still refuses those actions, but a coarse entity rule here would also
+ *  refuse the unmapped one. Keys per role where two desks write one record. */
+export const REMOVABLE_WRITES = {
+  invoices: ['finance.invoices:create', 'finance.invoices:edit', 'finance.invoices:void'],
+  bankStatementLines: ['finance.reconciliation:create', 'finance.reconciliation:edit', 'finance.reconciliation:approve', 'finance.commission:approve'],
+  withdrawalRequests: ['finance.withdrawals:approve', 'finance.withdrawals:void'],
+  depositClaims: ['finance.deposits:approve'],
+  bankAccounts: ['finance.bank:approve'],
+  commissionSettlements: ['finance.commission:approve', 'finance.commission:edit'],
+  demandDrafts: { finance_admin: ['finance.payments:create'], exec_manager: ['ops.settlement:edit'], sub_admin: ['ops.settlement:edit'] },
+  announcements: ['auction.announcements:create'],
+  resultConfirmations: ['auction.results:approve'],
+  cancellationRequests: ['auction.schedule:void'],
+  emdExemptionRequests: ['auction.emd:approve'],
+  staReferrals: ['auction.results:edit'],
+}
+
+/** Does this person still hold `key`? The server does not carry the role
+ *  defaults (they live in the frontend's catalogue), so with no saved role
+ *  record the role is taken to hold it — the check can only take away what
+ *  an admin has explicitly removed, never refuse what the role rule allows. */
+export function holdsKey(policy, auth, key, day = today()) {
+  if (auth.role === 'super_admin') return true
+  const roleRec = policy?.roles?.[auth.role]
+  let held = roleRec ? (roleRec.permissions ?? []).includes(key) : true
+  const rec = policy?.users?.[auth.userId]
+  if (rec && !(rec.until && rec.until < day)) {
+    for (const o of rec.overrides ?? []) {
+      if (o?.key !== key) continue
+      if (o.mode === 'grant') held = true
+      else if (o.mode === 'remove') held = false
+    }
+  }
+  return held
+}
+
+/** Null when this staff caller may write `entity`, else the refusal. */
+export function removedWriteRefusal(policy, auth, entity, day) {
+  if (auth.role === 'super_admin' || CUSTOMER_ROLES.includes(auth.role)) return null
+  const spec = REMOVABLE_WRITES[entity]
+  if (!spec) return null
+  const keys = Array.isArray(spec) ? spec : spec[auth.role]
+  if (!keys) return null
+  return keys.some((k) => holdsKey(policy, auth, k, day)) ? null : 'Your access no longer includes changing'
+}
+
 /* ------------------------------ capabilities ------------------------------ */
 
 /** Each role's capabilities and limits before anyone edits them — the same

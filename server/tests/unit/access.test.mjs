@@ -126,3 +126,40 @@ test('a Sub Admin saving a role whose default limit is already unlimited is not 
   }
   await validateAccessPolicyChange(EMPTY_POLICY, next, { role: 'sub_admin', userId: 's1' }, roleOf({}))
 })
+
+/* ------------------------ phase 6: removed actions ------------------------ */
+
+const { removedWriteRefusal, holdsKey } = await import('../../src/auth/accessPolicy.mjs')
+
+test('an untouched policy refuses no staff write', () => {
+  for (const role of ['finance_admin', 'exec_manager', 'auction_manager', 'sub_admin', 'ceo']) {
+    for (const entity of ['invoices', 'demandDrafts', 'announcements', 'lots', 'refundRequests']) {
+      assert.equal(removedWriteRefusal(EMPTY_POLICY, { userId: 'x', role }, entity, DAY), null, `${role} ${entity}`)
+    }
+  }
+})
+
+test('removing every action that writes a record refuses the write; keeping one allows it', () => {
+  const all = { version: 1, roles: {}, users: { f1: { reason, extended: {}, overrides: [
+    { key: 'finance.invoices:create', mode: 'remove' }, { key: 'finance.invoices:edit', mode: 'remove' }, { key: 'finance.invoices:void', mode: 'remove' },
+  ] } } }
+  const fin = { userId: 'f1', role: 'finance_admin' }
+  assert.match(removedWriteRefusal(all, fin, 'invoices', DAY), /no longer includes/)
+  assert.equal(removedWriteRefusal(all, fin, 'bankStatementLines', DAY), null)
+  const one = { ...all, users: { f1: { ...all.users.f1, overrides: all.users.f1.overrides.slice(1) } } }
+  assert.equal(removedWriteRefusal(one, fin, 'invoices', DAY), null)
+})
+
+test('a saved role record decides; a personal grant restores; customers and the Super Admin are never checked', () => {
+  const policy = { version: 1, roles: { auction_manager: { permissions: ['auction.results:view'], settings: {}, reason } }, users: { a1: { reason, extended: {}, overrides: [{ key: 'auction.results:approve', mode: 'grant' }] } } }
+  assert.match(removedWriteRefusal(policy, { userId: 'a2', role: 'auction_manager' }, 'resultConfirmations', DAY), /no longer/)
+  assert.equal(removedWriteRefusal(policy, { userId: 'a1', role: 'auction_manager' }, 'resultConfirmations', DAY), null)
+  assert.equal(removedWriteRefusal(policy, { userId: 'b', role: 'buyer' }, 'withdrawalRequests', DAY), null)
+  assert.equal(holdsKey(policy, { userId: 's', role: 'super_admin' }, 'auction.results:approve', DAY), true)
+})
+
+test('demand drafts check the key of the desk that issues them', () => {
+  const policy = { version: 1, roles: {}, users: { e1: { reason, extended: {}, overrides: [{ key: 'ops.settlement:edit', mode: 'remove' }] } } }
+  assert.match(removedWriteRefusal(policy, { userId: 'e1', role: 'exec_manager' }, 'demandDrafts', DAY), /no longer/)
+  assert.equal(removedWriteRefusal(policy, { userId: 'e1', role: 'finance_admin' }, 'demandDrafts', DAY), null)
+})
