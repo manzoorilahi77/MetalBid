@@ -38,7 +38,13 @@ export default function Pipeline() {
 
   const draftCatalogues = catalogues.filter((c) => c.status === 'draft')
 
-  const byCol = COLS.map((c) => ({ ...c, lots: lots.filter(c.match) }))
+  /* Approved lots whose catalogue is still a private draft are the ones waiting
+     on a publish — put them first so they never hide behind the card cap. */
+  const awaitingPublish = (l: Lot) => draftCatalogues.some((c) => c.id === l.catalogueId)
+  const byCol = COLS.map((c) => {
+    const matched = lots.filter(c.match)
+    return { ...c, lots: c.key === 'approved' ? [...matched].sort((a, b) => Number(awaitingPublish(b)) - Number(awaitingPublish(a))) : matched }
+  })
 
   const measured = (l: Lot) => reports.find((r) => r.id === l.inspectionReportId)?.measuredQty ?? null
 
@@ -76,8 +82,19 @@ export default function Pipeline() {
             </Link>
           </div>
         )
-      case 'approved':
-        return null
+      case 'approved': {
+        // Publishing lives on Auction schedule (buyer preview, schedule and the
+        // CEO value threshold all sit there), so the card hands off to it.
+        const cat = catalogues.find((c) => c.id === l.catalogueId)
+        if (!cat) return null
+        return (
+          <Link to="/auction/schedule" className="block">
+            {cat.status === 'draft'
+              ? <Button size="sm" variant="success" className="w-full">Publish <ArrowRight size={13} /></Button>
+              : <Button size="sm" variant="ghost" className="w-full">View schedule</Button>}
+          </Link>
+        )
+      }
       case 'live':
         return l.catalogueId ? (
           <Link to={`/catalogue/${l.catalogueId}`} className="block">
