@@ -554,7 +554,14 @@ function TenderOfferRow({ lot, myOffer, onSubmit }: {
       </div>
     )
   }
-  if (lot.status !== 'live') return null
+  if (lot.status !== 'live') {
+    return (
+      <div className="w-full mt-1 pt-2.5 border-t border-line/70 flex items-center justify-end gap-2 text-xs text-ink-muted">
+        <Lock size={13} className="text-ink-faint shrink-0" />
+        <span>EMD funded — the tender amount box opens when this tender goes live.</span>
+      </div>
+    )
+  }
 
   return (
     <div className="w-full mt-1 pt-2.5 border-t border-line/70 flex flex-wrap items-center justify-end gap-2">
