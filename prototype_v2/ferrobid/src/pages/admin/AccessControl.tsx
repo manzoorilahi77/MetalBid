@@ -154,12 +154,12 @@ function PermissionMatrix({ role, perms, base, category, onToggle, onLevel, read
   }
   return (
     <div className="card overflow-x-auto">
-      <table className="w-full text-sm min-w-[760px]">
+      <table className="w-full text-sm min-w-[940px]">
         <thead>
           <tr className="text-left text-[11px] uppercase tracking-wider text-ink-faint border-b border-line">
             <th className="px-4 py-2.5">Module › section</th>
             {ACCESS_ACTIONS.map((a) => (
-              <th key={a} className="px-2 py-2.5 text-center w-[74px]" title={ACTION_HINT[a]}>{ACTION_LABEL[a]}</th>
+              <th key={a} className="px-1.5 py-2.5 text-center w-[98px]" title={ACTION_HINT[a]}>{ACTION_LABEL[a]}</th>
             ))}
           </tr>
         </thead>
@@ -207,25 +207,29 @@ function PermissionMatrix({ role, perms, base, category, onToggle, onLevel, read
                       const fixed = !!m.fixedView && a === 'view'
                       if (c.locked) {
                         return (
-                          <td key={a} className="text-center" title={c.locked}>
-                            <span className="inline-grid place-items-center size-6 rounded-md bg-surface-2 text-ink-faint"><Lock size={12} /></span>
+                          <td key={a} className="px-1.5 py-2 text-center" title={c.locked}>
+                            <span className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-surface-2 text-ink-faint text-[12px] font-semibold">
+                              <Lock size={12} /> {ACTION_LABEL[a]}
+                            </span>
                           </td>
                         )
                       }
                       const diff = base && c.on !== c.base
                       const disabled = readOnly || fixed || c.ceilingBlocked
                       return (
-                        <td key={a} className="text-center">
+                        <td key={a} className="px-1.5 py-2 text-center">
                           <label title={fixed ? 'Every signed-in account keeps this'
                             : c.ceilingBlocked ? 'The Sub Admin role does not hold this, so a Sub Admin cannot give it'
                               : `${ACTION_LABEL[a]} — ${ACTION_HINT[a]}`}
-                            className={cx('relative inline-grid place-items-center size-7 rounded-md',
-                              diff && c.on && 'bg-ember-soft ring-1 ring-ember/60',
-                              diff && !c.on && 'bg-danger-soft ring-1 ring-danger/50',
-                              !disabled && 'cursor-pointer')}>
-                            <input type="checkbox" className="size-4 accent-[var(--color-ember)] disabled:opacity-40"
+                            className={cx('relative inline-flex items-center gap-1.5 h-8 pl-2 pr-2.5 rounded-lg border text-[12px] font-semibold transition-colors',
+                              diff && c.on ? 'border-ember bg-ember-soft text-ink ring-1 ring-ember/60'
+                                : diff ? 'border-danger/60 bg-danger-soft text-danger ring-1 ring-danger/50'
+                                  : (c.on || fixed) ? 'border-ember/50 bg-ember-soft/40 text-ink' : 'border-line bg-surface text-ink-muted',
+                              disabled ? 'opacity-55' : 'cursor-pointer hover:border-ink/30')}>
+                            <input type="checkbox" className="size-4 accent-[var(--color-ember)]"
                               checked={c.on || fixed} disabled={disabled}
                               onChange={(e) => onToggle(key, e.target.checked)} aria-label={describeKey(key)} />
+                            {ACTION_LABEL[a]}
                             {diff && (
                               <span className={cx('absolute -top-1 -right-1 size-3.5 rounded-full grid place-items-center text-white',
                                 c.on ? 'bg-ember' : 'bg-danger')}>
