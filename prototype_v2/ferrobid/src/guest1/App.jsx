@@ -14,7 +14,7 @@ import { useCmsPage } from '../api/useCmsPage';
 import Roles from './pages/Roles';
 import Pricing from './pages/Pricing';
 import AuctionCalendar from './pages/AuctionCalendar';
-import { Marketplace } from './pages/Marketplace';
+import { PublicMarketplace } from '../pages/buyer/Marketplace';
 import { CatalogueDetail } from './pages/CatalogueDetail';
 import { HowItWorks } from './pages/HowItWorks';
 import { AboutUs } from './pages/AboutUs';
@@ -869,7 +869,7 @@ const App = () => {
       <Suspense fallback={<div className="route-loader" aria-busy="true"><span className="route-loader-spinner" /></div>}>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/marketplace" element={<Marketplace />} />
+        <Route path="/marketplace" element={<PublicMarketplace />} />
         <Route path="/catalogue/:id" element={<CatalogueDetail />} />
         <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="/about-us" element={<AboutUs />} />

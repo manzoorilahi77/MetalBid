@@ -13,10 +13,11 @@ import { Button, Chip, Countdown, PhotoThumb, StatusChip, cx } from './ui'
 /** Marketplace catalogue card — Home rail + Browse grid. Pass `showBuyerActions`
  *  to add the Browse & Shortlist footer (watchlist star, PDF, view details) —
  *  opt-in so Home/Browse's guest- and role-neutral cards, which render this
- *  same component, are unaffected. Browse & Shortlist only ever shortlists
+ *  same component, are unaffected. `hideShortlist` drops the star for the public
+ *  site, where nobody has a shortlist to add to. Browse & Shortlist only ever shortlists
  *  whole catalogues — lot-level shortlisting happens later, inside the EMD
  *  flow (see pages/buyer/ShortlistCatalogue.tsx). */
-export function CatalogueCard({ cat, className, showBuyerActions }: { cat: Catalogue; className?: string; showBuyerActions?: boolean }) {
+export function CatalogueCard({ cat, className, showBuyerActions, hideShortlist }: { cat: Catalogue; className?: string; showBuyerActions?: boolean; hideShortlist?: boolean }) {
   const now = useNow()
   const me = useStore((s) => s.currentUser)
   const lots = useStore((s) => s.lots)
@@ -105,7 +106,7 @@ export function CatalogueCard({ cat, className, showBuyerActions }: { cat: Catal
           {/* A guest sees the star on every card, whatever the auction's state:
               it is the action they came to try, and pressing it is how they find
               out what a subscription is for. */}
-          {guest.isGuest ? (
+          {hideShortlist ? null : guest.isGuest ? (
             <button
               onClick={() => guest.block('shortlist')}
               aria-label="Shortlist this catalogue"

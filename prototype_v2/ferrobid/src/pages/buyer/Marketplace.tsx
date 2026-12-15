@@ -5,7 +5,7 @@ import { Search, SearchX, Star, X } from 'lucide-react'
 import { Page } from '../../layout/Chrome'
 import { Button, EmptyState, Field, Input, PageHeader, Select, cx } from '../../components/ui'
 import { CatalogueCard } from '../../components/domain'
-import { useGuestGate } from '../../components/GuestGate'
+import { GuestGateProvider, useGuestGate } from '../../components/GuestGate'
 import { useStore, catalogueUiStatus, isCatalogueShortlisted } from '../../store/store'
 import { useNow } from '../../lib/useTick'
 import type { Catalogue } from '../../types'
@@ -32,7 +32,10 @@ const emdFrom = (cat: Catalogue, lots: { catalogueId: string; preBidEmd: number 
   return catLots.length ? Math.min(...catLots.map((l) => l.preBidEmd)) : Infinity
 }
 
-export default function BuyerMarketplace() {
+/** The buyer's marketplace body. `publicSite` is the public homepage's copy of the
+ *  same page: same tabs, filters and cards, but no shortlist (a visitor has none)
+ *  and no sign-in state — it is not the guest preview and never changes the role. */
+function MarketplaceBrowser({ publicSite = false }: { publicSite?: boolean }) {
   const now = useNow()
   const me = useStore((s) => s.currentUser)
   const catalogues = useStore((s) => s.catalogues)
@@ -133,7 +136,7 @@ export default function BuyerMarketplace() {
           guest "& Shortlist" on a page where shortlisting is locked reads as a
           broken screen rather than a paywall. */}
       <PageHeader
-        title={guest.isGuest ? 'Browse the marketplace' : 'Browse & Shortlist'}
+        title={guest.isGuest || publicSite ? 'Browse the marketplace' : 'Browse & Shortlist'}
         sub="Every catalogue is physically inspected and verified by our field team. Sold as-is-where-is — quantities are indicative, final on weighment."
       />
 
@@ -156,7 +159,7 @@ export default function BuyerMarketplace() {
         </div>
         {/* A guest has no shortlist to filter down to, so this filter is the
             prompt rather than a facet — same as the star on each card. */}
-        <button aria-pressed={scope === 'shortlisted'}
+        {!publicSite && <button aria-pressed={scope === 'shortlisted'}
           onClick={() => { if (guest.block('shortlist')) return; setScope(scope === 'shortlisted' ? 'all' : 'shortlisted') }}
           className={cx('mt-3 h-9 px-3.5 rounded-full border text-sm font-semibold whitespace-nowrap inline-flex items-center gap-2 transition-colors',
             scope === 'shortlisted' ? 'bg-ember-soft border-ember/30 text-ember-strong' : 'bg-surface border-line-strong text-ink-muted hover:text-ink hover:border-ink/30')}>
@@ -165,7 +168,7 @@ export default function BuyerMarketplace() {
           <span className={cx('num text-xs px-1.5 py-0.5 rounded-md', scope === 'shortlisted' ? 'bg-white/50' : 'bg-surface-2 text-ink-faint')}>
             {shortlistedCount}
           </span>
-        </button>
+        </button>}
       </div>
 
       <div className="card p-4 mb-6">
@@ -222,10 +225,23 @@ export default function BuyerMarketplace() {
             )}
           </div>
           <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
-            {results.map((c) => <CatalogueCard key={c.id} cat={c} showBuyerActions />)}
+            {results.map((c) => <CatalogueCard key={c.id} cat={c} showBuyerActions hideShortlist={publicSite} />)}
           </div>
         </>
       )}
     </Page>
+  )
+}
+
+export default function BuyerMarketplace() {
+  return <MarketplaceBrowser />
+}
+
+/** `#/home/marketplace` — the public site's marketplace, in the buyer page's design. */
+export function PublicMarketplace() {
+  return (
+    <GuestGateProvider>
+      <MarketplaceBrowser publicSite />
+    </GuestGateProvider>
   )
 }
