@@ -335,155 +335,107 @@ function TopNav() {
 }
 
 /* --------------------------------- Footer ---------------------------------- */
-/** Copyright/GSTIN strip shared by every footer variant below. */
-function FooterBottom() {
-  const year = new Date().getFullYear()
+/** The public homepage's (guest1, #/home) footer. guest1 ships its own isolated
+ *  CSS that is disabled outside guest1 (see Guest1Gate), so its markup cannot be
+ *  reused verbatim here; this restates its measurements — column widths, 12px
+ *  headings, 11px links, the legal row under the tagline, the black store
+ *  badges — in Chrome's Tailwind tokens so the two footers read as one.
+ *  Guest1-only destinations (calendar, pricing, about-us, …) link out via native
+ *  <a href="#/home/…"> rather than <Link>, since those routes live in guest1's
+ *  own HashRouter, not this app's. */
+const FOOTER_HEADING = 'text-xs font-semibold text-ink mb-4'
+const FOOTER_LIST = 'flex flex-col gap-2.5'
+const FOOTER_LINK = 'inline-block text-[11px] text-ink-muted hover:text-ink transition-colors'
+
+function FooterColumn({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
-    <div className="border-t border-line">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-faint">
-        <span>© {year} ferroBid Technologies Pvt Ltd<a href={`${import.meta.env.BASE_URL}ppt/index.html#/deck/1`} target="_blank" rel="noopener noreferrer" aria-label="Presentation" title="Presentation" className="inline-block px-[9px] py-2 -mx-[9px] -my-2 text-[1.5em] font-extrabold leading-[0.5] text-inherit no-underline cursor-pointer">.</a> Prototype — all data is simulated.</span>
-        <span>GSTIN 27AAICF9021P1ZX · CIN U74999MH2024PTC431180</span>
-      </div>
+    <div>
+      <h4 className={FOOTER_HEADING}>{title}</h4>
+      <ul className={FOOTER_LIST}>
+        {links.map((l) => (
+          <li key={l.href}><a href={l.href} className={FOOTER_LINK}>{l.label}</a></li>
+        ))}
+      </ul>
     </div>
   )
 }
 
-function DefaultFooter() {
-  const col = 'space-y-2 text-sm text-ink-muted'
-  const h = 'text-xs font-bold uppercase tracking-wider text-ink-faint mb-3'
-  return (
-    <footer className="border-t border-line mt-16 bg-surface">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-2 md:grid-cols-4 gap-8">
-        <div className="col-span-2 md:col-span-1">
-          <Logo />
-          <p className="text-sm text-ink-muted mt-3 max-w-xs">
-            India's B2B marketplace for industrial metal auctions. Physically inspected, catalogued and sold as-is-where-is.
-          </p>
-        </div>
-        <div>
-          <div className={h}>Marketplace</div>
-          <div className={col}>
-            <Link to="/browse" className="block hover:text-ink">Live auctions</Link>
-            <Link to="/browse?tab=upcoming" className="block hover:text-ink">Upcoming</Link>
-            <Link to="/noticeboard" className="block hover:text-ink">Noticeboard</Link>
-            <Link to="/buyer/kyc" className="block hover:text-ink">Become a seller</Link>
-          </div>
-        </div>
-        <div>
-          <div className={h}>Categories</div>
-          <div className={col}>
-            {['scrap', 'flat-products', 'long-products', 'ferro-alloys'].map((c) => (
-              <Link key={c} to={`/browse?category=${c}`} className="block hover:text-ink capitalize">{c.replace('-', ' ')}</Link>
-            ))}
-          </div>
-        </div>
-        <div>
-          <div className={h}>Support</div>
-          <div className={col}>
-            <Link to="/help" className="block hover:text-ink">Help & FAQ</Link>
-            <Link to="/disputes" className="block hover:text-ink">Raise a dispute</Link>
-            <Link to="/legal" className="block hover:text-ink">Terms & privacy</Link>
-            <a href="tel:+911800419000" className="block hover:text-ink num">1800-419-000 (toll free)</a>
-          </div>
-        </div>
-      </div>
-      <FooterBottom />
-    </footer>
-  )
-}
+const STORE_BADGE = 'flex-none flex items-center bg-black border border-[#333] rounded-md px-2 py-1 cursor-pointer hover:border-white/40 transition-colors'
 
-/** The public homepage's (guest1, #/home) footer, ported to Chrome's Tailwind
- *  tokens — guest1 ships its own isolated CSS that's disabled outside guest1
- *  (see Guest1Gate), so its markup can't be reused verbatim here. Guest1-only
- *  destinations (calendar, pricing, about-us, …) link out via native <a
- *  href="#/home/…"> rather than <Link>, since those routes live in guest1's
- *  own HashRouter, not this app's. */
 function HomeFooter() {
-  const col = 'space-y-2 text-sm text-ink-muted'
-  const h = 'text-xs font-bold uppercase tracking-wider text-ink-faint mb-3'
   const [appModalOpen, setAppModalOpen] = useState(false)
+  const year = new Date().getFullYear()
+  const base = import.meta.env.BASE_URL
   return (
-    <footer className="border-t border-line mt-16 bg-surface">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8">
-        <div className="col-span-2 sm:col-span-3 lg:col-span-1">
-          <Logo />
-          <p className="text-sm text-ink-muted mt-3 max-w-xs">India's Trusted Digital Metal Auction Platform</p>
-          <div className="flex items-center gap-3 mt-3 text-xs text-ink-faint">
-            <a href="#/home/privacy" className="hover:text-ink">Privacy Policy</a>
-            <a href="#/home/terms" className="hover:text-ink">Terms and Conditions</a>
+    <footer className="border-t border-line mt-16 bg-surface pt-8 pb-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-[1.9fr_repeat(4,minmax(0,1fr))_1.4fr] items-start gap-x-6 gap-y-8 mb-8">
+          <div className="col-span-2 sm:col-span-3 lg:col-span-1">
+            <Logo />
+            <p className="text-[11px] font-semibold text-ink-muted mt-2">India's Trusted Digital Metal Auction Platform</p>
+            <div className="flex flex-wrap gap-4 mt-3 text-[11px]">
+              <a href="#/home/privacy" className="text-ink-muted hover:text-ink transition-colors">Privacy Policy</a>
+              <a href="#/home/terms" className="text-ink-muted hover:text-ink transition-colors">Terms and Conditions</a>
+            </div>
+          </div>
+          <FooterColumn title="Marketplace" links={[
+            { href: '#/home/marketplace', label: 'Browse All Auctions' },
+            { href: '#/home/calendar', label: 'Auction Calendar' },
+            { href: '#/home/pricing', label: 'Pricing & Plans' },
+          ]} />
+          <FooterColumn title="Company" links={[
+            { href: '#/home/about-us', label: 'About Us' },
+            { href: '#/home/how-it-works', label: 'How it works' },
+            { href: '#/home/contact', label: 'Contact Us' },
+          ]} />
+          <FooterColumn title="Resources" links={[
+            { href: '#/home/blog', label: 'Blog' },
+            { href: '#/home/knowledge-center', label: 'Knowledge Center' },
+            { href: '#/home/market-reports', label: 'Market Reports' },
+          ]} />
+          <FooterColumn title="Support" links={[
+            { href: '#/home/help-center', label: 'Help Center' },
+            { href: '#/home/faqs', label: 'Help & FAQs' },
+            { href: '#/home/grievance', label: 'Grievance Redressal' },
+          ]} />
+          <div>
+            <h4 className={FOOTER_HEADING}>Download App</h4>
+            <div className="flex flex-wrap gap-2">
+              {/* Vite doesn't rewrite string-literal src paths, so public/ assets
+                  need BASE_URL or they 404 when served from a sub-path (GitHub Pages). */}
+              <button type="button" onClick={() => setAppModalOpen(true)} aria-label="Get it on Google Play" className={STORE_BADGE}>
+                <img src={`${base}badges/google-play.svg`} alt="" className="h-6 w-auto" />
+              </button>
+              <button type="button" onClick={() => setAppModalOpen(true)} aria-label="Download on the App Store" className={STORE_BADGE}>
+                <img src={`${base}badges/app-store.svg`} alt="" className="h-6 w-auto" />
+              </button>
+            </div>
+            <div className="flex items-center gap-4 mt-3 text-ink-muted">
+              <a href="mailto:contact@ferrobid.in" aria-label="Email" className="hover:text-ember transition-colors"><Mail size={16} /></a>
+              <a href="https://www.linkedin.com/company/ferrobid" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="hover:text-ember transition-colors">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                  <rect x="2" y="9" width="4" height="12" />
+                  <circle cx="4" cy="4" r="2" />
+                </svg>
+              </a>
+            </div>
           </div>
         </div>
-        <div>
-          <div className={h}>Marketplace</div>
-          <div className={col}>
-            <a href="#/home/marketplace" className="block hover:text-ink">Browse All Auctions</a>
-            <a href="#/home/calendar" className="block hover:text-ink">Auction Calendar</a>
-            <a href="#/home/pricing" className="block hover:text-ink">Pricing & Plans</a>
-          </div>
-        </div>
-        <div>
-          <div className={h}>Company</div>
-          <div className={col}>
-            <a href="#/home/about-us" className="block hover:text-ink">About Us</a>
-            <a href="#/home/how-it-works" className="block hover:text-ink">How it works</a>
-            <a href="#/home/contact" className="block hover:text-ink">Contact Us</a>
-          </div>
-        </div>
-        <div>
-          <div className={h}>Resources</div>
-          <div className={col}>
-            <a href="#/home/blog" className="block hover:text-ink">Blog</a>
-            <a href="#/home/knowledge-center" className="block hover:text-ink">Knowledge Center</a>
-            <a href="#/home/market-reports" className="block hover:text-ink">Market Reports</a>
-          </div>
-        </div>
-        <div>
-          <div className={h}>Support</div>
-          <div className={col}>
-            <a href="#/home/help-center" className="block hover:text-ink">Help Center</a>
-            <a href="#/home/faqs" className="block hover:text-ink">Help & FAQs</a>
-            <a href="#/home/grievance" className="block hover:text-ink">Grievance Redressal</a>
-          </div>
-        </div>
-        <div>
-          <div className={h}>Download App</div>
-          <div className="flex flex-wrap gap-2">
-            {/* Vite doesn't rewrite string-literal src paths, so public/ assets
-                need BASE_URL or they 404 when served from a sub-path (GitHub Pages). */}
-            <button type="button" onClick={() => setAppModalOpen(true)} aria-label="Get it on Google Play" className="p-0 border-0 bg-transparent leading-none cursor-pointer rounded-lg transition-opacity hover:opacity-80">
-              <img src={`${import.meta.env.BASE_URL}badges/google-play.svg`} alt="" className="h-6 w-auto" />
-            </button>
-            <button type="button" onClick={() => setAppModalOpen(true)} aria-label="Download on the App Store" className="p-0 border-0 bg-transparent leading-none cursor-pointer rounded-lg transition-opacity hover:opacity-80">
-              <img src={`${import.meta.env.BASE_URL}badges/app-store.svg`} alt="" className="h-6 w-auto" />
-            </button>
-          </div>
-          <div className="flex items-center gap-3 mt-4 text-ink-faint">
-            <a href="mailto:contact@ferrobid.in" aria-label="Email" className="hover:text-ink"><Mail size={16} /></a>
-            <a href="https://www.linkedin.com/company/ferrobid" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="hover:text-ink">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                <rect x="2" y="9" width="4" height="12" />
-                <circle cx="4" cy="4" r="2" />
-              </svg>
-            </a>
-          </div>
+        <div className="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-muted">
+          <span>© {year} ferroBid Technologies Pvt Ltd<a href={`${base}ppt/index.html#/deck/1`} target="_blank" rel="noopener noreferrer" aria-label="Presentation" title="Presentation" className="inline-block px-[9px] py-2 -mx-[9px] -my-2 text-[1.5em] font-extrabold leading-[0.5] text-inherit no-underline cursor-pointer">.</a></span>
+          <span>GSTIN 27AAICF9021P1ZX · CIN U74999MH2024PTC431180</span>
         </div>
       </div>
-      <FooterBottom />
       <AppComingSoonModal open={appModalOpen} onClose={() => setAppModalOpen(false)} />
     </footer>
   )
 }
 
-/** Roles whose entire section (dashboard + sub-pages) shows the home page's
- *  footer instead of the default one — per product decision, not every
- *  Chrome-wrapped page (login, catalogue, browse, g2, …) gets it. */
-const HOME_FOOTER_PATH_PREFIXES = ['/buyer', '/buyermarketplace', '/seller', '/exec', '/auction', '/finance', '/field', '/sub', '/admin', '/ceo']
-
+/** Every page inside the app shows the public homepage's footer, so the footer
+ *  never changes as a user moves between the homepage and their own pages. */
 function Footer() {
-  const { pathname } = useLocation()
-  const showHomeFooter = HOME_FOOTER_PATH_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))
-  return showHomeFooter ? <HomeFooter /> : <DefaultFooter />
+  return <HomeFooter />
 }
 
 /* ------------------------- contextual sub-nav ------------------------------ */
