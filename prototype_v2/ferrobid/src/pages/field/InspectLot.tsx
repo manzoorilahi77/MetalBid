@@ -100,8 +100,8 @@ export default function InspectLot() {
         <ChevronLeft size={16} /> Queue
       </Link>
 
-      {/* sticky lot summary */}
-      <div className="card p-4 sticky top-[7.5rem] z-20 bg-surface">
+      {/* Sticky lot summary. Field Executives have no sub-nav strip, so it sticks directly under the 65px header; a larger offset left a gap the photo grid showed through. */}
+      <div className="card p-4 sticky top-[65px] z-20 bg-surface">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="num font-bold">{lot.lotNo}</span>
           <Chip tone="steel">{lot.metal}</Chip>
