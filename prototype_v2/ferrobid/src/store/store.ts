@@ -26,6 +26,7 @@ import {
   DEFAULT_FINANCE_CONFIG, DEFAULT_WITHDRAWAL_WINDOW, ROLE_HOME, ROLE_KEY, ROLE_LABEL, ROLE_ORDER, hash,
   readStoredClockOffset,
 } from './constants'
+import { buildDemoStoreExtras } from './demoStoreExtras'
 import { createEngineSlice } from './slices/engineSlice'
 import { createSessionSlice } from './slices/sessionSlice'
 import { createBuyerSlice } from './slices/buyerSlice'
@@ -71,6 +72,7 @@ export type { AnonymousRole } from './constants'
 export type { Toast } from './types'
 
 const seed = loadSeed()
+const demoExtras = buildDemoStoreExtras(seed)
 
 /* ------------------------------ demo escalations ---------------------------
    The EMD-eligibility queue and the surveillance queue are both fed by actions
@@ -865,10 +867,10 @@ export const useStore = create<State>((set, get) => {
 
     withdrawalWindow: DEFAULT_WITHDRAWAL_WINDOW,
     emdExemptionRequests: seedEmdExemptions(),
-    cancellationRequests: [],
+    cancellationRequests: demoExtras.cancellationRequests,
     bidVoidRequests: seedBidFlags(),
-    resultConfirmations: [],
-    staReferrals: [],
+    resultConfirmations: demoExtras.resultConfirmations,
+    staReferrals: demoExtras.staReferrals,
 
     /* Sub Admin — the supervisory layer. Reviews and claims start empty; the
        shift starts on a note from the shift before it, because an ops console
@@ -878,7 +880,7 @@ export const useStore = create<State>((set, get) => {
        they do not derive from the seed arrays, so without the gate a browser
        with no server behind it would still show them — and they live in the
        database now, so the server brings them back when it is reachable. */
-    actionReviews: [],
+    actionReviews: demoExtras.actionReviews,
     workClaims: {},
     handoverNotes: SEEDED_LOCALLY ? seedHandoverNotes() : [],
     termsAccepted: {},
@@ -903,12 +905,12 @@ export const useStore = create<State>((set, get) => {
     roleRegistry: seedRoleRegistry(),
     pageRegistry: seededPages,
     structuralChanges: SEEDED_LOCALLY ? seedStructuralChanges(seededPages) : [],
-    passwordResets: [],
+    passwordResets: demoExtras.passwordResets,
     contentDrafts: SEEDED_LOCALLY ? seedContentDrafts() : [],
     masterCategories: CATEGORY_META.map((c) => ({ ...c, builtIn: true, active: true })),
     masterUoms: SEED_UOMS,
     masterYards: seedMasterYards(),
-    testimonials: [],
+    testimonials: demoExtras.testimonials,
 
     toasts: [],
     lastWonLotId: null,

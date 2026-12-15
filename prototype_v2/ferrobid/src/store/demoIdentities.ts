@@ -13,7 +13,7 @@
    only when the browser bundle is built with VITE_LOCAL_SEED=1.
 --------------------------------------------------------------------------- */
 import type { SeedData } from './seed'
-import type { AuditEvent, BankAccount, DepositClaim, Dispute, WithdrawalRequest } from '../types'
+import type { AuditEvent, Bid, BankAccount, DemandDraft, DepositClaim, Dispute, User, WithdrawalRequest } from '../types'
 
 /** Worked-history account -> the demo account that takes it over. */
 export const DEMO_HISTORY_HANDOVER: Record<string, string> = {
@@ -78,8 +78,42 @@ const demoWithdrawals = (): WithdrawalRequest[] => [
   { id: 'wd-demo-4', userId: SELLER, amount: 480000, bankAccountId: 'ba-demo-3', ref: 'WD2611200004', status: 'processed', requestedAt: ago(17), decidedAt: ago(15), reviewedBy: 'u-fin-1', reviewedAt: ago(16), processedBy: FIN },
   { id: 'wd-demo-5', userId: SELLER, amount: 125000, bankAccountId: 'ba-demo-3', ref: 'WD2612050005', status: 'requested', requestedAt: ago(2) },
   { id: 'wd-demo-6', userId: 'u-buyer-2', amount: 400000, bankAccountId: 'ba-demo-4', ref: 'WD2612010006', status: 'under_review', requestedAt: ago(6), reviewedBy: 'u-fin-1', reviewedAt: ago(5) },
+  { id: 'wd-demo-8', userId: 'u-buyer-5', amount: 60000, bankAccountId: 'ba-demo-4', ref: 'WD2612080008', status: 'cancelled', reason: 'Cancelled by the customer before review.', requestedAt: ago(4), decidedAt: ago(4) },
   { id: 'wd-demo-7', userId: 'u-buyer-4', amount: 900000, bankAccountId: 'ba-demo-4', ref: 'WD2611250007', status: 'failed', reason: 'Beneficiary account name did not match the bank record.', requestedAt: ago(12), decidedAt: ago(11) },
 ]
+
+/* One Demand Draft per delivery order sitting at `dd_issued` — the stage is in
+   the JSON but the DD record itself is not, so the Settlement and Handover
+   screens would show a stage with nothing behind it. */
+const DD_BANKS = ['HDFC Bank', 'State Bank of India', 'ICICI Bank', 'Axis Bank']
+const demoDemandDrafts = (seed: SeedData): DemandDraft[] =>
+  seed.deliveryOrders
+    .filter((d) => d.stage === 'dd_issued')
+    .map((d, i) => ({
+      id: `dd-demo-${i + 1}`, doId: d.id, ddNumber: `DD-${3391820 + i * 37}`,
+      issuingBank: DD_BANKS[i % DD_BANKS.length], amount: d.paidAmount, issuedAt: d.createdAt, issuedBy: 'u-exec-1',
+    }))
+
+/* KYC states the mock users never reach: a seller waiting on verification, one
+   that was turned down, and a rejected buyer — so the Sub Admin's seller
+   verification queue and the seller / buyer gate screens have every state. */
+const demoUsers = (): User[] => [
+  { id: 'u-seller-demo-pending', name: 'Deepak Malhotra', firm: 'Malhotra Metal Traders', phone: '+91 98110 44021', email: 'deepak@malhotrametals.in', role: 'seller', kycStatus: 'pending', sellerVerified: false, standing: 'good', city: 'Ludhiana', gstin: '03AAKFM4412D1Z8', avatarHue: 30, joinedAt: ago(4), bidderId: null, sellerId: 'SDEMOP' },
+  { id: 'u-seller-demo-rejected', name: 'Farid Qureshi', firm: 'Qureshi Scrap House', phone: '+91 98765 77310', email: 'farid@qureshiscrap.in', role: 'seller', kycStatus: 'rejected', sellerVerified: false, standing: 'good', city: 'Kanpur', gstin: '09AAHFQ9021K1Z2', avatarHue: 340, joinedAt: ago(12), bidderId: null, sellerId: 'SDEMOR' },
+  { id: 'u-buyer-demo-rejected', name: 'Rohit Chawla', firm: 'Chawla Recyclers', phone: '+91 99880 21456', email: 'rohit@chawlarecyclers.in', role: 'buyer', kycStatus: 'rejected', sellerVerified: false, standing: 'good', city: 'Faridabad', gstin: '06AAJFC3345M1Z6', avatarHue: 120, joinedAt: ago(15), bidderId: 'BDEMOR', sellerId: null },
+] as User[]
+
+/* A voided bid on a closed lot, below the winning rate, so the bid monitors show
+   the "void" state beside the valid ones without changing any result. */
+const demoVoidBid = (seed: SeedData): Bid[] => {
+  const lot = seed.lots.find((l) => l.status === 'sold' && l.resultH1Rate)
+  const bidder = seed.users.find((u) => u.role === 'buyer' && u.id !== lot?.leadingBidderId)
+  if (!lot || !bidder) return []
+  return [{
+    id: 'bid-demo-void-1', lotId: lot.id, catalogueId: lot.catalogueId, bidderId: bidder.id,
+    rate: Math.max(1, Math.round(((lot.resultH1Rate ?? lot.currentRate ?? 1)) * 0.97)), at: lot.endsAt, type: 'manual', status: 'void',
+  }]
+}
 
 const demoDisputes = (): Dispute[] => [
   {
@@ -136,6 +170,9 @@ function applyDemoExtras(seed: SeedData): SeedData {
   const owned = <T extends { userId: string }>(rows: T[]): T[] => rows.filter((r) => ids.has(r.userId))
   return {
     ...seed,
+    users: [...seed.users, ...demoUsers()],
+    bids: [...seed.bids, ...demoVoidBid(seed)],
+    demandDrafts: [...seed.demandDrafts, ...demoDemandDrafts(seed)],
     bankAccounts: [...seed.bankAccounts, ...owned(demoBankAccounts())],
     depositClaims: [...seed.depositClaims, ...owned(demoDepositClaims())],
     withdrawalRequests: [...seed.withdrawalRequests, ...owned(demoWithdrawals())],
