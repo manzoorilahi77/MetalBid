@@ -30,6 +30,7 @@ import { useStore } from '../store/store'
  *  `/catalogue`. */
 const GUEST_ALLOWED_PREFIXES = [
   '/buyermarketplace', // the tour itself
+  '/home/marketplace', // the same tour, on the public site's own URL
   '/catalogue', // a catalogue's lots, terms, inspection window, documents
   '/noticeboard', // public announcements
   '/help', // how the platform works

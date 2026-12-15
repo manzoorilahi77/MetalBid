@@ -1,3 +1,4 @@
+import { useEffect, type ReactNode } from 'react'
 import { HashRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import Chrome, { Page, SubNav } from './layout/Chrome'
 import ScrollToTop from './layout/ScrollToTop'
@@ -320,7 +321,7 @@ function FinanceConfigLayout() {
  *  every tab on it would be a dead end for somebody with no account. They get
  *  their own strip instead (see NAV_BY_ROLE.guest_buyer) — the same tabs, with
  *  the ones that need an account locked behind the subscription prompt. */
-function BuyerLayout() {
+function BuyerLayout({ children }: { children?: ReactNode } = {}) {
   const role = useStore((s) => s.role)
   /* Loads the signed-in buyer's wallet, shortlists, bids and orders from the API
      into the store. Mounted on the layout so every buyer route is covered by one
@@ -330,8 +331,29 @@ function BuyerLayout() {
     <>
       <SubNav items={useSubNavItems(role === 'guest_buyer' ? 'guest_buyer' : 'buyer')} />
       {error && <OfflineNotice message={error} />}
-      <Outlet />
+      {children ?? <Outlet />}
     </>
+  )
+}
+
+/** `#/home/marketplace` — the public site's marketplace URL, showing the same
+ *  page as `#/buyermarketplace`. A visitor (no account) is put on the read-only
+ *  guest tour first, exactly as "Browse as Guest" does; a signed-in buyer sees
+ *  the page as themselves. Anyone else is sent to the route that already knows
+ *  what to do with their role. */
+function PublicMarketplace() {
+  const role = useStore((s) => s.role)
+  const switchRole = useStore((s) => s.switchRole)
+  const isVisitor = role === 'guest' || role === 'guest1'
+  useEffect(() => {
+    if (isVisitor) switchRole('guest_buyer')
+  }, [isVisitor, switchRole])
+  if (isVisitor) return null
+  if (role !== 'buyer' && role !== 'guest_buyer') return <Navigate to="/buyermarketplace" replace />
+  return (
+    <BuyerLayout>
+      <BuyerMarketplace />
+    </BuyerLayout>
   )
 }
 
@@ -409,6 +431,7 @@ export default function App() {
           <Route index element={<Navigate to="/browse" replace />} />
           <Route path="/login" element={<Navigate to="/home/auth" replace />} />
           <Route path="/bidding/:catalogueId" element={<BiddingRoom />} />
+          <Route path="/home/marketplace" element={<PublicMarketplace />} />
           <Route path="/help" element={<Help />} />
           <Route path="/legal" element={<Legal />} />
 
