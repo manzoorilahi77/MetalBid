@@ -15,8 +15,9 @@ import {
   StatusChip, Tabs, Toggle, cx,
 } from '../components/ui'
 import { useGuestGate } from '../components/GuestGate'
+import { ShortlistConfirmModal } from '../components/ShortlistConfirm'
 import { useCmsPage } from '../api/useCmsPage'
-import { ROLE_HOME, catalogueUiStatus, isCatalogueEmdLocked, selectionSummary, useStore } from '../store/store'
+import { ROLE_HOME, catalogueUiStatus, selectionSummary, useStore } from '../store/store'
 import { emdDeadlineMs, emdOpensAtMs, emdWindowClosed, emdWindowNotOpen } from '../lib/emd'
 import { fmtDate, fmtDateTime, inr, inrCompact, num, relTime } from '../lib/format'
 import { useNow } from '../lib/useTick'
@@ -52,7 +53,7 @@ export default function AuctionDetail() {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
   const [termsOpen, setTermsOpen] = useState(false)
   const [slotBooked, setSlotBooked] = useState(false)
-  const [unshortlistConfirm, setUnshortlistConfirm] = useState(false)
+  const [shortlistConfirm, setShortlistConfirm] = useState(false)
 
   // Buyers browse their own faceted grid at /buyermarketplace, not the
   // guest-facing /browse — sending a signed-in buyer there was landing them
@@ -84,19 +85,20 @@ export default function AuctionDetail() {
   const terms = termsSets.find((t) => t.id === cat.termsSetId)
   const accepted = !!termsAccepted[cat.id]
   const isBuyer = role === 'buyer'
-  // Watchlist-only, not the isCatalogueShortlisted union with starred lots — this
-  // button must be able to turn itself back off on click without also clearing lots.
+  // Watchlist-only, not the isCatalogueShortlisted union with starred lots.
   const watchlisted = !!me && watchlist.some((w) => w.buyerId === me.id && w.catalogueId === cat.id)
-  // EMD already funded, or the funding deadline passed without full funding —
-  // both lock the shortlist star read-only (same rule the store's
-  // toggleWatchlist enforces), so a missed catalogue can't be quietly
-  // unshortlisted away.
-  const fundedLocked = watchlisted && isCatalogueEmdLocked({ selections, lots }, me?.id, cat.id)
-  const deadlinePassed = emdWindowClosed(cat, now)
-  const emdLocked = watchlisted && (fundedLocked || deadlinePassed)
-  // EMD hasn't opened yet — same freeze as the deadline case, mirrored from
-  // the store's toggleWatchlist guard.
+  // Shortlisting is one-way and only open while the catalogue is upcoming: once
+  // shortlisted it stays locked, and a live or closed catalogue cannot be
+  // shortlisted at all. (The store enforces the same rules.)
   const notOpen = emdWindowNotOpen(cat, now)
+  const shortlistable = ui === 'upcoming' && !watchlisted && !notOpen
+  const shortlistLockedReason = watchlisted
+    ? 'Shortlisted — this cannot be undone'
+    : ui !== 'upcoming'
+      ? 'Shortlisting is only open for upcoming catalogues'
+      : notOpen
+        ? `EMD funding opens ${relTime(new Date(emdOpensAtMs(cat)).toISOString(), now)}`
+        : undefined
   const catAnnouncements = announcements.filter((a) => a.catalogueId === cat.id)
   const mySlot = inspectionSlots.find((s) => s.catalogueId === cat.id && s.userId === me?.id)
 
@@ -144,22 +146,16 @@ export default function AuctionDetail() {
                   </Button>
                 )}
                 {isBuyer && (
-                  <span title={notOpen
-                    ? `EMD funding opens ${relTime(new Date(emdOpensAtMs(cat)).toISOString(), now)}`
-                    : fundedLocked
-                      ? 'EMD already paid on a lot — this catalogue stays shortlisted until it closes'
-                      : deadlinePassed
-                        ? 'EMD deadline passed — this catalogue is read only'
-                        : undefined}>
+                  <span title={shortlistLockedReason}>
                     <Button
                       variant={watchlisted ? 'success' : 'secondary'}
                       size="md"
-                      disabled={emdLocked || notOpen}
-                      onClick={() => watchlisted ? setUnshortlistConfirm(true) : toggleWatchlist(cat.id)}
+                      disabled={!shortlistable}
+                      onClick={() => setShortlistConfirm(true)}
                       aria-pressed={watchlisted}
-                      aria-label={watchlisted ? 'Remove from shortlist' : 'Add to shortlist'}
+                      aria-label={watchlisted ? 'Shortlisted' : 'Add to shortlist'}
                     >
-                      {emdLocked || notOpen ? <Lock size={14} /> : <Star size={14} fill={watchlisted ? 'currentColor' : 'none'} />}
+                      {shortlistable ? <Star size={14} /> : <Lock size={14} />}
                       {watchlisted ? 'Shortlisted' : 'Add to shortlist'}
                     </Button>
                   </span>
@@ -468,21 +464,12 @@ export default function AuctionDetail() {
         pushToast({ kind: 'success', title: 'Terms accepted', body: `${terms?.name} ${terms?.version} — you can now bid on ${cat.code}.` })
       }} />
 
-      <Modal open={unshortlistConfirm} onClose={() => setUnshortlistConfirm(false)} title="Remove from shortlist?">
-        <p className="text-sm text-ink-muted">
-          {cat.code} will no longer show as shortlisted. Any lots you've starred in this catalogue stay shortlisted separately.
-        </p>
-        <div className="flex justify-end gap-2 mt-5">
-          <Button variant="ghost" onClick={() => setUnshortlistConfirm(false)}>Cancel</Button>
-          <Button variant="danger" onClick={() => {
-            toggleWatchlist(cat.id)
-            setUnshortlistConfirm(false)
-            pushToast({ kind: 'info', title: 'Removed from shortlist', body: cat.code })
-          }}>
-            Remove
-          </Button>
-        </div>
-      </Modal>
+      <ShortlistConfirmModal open={shortlistConfirm} code={cat.code} onClose={() => setShortlistConfirm(false)}
+        onConfirm={() => {
+          toggleWatchlist(cat.id)
+          setShortlistConfirm(false)
+          pushToast({ kind: 'success', title: 'Catalogue shortlisted', body: cat.code })
+        }} />
     </>
   )
 }

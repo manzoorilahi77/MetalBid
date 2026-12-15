@@ -3,7 +3,6 @@ import { emdWindowClosed, emdWindowNotOpen, totalEmdRequired } from '../../lib/e
 import { planRequestWithdrawal, planCancelWithdrawal } from '../../application/withdrawal'
 import { planSubmitKyc, planRegisterBankAccount, planSubmitDepositClaim, planRequestEmdExemption } from '../../application/buyerRegistration'
 import { planBookInspectionSlot, planRecordWeighment, planCompleteLifting } from '../../application/deliveryHandover'
-import { isCatalogueEmdLocked } from '../constants'
 import type { StoreGet, StoreSet, InternalHelpers } from '../internal'
 import type { State } from '../types'
 
@@ -53,17 +52,14 @@ export const createBuyerSlice = (
     set((st) => {
       const has = st.watchlist.some((w) => w.buyerId === me.id && w.catalogueId === catalogueId)
       const cat = st.catalogues.find((c) => c.id === catalogueId)
-      // Read-only once either EMD is funded, or the pre-bid EMD deadline has
-      // passed without full funding — the buyer missed the cut-off, so the
-      // entry stays put (visible, locked) as a record of what fell through,
-      // rather than letting them quietly unshortlist and lose that signal.
-      if (has && (isCatalogueEmdLocked(st, me.id, catalogueId) || (cat && emdWindowClosed(cat, st.now)))) return st
+      // A shortlisted catalogue is locked for good — there is no un-shortlisting.
+      if (has) return st
+      // Only an upcoming catalogue can be shortlisted; live and closed ones are locked.
+      if (cat && cat.status !== 'upcoming') return st
       // Can't shortlist before the EMD window has even opened — nothing to fund yet.
-      if (!has && cat && emdWindowNotOpen(cat, st.now)) return st
+      if (cat && emdWindowNotOpen(cat, st.now)) return st
       return {
-        watchlist: has
-          ? st.watchlist.filter((w) => !(w.buyerId === me.id && w.catalogueId === catalogueId))
-          : [...st.watchlist, { buyerId: me.id, catalogueId }],
+        watchlist: [...st.watchlist, { buyerId: me.id, catalogueId }],
       }
     })
   },

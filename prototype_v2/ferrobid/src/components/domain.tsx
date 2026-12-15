@@ -1,12 +1,14 @@
 /* Domain components shared across Home, Browse and role pages. */
 import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import { Download, Layers, Lock, MapPin, Star } from 'lucide-react'
 import type { Catalogue } from '../types'
-import { useStore, catalogueUiStatus, isCatalogueEmdLocked, isCatalogueShortlisted } from '../store/store'
+import { useStore, catalogueUiStatus, isCatalogueShortlisted } from '../store/store'
 import { inrCompact, relTime } from '../lib/format'
 import { emdDeadlineMs, emdDeadlineSoon, emdOpensAtMs, emdWindowClosed, emdWindowNotOpen } from '../lib/emd'
 import { categoryImageUrl } from '../data/categoryImages'
 import { useNow } from '../lib/useTick'
+import { ShortlistConfirmModal } from './ShortlistConfirm'
 import { useGuestGate } from './GuestGate'
 import { Button, Chip, Countdown, PhotoThumb, StatusChip, cx } from './ui'
 
@@ -23,7 +25,6 @@ export function CatalogueCard({ cat, className, showBuyerActions, hideShortlist 
   const lots = useStore((s) => s.lots)
   const users = useStore((s) => s.users)
   const watchlist = useStore((s) => s.watchlist)
-  const selections = useStore((s) => s.selections)
   const toggleWatchlist = useStore((s) => s.toggleWatchlist)
   const pushToast = useStore((s) => s.pushToast)
   const guest = useGuestGate()
@@ -34,21 +35,19 @@ export function CatalogueCard({ cat, className, showBuyerActions, hideShortlist 
   const emdTo = catLots.length ? Math.max(...catLots.map((l) => l.preBidEmd)) : 0
   const covers = catLots.slice(0, 3).flatMap((l) => l.photos.slice(0, 1).map((p) => ({ photo: p, category: l.category })))
   const shortlisted = isCatalogueShortlisted({ watchlist }, me?.id, cat.id)
-  // EMD funded on ANY lot, or the funding deadline passed without full funding —
-  // both freeze the star read-only (mirrors the store's toggleWatchlist
-  // guard) so a missed catalogue stays visible instead of being unshortlisted
-  // away. Deadline-passed fires for upcoming AND live catalogues now — going
-  // live never un-misses a deadline that already passed.
-  const fundedLocked = shortlisted && isCatalogueEmdLocked({ selections, lots }, me?.id, cat.id)
-  const deadlinePassed = emdWindowClosed(cat, now)
-  const emdLocked = shortlisted && (fundedLocked || deadlinePassed)
-  // EMD hasn't opened yet — nothing to shortlist against, so the star stays
-  // locked the same way it does once the deadline's passed (mirrors the
-  // store's toggleWatchlist guard).
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  // EMD hasn't opened yet — nothing to shortlist against.
   const notOpen = emdWindowNotOpen(cat, now)
   const isTender = cat.type === 'tender'
-  // A tender is shortlisted while it is open too: offers and EMD happen once it is live.
-  const starVisible = ui === 'upcoming' || (isTender && (ui === 'live' || ui === 'closing'))
+  // Shortlisting is one-way and only open while a catalogue is upcoming: once
+  // shortlisted the star stays locked, and live or closed catalogues cannot be
+  // shortlisted. (The store enforces the same rules.)
+  const shortlistable = ui === 'upcoming' && !shortlisted && !notOpen
+  const starLockedReason = shortlisted
+    ? 'Shortlisted — this cannot be undone'
+    : ui !== 'upcoming'
+      ? 'Shortlisting is only open for upcoming catalogues'
+      : `EMD funding opens ${relTime(new Date(emdOpensAtMs(cat)).toISOString(), now)}`
 
   return (
     <div className={cx('card card-hover flex flex-col min-w-[290px] overflow-hidden',
@@ -115,23 +114,17 @@ export function CatalogueCard({ cat, className, showBuyerActions, hideShortlist 
             >
               <Star size={16} />
             </button>
-          ) : starVisible && (
+          ) : (
             <button
-              onClick={() => { if (!emdLocked && !notOpen) toggleWatchlist(cat.id) }}
-              disabled={emdLocked || notOpen}
-              aria-label={shortlisted ? 'Remove from watchlist' : 'Add to watchlist'}
+              onClick={() => setConfirmOpen(true)}
+              disabled={!shortlistable}
+              aria-label={shortlisted ? 'Shortlisted' : 'Add to shortlist'}
               aria-pressed={shortlisted}
-              title={notOpen
-                ? `EMD funding opens ${relTime(new Date(emdOpensAtMs(cat)).toISOString(), now)}`
-                : fundedLocked
-                  ? 'EMD already paid on a lot — this catalogue stays shortlisted until it closes'
-                  : deadlinePassed
-                    ? 'EMD deadline passed — this catalogue is read only'
-                    : 'Watchlist this catalogue'}
+              title={shortlistable ? 'Shortlist this catalogue' : starLockedReason}
               className={cx('p-2 rounded-lg transition-colors', shortlisted ? 'text-ember' : 'text-ink-faint hover:text-ink hover:bg-surface-2',
                 'disabled:opacity-70 disabled:pointer-events-none')}
             >
-              {emdLocked || notOpen ? <Lock size={16} /> : <Star size={16} fill={shortlisted ? 'currentColor' : 'none'} />}
+              {shortlistable ? <Star size={16} /> : shortlisted ? <Star size={16} fill="currentColor" /> : <Lock size={16} />}
             </button>
           )}
           <Button size="sm" variant="ghost" className="font-bold!"
@@ -143,6 +136,8 @@ export function CatalogueCard({ cat, className, showBuyerActions, hideShortlist 
           </Link>
         </div>
       )}
+      <ShortlistConfirmModal open={confirmOpen} code={cat.code} onClose={() => setConfirmOpen(false)}
+        onConfirm={() => { toggleWatchlist(cat.id); setConfirmOpen(false) }} />
     </div>
   )
 }
