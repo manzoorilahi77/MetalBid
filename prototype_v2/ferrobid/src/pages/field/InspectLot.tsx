@@ -6,6 +6,7 @@ import { Page } from '../../layout/Chrome'
 import { Button, Chip, EmptyState, Field, Input, PhotoThumb, Segmented, Textarea, cx } from '../../components/ui'
 import { useStore } from '../../store/store'
 import { num } from '../../lib/format'
+import { MapsLink } from './MapsLink'
 import { useActionRefusal, useScopedLots } from '../../lib/useAccess'
 import type { InspectionReport } from '../../types'
 
@@ -28,6 +29,7 @@ export default function InspectLot() {
   const refuseInspect = useActionRefusal('submitInspection')
 
   const lot = lots.find((l) => l.id === lotId)
+  const yardCat = useStore((s) => s.catalogues).find((c) => c.id === lot?.catalogueId)
   const [measured, setMeasured] = useState(lot ? String(lot.indicativeQty) : '')
   const [condition, setCondition] = useState<'good' | 'fair' | 'mixed' | 'poor'>('good')
   const [notes, setNotes] = useState('')
@@ -110,6 +112,7 @@ export default function InspectLot() {
         <div className="num text-xs text-ink-muted mt-1">
           Declared {num(lot.indicativeQty)} {lot.uom} · {lot.yard}
         </div>
+        <MapsLink yardName={yardCat?.yardName ?? lot.yard} yardAddress={yardCat?.yardAddress} className="mt-1.5" />
         {version > 1 && (
           <div className="text-[11px] text-warning font-semibold mt-1.5">
             Re-inspection — this files report v{version}. The earlier report stays on record.

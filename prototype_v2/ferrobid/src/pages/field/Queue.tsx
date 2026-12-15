@@ -10,6 +10,7 @@ import { useStore } from '../../store/store'
 import { useScopedLots, useScopedCatalogues } from '../../lib/useAccess'
 import { fmtDate, num, relTime } from '../../lib/format'
 import { useNow } from '../../lib/useTick'
+import { MapsLink } from './MapsLink'
 
 /** Lot states that still want a visit from us. `flagged` and `rejected` come
  *  back when Operations sends a lot down for re-inspection. */
@@ -88,6 +89,7 @@ export default function FieldQueue() {
                 <div className="text-xs text-ink-muted mt-1 flex items-center gap-1">
                   <MapPin size={11} /> {c.yardName} · {c.region}
                 </div>
+                <MapsLink yardName={c.yardName} yardAddress={c.yardAddress} className="mt-1.5" />
                 <div className="text-xs text-ink-faint mt-0.5">
                   {seller?.firm ?? 'Seller'} · {fmtDate(c.inspectionFrom)}–{fmtDate(c.inspectionTo)} · {c.inspectionHours}
                 </div>

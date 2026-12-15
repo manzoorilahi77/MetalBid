@@ -6,6 +6,7 @@ import { Button, Chip, EmptyState, PhotoThumb, StatusChip, cx } from '../../comp
 import { useStore } from '../../store/store'
 import { useScopedLots, useScopedCatalogues } from '../../lib/useAccess'
 import { fmtDate, fmtDateWithTime, num } from '../../lib/format'
+import { MapsLink } from './MapsLink'
 
 const CHECK_ITEMS = [
   'Material matches declared grade',
@@ -72,6 +73,7 @@ export default function FieldLotDetail() {
           <div className="text-xs font-semibold uppercase tracking-wider text-ink-faint mb-2">Visit & logistics</div>
           <div className="text-sm font-semibold flex items-center gap-1"><MapPin size={13} /> {cat.yardName}</div>
           <div className="text-xs text-ink-faint mt-0.5">{cat.yardAddress}</div>
+          <MapsLink yardName={cat.yardName} yardAddress={cat.yardAddress} className="mt-1.5" />
           <div className="num text-sm mt-2">{fmtDate(cat.inspectionFrom)} – {fmtDate(cat.inspectionTo)} · {cat.inspectionHours}</div>
           <div className="text-xs text-ink-faint mt-1 flex items-center gap-1"><Phone size={11} /> {cat.inspectionContact.name} · {cat.inspectionContact.phone}</div>
         </div>

@@ -7,6 +7,7 @@ import { useStore } from '../../store/store'
 import { useScopedLots, useScopedCatalogues } from '../../lib/useAccess'
 import { fmtDate, num } from '../../lib/format'
 import type { Lot } from '../../types'
+import { MapsLink } from './MapsLink'
 
 export default function FieldCatalogueDetail() {
   const { catalogueId } = useParams()
@@ -52,6 +53,7 @@ export default function FieldCatalogueDetail() {
             <div className="text-[11px] font-bold uppercase tracking-wider text-ink-faint">Yard</div>
             <div className="text-sm font-semibold mt-0.5 flex items-center gap-1"><MapPin size={12} /> {cat.yardName}</div>
             <div className="text-xs text-ink-faint mt-0.5">{cat.yardAddress}</div>
+            <MapsLink yardName={cat.yardName} yardAddress={cat.yardAddress} className="mt-1.5" />
           </div>
           <div>
             <div className="text-[11px] font-bold uppercase tracking-wider text-ink-faint">Inspection window</div>
