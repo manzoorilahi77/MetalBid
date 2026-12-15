@@ -31,19 +31,19 @@ export type { NavItem } from './nav'
    CSS filter: the wordmark flips black -> white for dark mode but the ember
    shield must stay ember, and `invert` would take the orange to blue.
    public/ assets need BASE_URL or they 404 when served from a sub-path. */
-function Logo() {
+function Logo({ imgClass = 'h-9' }: { imgClass?: string }) {
   const role = useStore((s) => s.role)
   return (
     <Link to={ROLE_HOME[role]} className="flex items-center shrink-0" aria-label="ferroBid home">
       <img
         src={`${import.meta.env.BASE_URL}headericon.png`}
         alt=""
-        className="h-9 w-auto object-contain dark:hidden"
+        className={`${imgClass} w-auto object-contain dark:hidden`}
       />
       <img
         src={`${import.meta.env.BASE_URL}footericon.png`}
         alt=""
-        className="h-9 w-auto object-contain hidden dark:block"
+        className={`${imgClass} w-auto object-contain hidden dark:block`}
       />
     </Link>
   )
@@ -343,7 +343,7 @@ function TopNav() {
  *  Guest1-only destinations (calendar, pricing, about-us, …) link out via native
  *  <a href="#/home/…"> rather than <Link>, since those routes live in guest1's
  *  own HashRouter, not this app's. */
-const FOOTER_HEADING = 'text-xs font-semibold text-ink mb-4'
+const FOOTER_HEADING = 'text-xs font-semibold leading-[1.2] text-ink mb-4'
 const FOOTER_LIST = 'flex flex-col gap-2.5'
 const FOOTER_LINK = 'inline-block text-[11px] text-ink-muted hover:text-ink transition-colors'
 
@@ -367,11 +367,11 @@ function HomeFooter() {
   const year = new Date().getFullYear()
   const base = import.meta.env.BASE_URL
   return (
-    <footer className="border-t border-line mt-16 bg-surface pt-8 pb-6">
+    <footer className="border-t border-line mt-16 bg-surface pt-8 pb-6 leading-normal">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-[1.9fr_repeat(4,minmax(0,1fr))_1.4fr] items-start gap-x-6 gap-y-8 mb-8">
           <div className="col-span-2 sm:col-span-3 lg:col-span-1">
-            <Logo />
+            <div className="-ml-2"><Logo imgClass="h-10" /></div>
             <p className="text-[11px] font-semibold text-ink-muted mt-2">India's Trusted Digital Metal Auction Platform</p>
             <div className="flex flex-wrap gap-4 mt-3 text-[11px]">
               <a href="#/home/privacy" className="text-ink-muted hover:text-ink transition-colors">Privacy Policy</a>
