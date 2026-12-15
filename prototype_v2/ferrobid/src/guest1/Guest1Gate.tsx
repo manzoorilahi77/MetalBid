@@ -56,10 +56,6 @@ function isGuest1Hash() {
      gate sent it to the manager app, which then 404'd on a path its own router
      considered `/home`. */
   const path = currentPath().replace(/^(?!\/)/, '/')
-  /* `/home/marketplace` is the one public path the manager app owns: it shows
-     the buyer's own marketplace page under the guest tour (see PublicMarketplace
-     in App.tsx), so the public URL and `#/buyermarketplace` are the same design. */
-  if (path === '/home/marketplace') return false
   return path === '/home' || path.startsWith('/home/')
 }
 
